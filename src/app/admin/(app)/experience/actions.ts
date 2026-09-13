@@ -1,0 +1,113 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+
+import { requireAdmin } from '@/lib/auth/require-admin';
+import { createClient } from '@/lib/supabase/server';
+import { experienceSchema } from '@/lib/validation/experience';
+
+function toNull(s?: string): string | null {
+  if (!s || s.trim() === '') return null;
+  return s.trim();
+}
+
+export async function createExperienceAction(prevState: { error: string | null }, formData: FormData) {
+  await requireAdmin();
+  const raw = {
+    company: formData.get('company'),
+    position: formData.get('position'),
+    employment_type: formData.get('employment_type'),
+    location: formData.get('location'),
+    start_date: formData.get('start_date'),
+    end_date: formData.get('end_date'),
+    is_current: formData.get('is_current') === 'on',
+    summary: formData.get('summary'),
+    description: formData.get('description'),
+    company_url: formData.get('company_url'),
+    display_order: formData.get('display_order'),
+  };
+  const parsed = experienceSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  }
+  const d = parsed.data;
+  if (d.is_current) d.end_date = '';
+
+  const supabase = await createClient();
+  const { error } = await supabase.from('experiences').insert({
+    company: d.company,
+    position: d.position,
+    employment_type: toNull(d.employment_type),
+    location: toNull(d.location),
+    start_date: d.start_date,
+    end_date: toNull(d.end_date),
+    is_current: !!d.is_current,
+    summary: toNull(d.summary),
+    description: toNull(d.description),
+    company_url: toNull(d.company_url),
+    display_order: d.display_order,
+  });
+  if (error) return { error: error.message };
+  revalidatePath('/');
+  revalidatePath('/admin/experience');
+  redirect('/admin/experience');
+}
+
+export async function updateExperienceAction(
+  id: string,
+  prevState: { error: string | null },
+  formData: FormData,
+) {
+  await requireAdmin();
+  const raw = {
+    company: formData.get('company'),
+    position: formData.get('position'),
+    employment_type: formData.get('employment_type'),
+    location: formData.get('location'),
+    start_date: formData.get('start_date'),
+    end_date: formData.get('end_date'),
+    is_current: formData.get('is_current') === 'on',
+    summary: formData.get('summary'),
+    description: formData.get('description'),
+    company_url: formData.get('company_url'),
+    display_order: formData.get('display_order'),
+  };
+  const parsed = experienceSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  }
+  const d = parsed.data;
+  if (d.is_current) d.end_date = '';
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('experiences')
+    .update({
+      company: d.company,
+      position: d.position,
+      employment_type: toNull(d.employment_type),
+      location: toNull(d.location),
+      start_date: d.start_date,
+      end_date: toNull(d.end_date),
+      is_current: !!d.is_current,
+      summary: toNull(d.summary),
+      description: toNull(d.description),
+      company_url: toNull(d.company_url),
+      display_order: d.display_order,
+    })
+    .eq('id', id);
+  if (error) return { error: error.message };
+  revalidatePath('/');
+  revalidatePath('/admin/experience');
+  redirect('/admin/experience');
+}
+
+export async function deleteExperienceAction(id: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.from('experiences').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+  revalidatePath('/');
+  revalidatePath('/admin/experience');
+}
