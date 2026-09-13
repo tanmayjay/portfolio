@@ -66,6 +66,18 @@ export function ProjectForm({
         </div>
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="project_url" className="mb-1 block text-xs text-text-faint">Attach URL</label>
+          <Input id="project_url" name="project_url" type="url" placeholder="https://…" defaultValue={(project as unknown as { project_url?: string | null })?.project_url ?? ''} />
+          <p className="mt-1 text-xs text-text-faint">Primary link shown on card (case study, demo, etc.).</p>
+        </div>
+        <div>
+          <label htmlFor="associated_with" className="mb-1 block text-xs text-text-faint">Associated with</label>
+          <Input id="associated_with" name="associated_with" placeholder="Company / institute or leave blank for Personal" defaultValue={(project as unknown as { associated_with?: string | null })?.associated_with ?? ''} />
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="status" className="mb-1 block text-xs text-text-faint">Status</label>

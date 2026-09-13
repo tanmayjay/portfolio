@@ -519,6 +519,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          associated_with: string | null
           created_at: string
           description: string | null
           display_order: number
@@ -528,6 +529,7 @@ export type Database = {
           image_url: string | null
           is_featured: boolean
           live_url: string | null
+          project_url: string | null
           short_description: string | null
           slug: string
           start_date: string | null
@@ -536,6 +538,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          associated_with?: string | null
           created_at?: string
           description?: string | null
           display_order?: number
@@ -545,6 +548,7 @@ export type Database = {
           image_url?: string | null
           is_featured?: boolean
           live_url?: string | null
+          project_url?: string | null
           short_description?: string | null
           slug: string
           start_date?: string | null
@@ -553,6 +557,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          associated_with?: string | null
           created_at?: string
           description?: string | null
           display_order?: number
@@ -562,6 +567,7 @@ export type Database = {
           image_url?: string | null
           is_featured?: boolean
           live_url?: string | null
+          project_url?: string | null
           short_description?: string | null
           slug?: string
           start_date?: string | null

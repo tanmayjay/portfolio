@@ -77,9 +77,9 @@ export default async function Home() {
 
   return (
     <>
-      {/* Hero — Terminal + rotating headline (M1/M4.1) */}
-      <section>
-        <Container className="py-16 sm:py-20">
+      {/* Hero — cover takes available viewport height */}
+      <section className="flex min-h-[calc(100vh-78px)] items-center">
+        <Container className="w-full py-16 sm:py-20">
           <div className="max-w-[560px]">
             <Terminal sequences={terminalSequences} />
             <HeroHeadline
@@ -98,25 +98,36 @@ export default async function Home() {
                 <Button variant="ghost">Read the blog</Button>
               </Link>
             </div>
-            {(profile?.github_url || profile?.linkedin_url || profile?.twitter_url) && (
-              <div className="mt-7 flex gap-4 text-[13px] text-text-faint">
-                {profile.github_url && (
-                  <Link href={profile.github_url} target="_blank" rel="noopener noreferrer" className="hover:text-text-muted">
-                    GitHub
-                  </Link>
-                )}
-                {profile.linkedin_url && (
-                  <Link href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:text-text-muted">
-                    LinkedIn
-                  </Link>
-                )}
-                {profile.twitter_url && (
-                  <Link href={profile.twitter_url} target="_blank" rel="noopener noreferrer" className="hover:text-text-muted">
-                    X
-                  </Link>
-                )}
-              </div>
-            )}
+            <div className="mt-7 flex gap-3">
+              {profile?.github_url && (
+                <Link href={profile.github_url} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.1-.5 2V21" /></svg>
+                </Link>
+              )}
+              {profile?.linkedin_url && (
+                <Link href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></svg>
+                </Link>
+              )}
+              {profile?.twitter_url && (
+                <Link href={profile.twitter_url} target="_blank" rel="noopener noreferrer" aria-label="X" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5"><path d="M4 4l16 16M20 4L4 20" /></svg>
+                </Link>
+              )}
+              {profile?.website_url && (
+                <Link href={profile.website_url} target="_blank" rel="noopener noreferrer" aria-label="Website" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" /></svg>
+                </Link>
+              )}
+              {profile?.email && (
+                <Link href={`mailto:${profile.email}`} aria-label="Email" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                </Link>
+              )}
+              {!profile?.github_url && !profile?.linkedin_url && !profile?.twitter_url && !profile?.website_url && !profile?.email && (
+                <span className="text-xs text-text-faint">Add social URLs in /admin/profile</span>
+              )}
+            </div>
           </div>
         </Container>
       </section>
@@ -196,77 +207,14 @@ export default async function Home() {
         </section>
       )}
 
-      <SectionSeparator command="ls ./education --skills" label="03 — EDUCATION" accentVar="var(--text-faint)" />
+      <SectionSeparator command="ls ./projects" label="03 — PROJECTS" accentVar="var(--text-faint)" />
 
-      {/* Education + Skills */}
-      {(education.length > 0 || hasGroupedSkills) && (
-        <section id="education" className="py-[88px]">
-          <Container>
-            <div className="grid gap-12 lg:grid-cols-2">
-              {education.length > 0 && (
-                <div>
-                  <div className="text-[13px] text-text-faint">Education</div>
-                  <h2 className="mt-2 text-[28px]">Education</h2>
-                  <div className="mt-6 space-y-6">
-                    {education.map((edu) => (
-                      <div key={edu.id} className="rounded-[10px] border border-border bg-bg-card p-5">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="font-display text-[15px] text-text">{edu.institution}</h3>
-                          <span className="font-mono text-[12px] text-text-faint">
-                            {formatPeriod(edu.start_date, edu.end_date)}
-                          </span>
-                        </div>
-                        <div className="mt-1 text-[13.5px] text-text-muted">
-                          {edu.degree}
-                          {edu.field ? ` · ${edu.field}` : ''}
-                        </div>
-                        {edu.description && <p className="mt-2 text-[13px] leading-6 text-text-muted">{edu.description}</p>}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {hasGroupedSkills && (
-                <div id="skills">
-                  <div className="text-[13px] text-text-faint">Skills</div>
-                  <h2 className="mt-2 text-[28px]">Skills</h2>
-                  <div className="mt-6 space-y-5">
-                    {Object.entries(groupedSkills)
-                      .sort(([a], [b]) => a.localeCompare(b))
-                      .map(([cat, list]) => (
-                        <div key={cat}>
-                          <div className="font-mono text-[11px] uppercase tracking-wide text-text-faint">
-                            {CATEGORY_LABELS[cat] ?? cat}
-                          </div>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {list.map((s) => (
-                              <span
-                                key={s.id}
-                                className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
-                              >
-                                {s.name}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </Container>
-        </section>
-      )}
-
-      {projects.length > 0 && <SectionSeparator command="ls ./projects" label="04 — PROJECTS" accentVar="var(--text-faint)" />}
-
-      {/* Projects */}
-      {projects.length > 0 && (
-        <section id="projects" className="py-[88px]">
-          <Container>
-            <div className="text-[13px] text-text-faint">Projects</div>
-            <h2 className="mt-2 text-[28px]">Projects</h2>
+      {/* Projects — always visible per precedence About→Experience→Projects→Skills */}
+      <section id="projects" className="py-[88px]">
+        <Container>
+          <div className="text-[13px] text-text-faint">Projects</div>
+          <h2 className="mt-2 text-[28px]">Projects</h2>
+          {projects.length > 0 ? (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((p) => (
                 <Link
@@ -285,26 +233,94 @@ export default async function Home() {
                     {p.short_description && (
                       <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">{p.short_description}</div>
                     )}
-                    <div className="mt-3 flex gap-3 text-[12px] font-mono text-text-faint">
+                    <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-mono text-text-faint">
                       {p.github_url && <span>GitHub →</span>}
                       {p.live_url && <span>Live →</span>}
+                      {(p as unknown as { project_url?: string | null }).project_url && <span>Link →</span>}
                     </div>
+                    {(p as unknown as { associated_with?: string | null }).associated_with && (
+                      <div className="mt-2 text-xs text-text-faint">via {(p as unknown as { associated_with?: string }).associated_with}</div>
+                    )}
                   </div>
                 </Link>
               ))}
             </div>
-          </Container>
-        </section>
-      )}
+          ) : (
+            <p className="mt-6 max-w-md text-sm text-text-muted">Projects will appear here — add via /admin/projects with attach URL and company/institute or personal.</p>
+          )}
+        </Container>
+      </section>
 
-      {services.length > 0 && <SectionSeparator command="cat services.txt" label="05 — SERVICES" accentVar="var(--accent-services)" />}
+      <SectionSeparator command="ls ./education --skills" label="04 — EDUCATION AND SKILLS" accentVar="var(--text-faint)" />
 
-      {/* Services */}
-      {services.length > 0 && (
-        <section id="services" className="py-[88px]">
-          <Container>
-            <div className="text-[13px] text-[var(--accent-services)]">Services</div>
-            <h2 className="mt-2 text-[28px]">How I can help</h2>
+      {/* Education + Skills — combined, renamed */}
+      <section id="education" className="py-[88px]">
+        <Container>
+          <div className="grid gap-12 lg:grid-cols-2">
+            {education.length > 0 && (
+              <div>
+                <div className="text-[13px] text-text-faint">Education</div>
+                <h2 className="mt-2 text-[28px]">Education</h2>
+                <div className="mt-6 space-y-6">
+                  {education.map((edu) => (
+                    <div key={edu.id} className="rounded-[10px] border border-border bg-bg-card p-5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="font-display text-[15px] text-text">{edu.institution}</h3>
+                        <span className="font-mono text-[12px] text-text-faint">
+                          {formatPeriod(edu.start_date, edu.end_date)}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[13.5px] text-text-muted">
+                        {edu.degree}
+                        {edu.field ? ` · ${edu.field}` : ''}
+                      </div>
+                      {edu.description && <p className="mt-2 text-[13px] leading-6 text-text-muted">{edu.description}</p>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {hasGroupedSkills && (
+              <div id="skills">
+                <div className="text-[13px] text-text-faint">Skills</div>
+                <h2 className="mt-2 text-[28px]">Skills</h2>
+                <div className="mt-6 space-y-5">
+                  {Object.entries(groupedSkills)
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([cat, list]) => (
+                      <div key={cat}>
+                        <div className="font-mono text-[11px] uppercase tracking-wide text-text-faint">
+                          {CATEGORY_LABELS[cat] ?? cat}
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {list.map((s) => (
+                            <span
+                              key={s.id}
+                              className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
+                            >
+                              {s.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+            {education.length === 0 && !hasGroupedSkills && <p className="text-sm text-text-faint">Education and skills will appear here.</p>}
+          </div>
+        </Container>
+      </section>
+
+      <SectionSeparator command="cat services.txt" label="05 — SERVICES" accentVar="var(--accent-services)" />
+
+      {/* Services — always visible per precedence */}
+      <section id="services" className="py-[88px]">
+        <Container>
+          <div className="text-[13px] text-[var(--accent-services)]">Services</div>
+          <h2 className="mt-2 text-[28px]">How I can help</h2>
+          {services.length > 0 ? (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((s) => (
                 <div key={s.id} className="rounded-[10px] border border-border bg-bg-card p-6" style={{ borderTop: '2px solid var(--accent-services)' }}>
@@ -318,44 +334,13 @@ export default async function Home() {
                 </div>
               ))}
             </div>
-          </Container>
-        </section>
-      )}
+          ) : (
+            <p className="mt-6 max-w-md text-sm text-text-muted">Services will appear here — add via /admin/services.</p>
+          )}
+        </Container>
+      </section>
 
-      {products.length > 0 && <SectionSeparator command="ls ./products --live" label="06 — PRODUCTS" accentVar="var(--accent-products)" />}
-
-      {/* Products */}
-      {products.length > 0 && (
-        <section id="products" className="py-[88px]">
-          <Container>
-            <div className="text-[13px] text-[var(--accent-products)]">Products</div>
-            <h2 className="mt-2 text-[28px]">Things I&apos;ve built</h2>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              {products.map((prod) => (
-                <Link
-                  key={prod.id}
-                  href={`/products/${prod.slug}`}
-                  className="group rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
-                >
-                  {prod.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={prod.image_url} alt="" className="h-[150px] w-full object-cover" />
-                  ) : (
-                    <div className="h-[150px] w-full bg-gradient-to-br from-[rgba(201,127,209,0.18)] to-bg-raised" />
-                  )}
-                  <div className="p-5">
-                    <div className="font-mono text-[10.5px] text-[var(--accent-products)]">{prod.status.toUpperCase()}</div>
-                    <div className="mt-1 font-display text-[16px] text-text">{prod.title}</div>
-                    {prod.description && <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">{prod.description}</div>}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </Container>
-        </section>
-      )}
-
-      {latestPosts.length > 0 && <SectionSeparator command="tail -n 3 ./blog" label="07 — WRITING" accentVar="var(--accent-blog)" />}
+      {latestPosts.length > 0 && <SectionSeparator command="tail -n 3 ./blog" label="06 — WRITING" accentVar="var(--accent-blog)" />}
 
       {/* Blog preview — DB-driven */}
       {latestPosts.length > 0 && (
@@ -399,7 +384,7 @@ export default async function Home() {
         </section>
       )}
 
-      <SectionSeparator command="gh status --current" label="08 — NOW" accentVar="var(--text-faint)" />
+      <SectionSeparator command="gh status --current" label="07 — NOW" accentVar="var(--text-faint)" />
 
       {/* GitHub — never blocks, revalidate 3600, timeout 4s */}
       <section className="py-12">
@@ -411,7 +396,7 @@ export default async function Home() {
         </Container>
       </section>
 
-      <SectionSeparator command="echo 'let’s build'" label="09 — CONTACT" accentVar="var(--cta-green, var(--green))" />
+      <SectionSeparator command="echo 'let’s build'" label="08 — CONTACT" accentVar="var(--cta-green, var(--green))" />
 
       {/* CTA */}
       <section className="bg-bg-raised py-20 text-center">

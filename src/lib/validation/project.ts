@@ -8,6 +8,8 @@ export const projectSchema = z.object({
   image_url: z.string().trim().url().optional().or(z.literal('')),
   github_url: z.string().trim().url().optional().or(z.literal('')),
   live_url: z.string().trim().url().optional().or(z.literal('')),
+  project_url: z.string().trim().url().optional().or(z.literal('')),
+  associated_with: z.string().trim().max(200).optional().or(z.literal('')),
   status: z.string().trim().max(20).optional().or(z.literal('')),
   is_featured: z.boolean().optional(),
   display_order: z.coerce.number().int().min(0).max(999).default(0),

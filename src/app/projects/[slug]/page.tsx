@@ -43,6 +43,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         ← All projects
       </Link>
       <h1 className="mt-4 font-display text-[34px] leading-tight text-text">{project.title}</h1>
+      <div className="mt-2 font-mono text-xs text-text-faint">
+        {(project as unknown as { associated_with?: string | null }).associated_with
+          ? `via ${(project as unknown as { associated_with?: string | null }).associated_with}`
+          : 'Personal'}
+        {project.status ? ` · ${project.status}` : ''}
+      </div>
       {project.short_description && <p className="mt-3 max-w-[640px] text-[15px] leading-7 text-text-muted">{project.short_description}</p>}
       {project.description && (
         <div className="prose prose-invert mt-8 max-w-none text-text-dim">
@@ -50,6 +56,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         </div>
       )}
       <div className="mt-8 flex flex-wrap gap-3">
+        {(project as unknown as { project_url?: string | null }).project_url && (
+          <Link href={(project as unknown as { project_url: string }).project_url} target="_blank" rel="noopener noreferrer">
+            <Button variant="primary">View project</Button>
+          </Link>
+        )}
         {project.github_url && (
           <Link href={project.github_url} target="_blank" rel="noopener noreferrer">
             <Button variant="ghost">GitHub</Button>
@@ -57,7 +68,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         )}
         {project.live_url && (
           <Link href={project.live_url} target="_blank" rel="noopener noreferrer">
-            <Button variant="primary">Live</Button>
+            <Button variant="ghost">Live</Button>
           </Link>
         )}
       </div>
