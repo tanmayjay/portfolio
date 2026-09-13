@@ -1,7 +1,17 @@
+import { Great_Vibes } from 'next/font/google';
 import Link from 'next/link';
 
 import { getNavigationItems } from '@/lib/data/navigation';
 import { getProfile } from '@/lib/data/profile';
+
+// Closest free alternative to Ketiketa "The Rich Jullietta" —
+// luxurious high-contrast script. Swap to next/font/local when the
+// licensed .woff2 is available in public/fonts/.
+const richJulliettaAlt = Great_Vibes({
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+});
 
 export async function Header() {
   const [navItems, profile] = await Promise.all([getNavigationItems(), getProfile()]);
@@ -12,7 +22,8 @@ export async function Header() {
       <nav className="mx-auto flex max-w-[1100px] items-center gap-4 px-6 py-6 sm:px-8 lg:px-10">
         <Link
           href="/"
-          className="font-display text-[19px] leading-none text-text transition-opacity hover:opacity-80"
+          className={`${richJulliettaAlt.className} text-[30px] leading-none tracking-wide text-text transition-opacity hover:opacity-80`}
+          aria-label={`${siteName} — home`}
         >
           {siteName}
         </Link>
