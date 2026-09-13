@@ -12,6 +12,7 @@ import { getProfile } from '@/lib/data/profile';
 import { getProjects } from '@/lib/data/projects';
 import { getServices } from '@/lib/data/services';
 import { getSkills, groupSkillsByCategory } from '@/lib/data/skills';
+import { GitHubWidget } from '@/components/public/github-widget';
 
 // ISR: public content revalidates without redeploy
 export const revalidate = 60;
@@ -382,6 +383,16 @@ export default async function Home() {
           </Container>
         </section>
       )}
+
+      {/* GitHub — never blocks, revalidate 3600, timeout 4s */}
+      <section className="border-b border-border py-12">
+        <Container>
+          <div className="text-[13px] text-text-faint">Currently building</div>
+          <div className="mt-4 max-w-[520px]">
+            <GitHubWidget />
+          </div>
+        </Container>
+      </section>
 
       {/* CTA */}
       <section className="bg-bg-raised py-20 text-center border-b border-border">

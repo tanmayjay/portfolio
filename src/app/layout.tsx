@@ -4,6 +4,7 @@ import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
+import { CommandPalette } from '@/components/public/command-palette';
 import { createClient } from '@/lib/supabase/server';
 
 const fraunces = Fraunces({
@@ -25,6 +26,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -37,13 +39,19 @@ export async function generateMetadata(): Promise<Metadata> {
       const title = data.default_seo_title ?? data.site_name ?? 'Tanmay Kirtania';
       const description = data.default_seo_description ?? data.site_description ?? 'Software Engineer — Backend & Infrastructure';
       return {
+        metadataBase: new URL(siteUrl),
         title: { default: title, template: `%s — ${data.site_name ?? 'Tanmay Kirtania'}` },
         description,
         openGraph: {
           title,
           description,
+          url: siteUrl,
+          siteName: data.site_name ?? 'Tanmay Kirtania',
           images: data.default_og_image_url ? [data.default_og_image_url] : undefined,
+          type: 'website',
         },
+        twitter: { card: 'summary_large_image', title, description, images: data.default_og_image_url ? [data.default_og_image_url] : undefined },
+        alternates: { canonical: siteUrl },
         icons: data.favicon_url ? { icon: data.favicon_url } : undefined,
       };
     }
@@ -52,12 +60,16 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
+    metadataBase: new URL(siteUrl),
     title: {
       default: 'Tanmay Kirtania — Software Engineer',
       template: '%s — Tanmay Kirtania',
     },
     description:
       'Staff Software Engineer specializing in WordPress plugin architecture, WooCommerce, and AI integrations. Currently building at Awesome Motive.',
+    openGraph: { type: 'website', siteName: 'Tanmay Kirtania', url: siteUrl },
+    twitter: { card: 'summary_large_image' },
+    alternates: { canonical: siteUrl },
   };
 }
 
@@ -89,6 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header />
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer />
+        <CommandPalette />
       </body>
     </html>
   );

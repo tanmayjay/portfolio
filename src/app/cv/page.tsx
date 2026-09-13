@@ -1,0 +1,124 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+import { Container } from '@/components/layout/container';
+import { Button } from '@/components/ui/button';
+import { PrintButton } from '@/components/cv/print-button';
+import { createClient } from '@/lib/supabase/server';
+import { getProfile } from '@/lib/data/profile';
+import { getExperiences } from '@/lib/data/experiences';
+import { getEducation } from '@/lib/data/education';
+import { getSkills } from '@/lib/data/skills';
+
+export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const supabase = await createClient();
+  const { data: cv } = await supabase.from('cv_settings').select('seo_title, seo_description, is_indexable').maybeSingle();
+  const title = cv?.seo_title ?? 'CV — Tanmay Kirtania';
+  const description = cv?.seo_description ?? 'Staff Software Engineer — WordPress & WooCommerce CV.';
+  return {
+    title,
+    description,
+    robots: cv?.is_indexable === false ? { index: false, follow: false } : undefined,
+  };
+}
+
+function formatPeriod(start: string | null, end: string | null, isCurrent?: boolean): string {
+  if (!start) return '';
+  const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+  if (isCurrent || !end) return `${fmt(start)} — Present`;
+  return `${fmt(start)} — ${fmt(end)}`;
+}
+
+export default async function CvPage() {
+  const supabase = await createClient();
+  const [{ data: cv }, profile, experiences, education, skills] = await Promise.all([
+    supabase.from('cv_settings').select('*').maybeSingle(),
+    getProfile(),
+    getExperiences(),
+    getEducation(),
+    getSkills(),
+  ]);
+
+  // Signed URL for private documents bucket (service-role if needed, else publicUrl)
+  let pdfHref: string | null = cv?.pdf_url ?? null;
+  if (!pdfHref && cv?.pdf_storage_path) {
+    const { data } = await supabase.storage.from('documents').createSignedUrl(cv.pdf_storage_path.replace(/^documents\//, ''), 3600);
+    pdfHref = data?.signedUrl ?? null;
+  }
+
+  return (
+    <Container className="py-10 print:py-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-8">
+        <div>
+          <h1 className="font-display text-[34px] text-text">{cv?.title ?? profile?.name ?? 'Tanmay Kirtania'}</h1>
+          <div className="mt-1 text-[14.5px] text-[var(--accent-about)]">{cv?.subtitle ?? profile?.headline ?? 'Senior Software Engineer — WordPress & WooCommerce'}</div>
+          {profile?.location && <div className="mt-1 text-sm text-text-faint">{profile.location} · {profile.email}</div>}
+        </div>
+        <div className="flex gap-2 print:hidden">
+          {pdfHref && (
+            <Link href={pdfHref} target="_blank" rel="noopener noreferrer">
+              <Button variant="primary">Download PDF</Button>
+            </Link>
+          )}
+          <PrintButton />
+        </div>
+      </div>
+
+      {/* For print, we render a plain button that triggers print via client, but SSR fallback is link */}
+      <style>{`@media print { header, footer { display: none; } }`}</style>
+
+      <div className="mx-auto mt-8 max-w-[760px]">
+        {experiences.length > 0 && (
+          <section className="mb-10">
+            <h2 className="border-b border-border pb-2 text-xs uppercase tracking-wide text-text-faint">Experience</h2>
+            <div className="mt-4 space-y-6">
+              {experiences.map((exp) => (
+                <div key={exp.id}>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <h3 className="font-display text-[15px] text-text">{exp.position} — {exp.company}</h3>
+                    <span className="font-mono text-xs text-text-faint">{formatPeriod(exp.start_date, exp.end_date, exp.is_current)}</span>
+                  </div>
+                  {exp.summary && <p className="mt-1 text-[13.5px] leading-6 text-text-muted">{exp.summary}</p>}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {education.length > 0 && (
+          <section className="mb-10">
+            <h2 className="border-b border-border pb-2 text-xs uppercase tracking-wide text-text-faint">Education</h2>
+            <div className="mt-4 space-y-3">
+              {education.map((edu) => (
+                <div key={edu.id} className="flex justify-between gap-2">
+                  <div>
+                    <div className="text-sm text-text">{edu.institution}</div>
+                    <div className="text-xs text-text-muted">{edu.degree}{edu.field ? ` · ${edu.field}` : ''}</div>
+                  </div>
+                  <span className="font-mono text-xs text-text-faint">{formatPeriod(edu.start_date, edu.end_date)}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {skills.length > 0 && (
+          <section className="mb-10">
+            <h2 className="border-b border-border pb-2 text-xs uppercase tracking-wide text-text-faint">Skills</h2>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {skills.map((s) => (
+                <span key={s.id} className="rounded border border-border bg-bg-raised px-2 py-1 font-mono text-xs text-text-muted">{s.name}</span>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!pdfHref && <p className="text-xs text-text-faint">PDF: upload to Storage documents/cv/cv.pdf and set cv_settings.pdf_storage_path/pdf_url in admin.</p>}
+      </div>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: profile?.name ?? 'Tanmay Kirtania', jobTitle: profile?.headline ?? undefined, url: process.env.NEXT_PUBLIC_SITE_URL ?? undefined }) }} />
+    </Container>
+  );
+}
