@@ -1,0 +1,89 @@
+import { createClient } from '@/lib/supabase/server';
+import type { Tables } from '@/types/database';
+
+export type NavigationItem = Tables<'navigation_items'>;
+
+const FALLBACK_NAV: NavigationItem[] = [
+  {
+    id: 'fallback-about',
+    label: 'About',
+    href: '#about',
+    item_type: 'anchor',
+    display_order: 0,
+    is_visible: true,
+    open_in_new_tab: false,
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 'fallback-experience',
+    label: 'Experience',
+    href: '#experience',
+    item_type: 'anchor',
+    display_order: 1,
+    is_visible: true,
+    open_in_new_tab: false,
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 'fallback-services',
+    label: 'Services',
+    href: '#services',
+    item_type: 'anchor',
+    display_order: 2,
+    is_visible: true,
+    open_in_new_tab: false,
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 'fallback-products',
+    label: 'Products',
+    href: '#products',
+    item_type: 'anchor',
+    display_order: 3,
+    is_visible: true,
+    open_in_new_tab: false,
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 'fallback-blog',
+    label: 'Blog',
+    href: '/blog',
+    item_type: 'route',
+    display_order: 4,
+    is_visible: true,
+    open_in_new_tab: false,
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 'fallback-cv',
+    label: 'CV',
+    href: '/cv',
+    item_type: 'route',
+    display_order: 5,
+    is_visible: true,
+    open_in_new_tab: false,
+    created_at: '',
+    updated_at: '',
+  },
+];
+
+export async function getNavigationItems(): Promise<NavigationItem[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('navigation_items')
+      .select('*')
+      .eq('is_visible', true)
+      .order('display_order', { ascending: true });
+
+    if (error || !data || data.length === 0) return FALLBACK_NAV;
+    return data;
+  } catch {
+    return FALLBACK_NAV;
+  }
+}

@@ -1,26 +1,185 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Base — dark */
+  --bg: #121214;
+  --bg-raised: #17171a;
+  --bg-card: #1b1b1e;
+  --border: #232326;
+  --text: #f4f2ec;
+  --text-dim: #e5e3dd;
+  --text-muted: #a9a7a0;
+  --text-faint: #6f6d68;
+  --green: #3ecf76;
+  --green-ink: #0d1a12;
+
+  /* Section accents — DB theme_settings maps to CSS vars at runtime */
+  --accent-about: #7d9c8a;
+  --accent-experience: #e0a458;
+  --accent-services: #6c8ee0;
+  --accent-products: #c97fd1;
+  --accent-blog: #5fb8c9;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  /* Container */
+  --container-max: 1100px;
+  --container-pad: 40px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-raised: var(--bg-raised);
+  --color-bg-card: var(--bg-card);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-dim: var(--text-dim);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-green: var(--green);
+  --color-green-ink: var(--green-ink);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
+  --font-mono: var(--font-jetbrains);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text-dim);
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-fraunces), Fraunces, serif;
+  color: var(--text);
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+}
+
+/* Terminal intro (prd/design_concept.html:67-74) */
+.terminal {
+  font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  margin-bottom: 22px;
+  min-height: 44px;
+}
+
+.term-row {
+  color: var(--green);
+}
+
+.term-prompt {
+  color: var(--text-faint);
+  margin-right: 8px;
+}
+
+.term-cmd {
+  color: var(--green);
+}
+
+.term-cursor {
+  display: inline-block;
+  color: var(--green);
+  margin-left: 2px;
+  animation: term-blink 1s step-end infinite;
+}
+
+.term-out {
+  color: var(--text-muted);
+  margin-top: 8px;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes term-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Headline quote fade (prd/design_concept.html:76-78) */
+.hero-quote {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+
+.hero-quote.swap {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* Section reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+[data-reveal].revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-quote {
+    transition: none;
+  }
+
+  .term-cursor {
+    animation: none;
+  }
+}
+
+/* Focus */
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* Scrollbar subtle */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
