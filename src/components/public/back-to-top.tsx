@@ -1,0 +1,53 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+export function BackToTop() {
+  const [visible, setVisible] = useState(false);
+  const [reduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  useEffect(() => {
+    function onScroll() {
+      setVisible(window.scrollY > 420);
+    }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  function goTop() {
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={goTop}
+      aria-label="Back to top"
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      className={`group fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full border border-border bg-bg-raised/90 px-3.5 py-2 font-mono text-xs tracking-wide text-text-muted shadow-lg backdrop-blur transition-all duration-300 hover:border-green/40 hover:text-text hover:shadow-green/10 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green ${visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
+      style={{ boxShadow: visible ? '0 8px 24px rgba(0,0,0,0.4)' : undefined }}
+    >
+      {/* prompt */}
+      <span className="text-text-faint group-hover:text-green transition-colors" aria-hidden>
+        $
+      </span>
+      <span className="hidden sm:inline">top</span>
+      <span className="hidden sm:inline text-text-faint group-hover:text-green transition-colors">--back</span>
+      {/* arrow */}
+      <span
+        className={`inline-flex h-5 w-5 items-center justify-center rounded-full bg-green text-green-ink text-[11px] leading-none transition-transform ${reduced ? '' : 'group-hover:-translate-y-0.5'}`}
+        aria-hidden
+      >
+        ↑
+      </span>
+      {/* blinking cursor on hover */}
+      <span className="hidden sm:inline text-green opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden>
+        ▌
+      </span>
+    </button>
+  );
+}

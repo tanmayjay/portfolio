@@ -4,6 +4,7 @@ import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
+import { BackToTop } from '@/components/public/back-to-top';
 import { CommandPalette } from '@/components/public/command-palette';
 import { createClient } from '@/lib/supabase/server';
 
@@ -102,6 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer />
         <CommandPalette />
+        <BackToTop />
       </body>
     </html>
   );
