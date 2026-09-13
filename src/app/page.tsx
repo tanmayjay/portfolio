@@ -12,6 +12,7 @@ import { getProfile } from '@/lib/data/profile';
 import { getProjects } from '@/lib/data/projects';
 import { getServices } from '@/lib/data/services';
 import { getSkills, groupSkillsByCategory } from '@/lib/data/skills';
+import { SectionSeparator } from '@/components/layout/section-separator';
 import { GitHubWidget } from '@/components/public/github-widget';
 
 // ISR: public content revalidates without redeploy
@@ -77,7 +78,7 @@ export default async function Home() {
   return (
     <>
       {/* Hero — Terminal + rotating headline (M1/M4.1) */}
-      <section className="border-b border-border">
+      <section>
         <Container className="py-16 sm:py-20">
           <div className="max-w-[560px]">
             <Terminal sequences={terminalSequences} />
@@ -120,8 +121,10 @@ export default async function Home() {
         </Container>
       </section>
 
+      <SectionSeparator command="cat about.md" label="01 — ABOUT" accentVar="var(--accent-about)" />
+
       {/* About */}
-      <section id="about" className="border-b border-border py-[88px]">
+      <section id="about" className="py-[88px]">
         <Container>
           <div className="text-[13px] text-[var(--accent-about)]">About</div>
           <div className="mt-2 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
@@ -155,9 +158,11 @@ export default async function Home() {
         </Container>
       </section>
 
+      <SectionSeparator command="history --experience" label="02 — EXPERIENCE" accentVar="var(--accent-experience)" />
+
       {/* Experience — timeline */}
       {experiences.length > 0 && (
-        <section id="experience" className="border-b border-border py-[88px]">
+        <section id="experience" className="py-[88px]">
           <Container>
             <div className="text-[13px] text-[var(--accent-experience)]">Experience</div>
             <h2 className="mt-2 text-[28px]">Where I&apos;ve worked</h2>
@@ -191,9 +196,11 @@ export default async function Home() {
         </section>
       )}
 
+      <SectionSeparator command="ls ./education --skills" label="03 — EDUCATION" accentVar="var(--text-faint)" />
+
       {/* Education + Skills */}
       {(education.length > 0 || hasGroupedSkills) && (
-        <section id="education" className="border-b border-border py-[88px]">
+        <section id="education" className="py-[88px]">
           <Container>
             <div className="grid gap-12 lg:grid-cols-2">
               {education.length > 0 && (
@@ -252,9 +259,11 @@ export default async function Home() {
         </section>
       )}
 
+      {projects.length > 0 && <SectionSeparator command="ls ./projects" label="04 — PROJECTS" accentVar="var(--text-faint)" />}
+
       {/* Projects */}
       {projects.length > 0 && (
-        <section id="projects" className="border-b border-border py-[88px]">
+        <section id="projects" className="py-[88px]">
           <Container>
             <div className="text-[13px] text-text-faint">Projects</div>
             <h2 className="mt-2 text-[28px]">Projects</h2>
@@ -288,9 +297,11 @@ export default async function Home() {
         </section>
       )}
 
+      {services.length > 0 && <SectionSeparator command="cat services.txt" label="05 — SERVICES" accentVar="var(--accent-services)" />}
+
       {/* Services */}
       {services.length > 0 && (
-        <section id="services" className="border-b border-border py-[88px]">
+        <section id="services" className="py-[88px]">
           <Container>
             <div className="text-[13px] text-[var(--accent-services)]">Services</div>
             <h2 className="mt-2 text-[28px]">How I can help</h2>
@@ -311,9 +322,11 @@ export default async function Home() {
         </section>
       )}
 
+      {products.length > 0 && <SectionSeparator command="ls ./products --live" label="06 — PRODUCTS" accentVar="var(--accent-products)" />}
+
       {/* Products */}
       {products.length > 0 && (
-        <section id="products" className="border-b border-border py-[88px]">
+        <section id="products" className="py-[88px]">
           <Container>
             <div className="text-[13px] text-[var(--accent-products)]">Products</div>
             <h2 className="mt-2 text-[28px]">Things I&apos;ve built</h2>
@@ -342,9 +355,11 @@ export default async function Home() {
         </section>
       )}
 
+      {latestPosts.length > 0 && <SectionSeparator command="tail -n 3 ./blog" label="07 — WRITING" accentVar="var(--accent-blog)" />}
+
       {/* Blog preview — DB-driven */}
       {latestPosts.length > 0 && (
-        <section id="blog" className="border-b border-border py-[88px]">
+        <section id="blog" className="py-[88px]">
           <Container>
             <div className="flex items-baseline justify-between">
               <div>
@@ -384,8 +399,10 @@ export default async function Home() {
         </section>
       )}
 
+      <SectionSeparator command="gh status --current" label="08 — NOW" accentVar="var(--text-faint)" />
+
       {/* GitHub — never blocks, revalidate 3600, timeout 4s */}
-      <section className="border-b border-border py-12">
+      <section className="py-12">
         <Container>
           <div className="text-[13px] text-text-faint">Currently building</div>
           <div className="mt-4 max-w-[520px]">
@@ -394,8 +411,10 @@ export default async function Home() {
         </Container>
       </section>
 
+      <SectionSeparator command="echo 'let’s build'" label="09 — CONTACT" accentVar="var(--cta-green, var(--green))" />
+
       {/* CTA */}
-      <section className="bg-bg-raised py-20 text-center border-b border-border">
+      <section className="bg-bg-raised py-20 text-center">
         <Container>
           <h2 className="mx-auto max-w-[520px] text-[30px]">Have something worth building?</h2>
           <p className="mx-auto mt-3 max-w-md text-text-muted">I take on a small number of consulting engagements each quarter.</p>
