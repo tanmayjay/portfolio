@@ -1,0 +1,149 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeSanitize from 'rehype-sanitize';
+
+import { Container } from '@/components/layout/container';
+import { ReadingProgress } from '@/components/blog/reading-progress';
+import { createClient } from '@/lib/supabase/server';
+import { readingTime, formatReadingTime } from '@/lib/utils/reading-time';
+
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const { createStaticClient } = await import('@/lib/supabase/static');
+  const supabase = createStaticClient();
+  const { data } = await supabase.from('posts').select('slug').eq('status', 'published');
+  return (data ?? []).map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const { createStaticClient } = await import('@/lib/supabase/static');
+  const supabase = createStaticClient();
+  const { data } = await supabase.from('posts').select('title, excerpt, seo_title, seo_description, og_image_url, canonical_url').eq('slug', slug).eq('status', 'published').maybeSingle();
+  if (!data) return { title: 'Post not found' };
+  const title = data.seo_title || data.title;
+  const description = data.seo_description || data.excerpt || undefined;
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: data.og_image_url ? [data.og_image_url] : undefined,
+    },
+    alternates: data.canonical_url ? { canonical: data.canonical_url } : undefined,
+  };
+}
+
+function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
+}
+
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data: post } = await supabase.from('posts').select('*').eq('slug', slug).eq('status', 'published').maybeSingle();
+  if (!post) notFound();
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const { data: profile } = await supabase.from('profiles').select('name').maybeSingle();
+
+  // Related: shared categories/tags (limit 3, exclude self)
+  let related: Array<{ slug: string; title: string }> = [];
+  try {
+    const { data: catLinks } = await supabase.from('post_categories').select('category_id').eq('post_id', post.id);
+    const catIds = (catLinks ?? []).map((r) => r.category_id);
+    if (catIds.length > 0) {
+      const { data: relatedIds } = await supabase.from('post_categories').select('post_id').in('category_id', catIds).neq('post_id', post.id).limit(10);
+      const ids = [...new Set((relatedIds ?? []).map((r) => r.post_id))].slice(0, 3);
+      if (ids.length > 0) {
+        const { data: relatedPosts } = await supabase.from('posts').select('slug, title').in('id', ids).eq('status', 'published');
+        related = relatedPosts ?? [];
+      }
+    }
+  } catch {}
+
+  const minutes = readingTime(post.content ?? '');
+  const blogPosting = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt ?? undefined,
+    image: post.featured_image_url ?? post.og_image_url ?? undefined,
+    datePublished: post.published_at ?? undefined,
+    dateModified: post.updated_at ?? undefined,
+    author: { '@type': 'Person', name: profile?.name ?? 'Tanmay Kirtania' },
+    mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
+  };
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/blog` },
+      { '@type': 'ListItem', position: 3, name: post.title, item: `${siteUrl}/blog/${post.slug}` },
+    ],
+  };
+
+  return (
+    <>
+      <ReadingProgress />
+      <JsonLd data={blogPosting} />
+      <JsonLd data={breadcrumb} />
+      <Container className="py-8">
+        <div className="text-xs text-text-faint">
+          <Link href="/" className="hover:text-text-muted">Home</Link> / <Link href="/blog" className="hover:text-text-muted">Blog</Link> / {post.title}
+        </div>
+        <div className="mx-auto mt-6 max-w-[720px]">
+          <div className="font-mono text-xs text-[var(--accent-blog)]">Writing</div>
+          <h1 className="mt-2 font-display text-[34px] leading-tight text-text">{post.title}</h1>
+          <div className="mt-3 flex gap-3 font-mono text-xs text-text-faint">
+            {post.published_at && <span>{new Date(post.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>}
+            <span>·</span>
+            <span>{formatReadingTime(minutes)}</span>
+            {profile?.name && <><span>·</span><span>{profile.name}</span></>}
+          </div>
+        </div>
+        {post.featured_image_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={post.featured_image_url} alt="" className="mx-auto mt-8 max-h-[340px] w-full max-w-[720px] rounded-xl object-cover" />
+        )}
+        <article className="prose prose-invert mx-auto mt-8 max-w-[680px] leading-7 text-text-dim">
+          {post.content ? (
+            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>{post.content}</ReactMarkdown>
+          ) : (
+            <p className="text-text-faint">No content yet.</p>
+          )}
+        </article>
+
+        {/* Author */}
+        <div className="mx-auto mt-10 flex max-w-[680px] items-center gap-4 rounded-[10px] border border-border bg-bg-card p-5">
+          <div className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-[#3c4854] to-[#252d35]" />
+          <div>
+            <div className="text-sm text-text">{profile?.name ?? 'Tanmay Kirtania'}</div>
+            <div className="text-xs text-text-faint">Full-stack engineer — WordPress & WooCommerce</div>
+          </div>
+        </div>
+
+        {/* Related */}
+        {related.length > 0 && (
+          <div className="mx-auto mt-12 max-w-[720px] border-t border-border pt-8">
+            <div className="text-xs text-[var(--accent-blog)]">Related</div>
+            <h2 className="mt-2 font-display text-xl text-text">More reading</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              {related.map((r) => (
+                <Link key={r.slug} href={`/blog/${r.slug}`} className="rounded-[10px] border border-border bg-bg-card p-4 hover:border-text-faint">
+                  <div className="font-display text-sm text-text line-clamp-2">{r.title}</div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </Container>
+    </>
+  );
+}

@@ -9,13 +9,17 @@ import { getProductBySlug, getProducts } from '@/lib/data/products';
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const products = await getProducts();
-  return products.map((p) => ({ slug: p.slug }));
+  const { createStaticClient } = await import('@/lib/supabase/static');
+  const supabase = createStaticClient();
+  const { data } = await supabase.from('products').select('slug');
+  return (data ?? []).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const { createStaticClient } = await import('@/lib/supabase/static');
+  const supabase = createStaticClient();
+  const { data: product } = await supabase.from('products').select('title, slug, description').eq('slug', slug).maybeSingle();
   if (!product) return { title: 'Product not found' };
   return {
     title: product.title,

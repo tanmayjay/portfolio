@@ -9,13 +9,17 @@ import { getProjectBySlug, getProjects } from '@/lib/data/projects';
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const projects = await getProjects();
-  return projects.map((p) => ({ slug: p.slug }));
+  const { createStaticClient } = await import('@/lib/supabase/static');
+  const supabase = createStaticClient();
+  const { data } = await supabase.from('projects').select('slug');
+  return (data ?? []).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const { createStaticClient } = await import('@/lib/supabase/static');
+  const supabase = createStaticClient();
+  const { data: project } = await supabase.from('projects').select('title, slug, short_description, description, image_url').eq('slug', slug).maybeSingle();
   if (!project) return { title: 'Project not found' };
   return {
     title: project.title,

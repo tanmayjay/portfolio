@@ -1,0 +1,151 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+
+import { requireAdmin } from '@/lib/auth/require-admin';
+import { createClient } from '@/lib/supabase/server';
+import { slugify } from '@/lib/utils/slug';
+import { postSchema } from '@/lib/validation/post';
+
+function toNull(s?: string): string | null {
+  if (!s || s.trim() === '') return null;
+  return s.trim();
+}
+
+function parseIds(formData: FormData, key: string): string[] {
+  const raw = formData.get(key);
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(String(raw));
+    return Array.isArray(arr) ? arr.filter((v) => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+async function syncTaxonomies(postId: string, categoryIds: string[], tagIds: string[]) {
+  const supabase = await createClient();
+  await supabase.from('post_categories').delete().eq('post_id', postId);
+  await supabase.from('post_tags').delete().eq('post_id', postId);
+  if (categoryIds.length > 0) {
+    await supabase.from('post_categories').insert(categoryIds.map((cid) => ({ post_id: postId, category_id: cid })));
+  }
+  if (tagIds.length > 0) {
+    await supabase.from('post_tags').insert(tagIds.map((tid) => ({ post_id: postId, tag_id: tid })));
+  }
+}
+
+export async function createPostAction(prevState: { error: string | null }, formData: FormData) {
+  await requireAdmin();
+  const slugInput = String(formData.get('slug') ?? '').trim();
+  const title = String(formData.get('title') ?? '');
+  const raw = {
+    title,
+    slug: slugInput || slugify(title),
+    excerpt: formData.get('excerpt'),
+    content: formData.get('content'),
+    featured_image_url: formData.get('featured_image_url'),
+    status: formData.get('status'),
+    seo_title: formData.get('seo_title'),
+    seo_description: formData.get('seo_description'),
+    og_image_url: formData.get('og_image_url'),
+    canonical_url: formData.get('canonical_url'),
+    category_ids: parseIds(formData, 'category_ids'),
+    tag_ids: parseIds(formData, 'tag_ids'),
+  };
+  const parsed = postSchema.safeParse(raw);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  const d = parsed.data;
+  const publishedAt = d.status === 'published' ? new Date().toISOString() : null;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('posts')
+    .insert({
+      title: d.title,
+      slug: d.slug,
+      excerpt: toNull(d.excerpt),
+      content: toNull(d.content),
+      featured_image_url: toNull(d.featured_image_url),
+      status: d.status,
+      published_at: publishedAt,
+      seo_title: toNull(d.seo_title),
+      seo_description: toNull(d.seo_description),
+      og_image_url: toNull(d.og_image_url),
+      canonical_url: toNull(d.canonical_url),
+    })
+    .select('id')
+    .single();
+
+  if (error) return { error: error.message };
+  await syncTaxonomies(data.id, d.category_ids, d.tag_ids);
+  revalidatePath('/blog');
+  revalidatePath('/');
+  revalidatePath('/admin/posts');
+  redirect('/admin/posts');
+}
+
+export async function updatePostAction(id: string, prevState: { error: string | null }, formData: FormData) {
+  await requireAdmin();
+  const raw = {
+    title: String(formData.get('title') ?? ''),
+    slug: String(formData.get('slug') ?? '').trim() || slugify(String(formData.get('title') ?? '')),
+    excerpt: formData.get('excerpt'),
+    content: formData.get('content'),
+    featured_image_url: formData.get('featured_image_url'),
+    status: formData.get('status'),
+    seo_title: formData.get('seo_title'),
+    seo_description: formData.get('seo_description'),
+    og_image_url: formData.get('og_image_url'),
+    canonical_url: formData.get('canonical_url'),
+    category_ids: parseIds(formData, 'category_ids'),
+    tag_ids: parseIds(formData, 'tag_ids'),
+  };
+  const parsed = postSchema.safeParse(raw);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  const d = parsed.data;
+
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from('posts').select('status, published_at').eq('id', id).maybeSingle();
+  let publishedAt: string | null | undefined;
+  if (existing) {
+    if (d.status === 'published' && !existing.published_at) publishedAt = new Date().toISOString();
+    else if (d.status !== 'published') publishedAt = null;
+    else publishedAt = undefined;
+  }
+
+  const payload = {
+    title: d.title,
+    slug: d.slug,
+    excerpt: toNull(d.excerpt),
+    content: toNull(d.content),
+    featured_image_url: toNull(d.featured_image_url),
+    status: d.status,
+    seo_title: toNull(d.seo_title),
+    seo_description: toNull(d.seo_description),
+    og_image_url: toNull(d.og_image_url),
+    canonical_url: toNull(d.canonical_url),
+    ...(publishedAt !== undefined ? { published_at: publishedAt } : {}),
+  };
+
+  const { error } = await supabase.from('posts').update(payload).eq('id', id);
+  if (error) return { error: error.message };
+  await syncTaxonomies(id, d.category_ids, d.tag_ids);
+  revalidatePath('/blog');
+  revalidatePath(`/blog/${d.slug}`);
+  revalidatePath('/');
+  revalidatePath('/admin/posts');
+  redirect('/admin/posts');
+}
+
+export async function deletePostAction(id: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data } = await supabase.from('posts').select('slug').eq('id', id).maybeSingle();
+  await supabase.from('posts').delete().eq('id', id);
+  if (data?.slug) revalidatePath(`/blog/${data.slug}`);
+  revalidatePath('/blog');
+  revalidatePath('/');
+  revalidatePath('/admin/posts');
+}

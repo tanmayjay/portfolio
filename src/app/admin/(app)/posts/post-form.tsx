@@ -1,0 +1,152 @@
+'use client';
+
+import { useActionState, useState } from 'react';
+
+import { MarkdownEditor } from '@/components/admin/markdown-editor';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { slugify } from '@/lib/utils/slug';
+import type { Category } from '@/lib/data/categories';
+import type { Tag } from '@/lib/data/tags';
+
+type PostLike = {
+  id?: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  content: string | null;
+  featured_image_url: string | null;
+  status: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  og_image_url: string | null;
+  canonical_url: string | null;
+};
+
+type State = { error: string | null };
+
+export function PostForm({
+  post,
+  categories,
+  tags,
+  initialCategoryIds,
+  initialTagIds,
+  action,
+}: {
+  post?: PostLike | null;
+  categories: Category[];
+  tags: Tag[];
+  initialCategoryIds: string[];
+  initialTagIds: string[];
+  action: (prevState: State, formData: FormData) => Promise<State>;
+}) {
+  const [state, formAction, isPending] = useActionState(action, { error: null });
+  const [categoryIds, setCategoryIds] = useState<string[]>(initialCategoryIds);
+  const [tagIds, setTagIds] = useState<string[]>(initialTagIds);
+  const [title, setTitle] = useState(post?.title ?? '');
+  const [slug, setSlug] = useState(post?.slug ?? '');
+
+  function onTitleChange(v: string) {
+    setTitle(v);
+    if (!post) setSlug(slugify(v));
+  }
+
+  return (
+    <form action={formAction} className="mt-6 space-y-6">
+      {/* Hidden taxonomy payloads */}
+      <input type="hidden" name="category_ids" value={JSON.stringify(categoryIds)} />
+      <input type="hidden" name="tag_ids" value={JSON.stringify(tagIds)} />
+
+      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+        <div>
+          <label htmlFor="title" className="mb-1 block text-xs text-text-faint">Title *</label>
+          <Input id="title" name="title" required value={title} onChange={(e) => onTitleChange(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="slug" className="mb-1 block text-xs text-text-faint">Slug *</label>
+          <Input id="slug" name="slug" required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="excerpt" className="mb-1 block text-xs text-text-faint">Excerpt</label>
+        <Textarea id="excerpt" name="excerpt" rows={2} defaultValue={post?.excerpt ?? ''} />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs text-text-faint">Content (Markdown)</label>
+        <MarkdownEditor defaultValue={post?.content ?? ''} />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="featured_image_url" className="mb-1 block text-xs text-text-faint">Featured image URL</label>
+          <Input id="featured_image_url" name="featured_image_url" type="url" defaultValue={post?.featured_image_url ?? ''} />
+        </div>
+        <div>
+          <label htmlFor="status" className="mb-1 block text-xs text-text-faint">Status *</label>
+          <Select id="status" name="status" defaultValue={post?.status ?? 'draft'}>
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+          </Select>
+          <p className="mt-1 text-xs text-text-faint">Published sets published_at once.</p>
+        </div>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs text-text-faint">Categories</label>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <label key={c.id} className="flex items-center gap-1.5 rounded border border-border px-2.5 py-1 text-xs text-text-muted">
+              <input
+                type="checkbox"
+                checked={categoryIds.includes(c.id)}
+                onChange={(e) => setCategoryIds((prev) => (e.target.checked ? [...prev, c.id] : prev.filter((id) => id !== c.id)))}
+              />
+              {c.name}
+            </label>
+          ))}
+          {categories.length === 0 && <span className="text-xs text-text-faint">No categories yet.</span>}
+        </div>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs text-text-faint">Tags</label>
+        <div className="flex flex-wrap gap-2">
+          {tags.map((t) => (
+            <label key={t.id} className="flex items-center gap-1.5 rounded border border-border px-2.5 py-1 text-xs text-text-muted">
+              <input
+                type="checkbox"
+                checked={tagIds.includes(t.id)}
+                onChange={(e) => setTagIds((prev) => (e.target.checked ? [...prev, t.id] : prev.filter((id) => id !== t.id)))}
+              />
+              {t.name}
+            </label>
+          ))}
+          {tags.length === 0 && <span className="text-xs text-text-faint">No tags yet.</span>}
+        </div>
+      </div>
+
+      <details className="rounded border border-border p-4">
+        <summary className="cursor-pointer text-sm text-text">SEO</summary>
+        <div className="mt-4 space-y-3">
+          <Input name="seo_title" placeholder="SEO title (optional)" defaultValue={post?.seo_title ?? ''} />
+          <Textarea name="seo_description" placeholder="SEO description" rows={2} defaultValue={post?.seo_description ?? ''} />
+          <Input name="og_image_url" placeholder="OG image URL" type="url" defaultValue={post?.og_image_url ?? ''} />
+          <Input name="canonical_url" placeholder="Canonical URL" type="url" defaultValue={post?.canonical_url ?? ''} />
+        </div>
+      </details>
+
+      {state.error && (
+        <p role="alert" className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]">
+          {state.error}
+        </p>
+      )}
+
+      <Button type="submit" disabled={isPending}>{isPending ? 'Saving…' : post ? 'Save changes' : 'Create post'}</Button>
+    </form>
+  );
+}
