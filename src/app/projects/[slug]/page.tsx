@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
-import { getProjectBySlug, getProjects } from '@/lib/data/projects';
+import { getProjectBySlug } from '@/lib/data/projects';
 
 export const revalidate = 60;
 

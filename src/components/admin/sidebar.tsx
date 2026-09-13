@@ -33,6 +33,7 @@ const GROUPS: NavGroup[] = [
     label: 'Site',
     items: [
       { label: 'Theme & menu', href: '/admin/theme' },
+      { label: 'Media', href: '/admin/media' },
       { label: 'Messages', href: '/admin/messages' },
       { label: 'Settings', href: '/admin/settings' },
     ],
