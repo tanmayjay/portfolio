@@ -44,10 +44,11 @@ export function BackToTop() {
       >
         ↑
       </span>
-      {/* blinking cursor on hover */}
-      <span className="hidden sm:inline text-green opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden>
-        ▌
-      </span>
+      {/* cursor — always visible in inactive, green on hover like $ */}
+      <span
+        className="hidden sm:inline-block h-3 w-px bg-text-faint group-hover:bg-green transition-colors"
+        aria-hidden
+      />
     </button>
   );
 }
