@@ -200,8 +200,8 @@ insert into navigation_items (label, href, item_type, display_order, is_visible,
   ('About', '#about', 'anchor', 0, true, false),
   ('Experience', '#experience', 'anchor', 1, true, false),
   ('Services', '#services', 'anchor', 2, true, false),
-  ('Products', '#products', 'anchor', 3, true, false),
-  ('Blog', '/blog', 'route', 4, true, false),
+  ('Skills', '#skills', 'anchor', 3, true, false),
+  ('Blog', '#blog', 'anchor', 4, true, false),
   ('CV', '/cv', 'route', 5, true, false);
 
 -- ── theme_settings (singleton, tokens from prd/design_concept.html:9) ──

@@ -38,9 +38,9 @@ const FALLBACK_NAV: NavigationItem[] = [
     updated_at: '',
   },
   {
-    id: 'fallback-products',
-    label: 'Products',
-    href: '#products',
+    id: 'fallback-skills',
+    label: 'Skills',
+    href: '#skills',
     item_type: 'anchor',
     display_order: 3,
     is_visible: true,
@@ -51,8 +51,8 @@ const FALLBACK_NAV: NavigationItem[] = [
   {
     id: 'fallback-blog',
     label: 'Blog',
-    href: '/blog',
-    item_type: 'route',
+    href: '#blog',
+    item_type: 'anchor',
     display_order: 4,
     is_visible: true,
     open_in_new_tab: false,
