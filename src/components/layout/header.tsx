@@ -32,12 +32,15 @@ export async function Header() {
           {navItems.map((item) => {
             const isCv = item.href === '/cv' || item.label.toLowerCase() === 'cv';
             const isExternal = item.open_in_new_tab || item.item_type === 'external';
+            // Anchor hashes must be absolute (/#about) so /blog#experience
+            // navigates to home instead of staying on /blog
+            const href = item.href.startsWith('#') ? `/${item.href}` : item.href;
 
             if (isCv) {
               return (
                 <Link
                   key={item.id}
-                  href={item.href}
+                  href={href}
                   target={isExternal ? '_blank' : undefined}
                   rel={isExternal ? 'noopener noreferrer' : undefined}
                   className="hidden sm:inline-flex items-center rounded-full border border-border px-[18px] py-[9px] text-text-dim transition-colors hover:border-text-faint hover:text-text"
@@ -50,7 +53,7 @@ export async function Header() {
             return (
               <Link
                 key={item.id}
-                href={item.href}
+                href={href}
                 target={isExternal ? '_blank' : undefined}
                 rel={isExternal ? 'noopener noreferrer' : undefined}
                 className="hidden sm:inline-flex items-center text-text-muted transition-colors hover:text-text"
