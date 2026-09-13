@@ -1,12 +1,19 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { createClient } from '@/lib/supabase/server';
 import { AdminPageHeader } from '@/components/admin/page-header';
+
+import { updateSiteAction } from './actions';
+import { SiteForm } from './site-form';
 
 export default async function SettingsAdminPage() {
   await requireAdmin();
+  const supabase = await createClient();
+  const { data } = await supabase.from('site_settings').select('*').maybeSingle();
+
   return (
     <div>
-      <AdminPageHeader title="Settings" description="Site settings singleton + CV PDF (Storage documents/cv/cv.pdf)" />
-      <div className="mt-6 rounded-[10px] border border-border bg-bg-card p-6 text-[13px] text-text-muted">Site name, SEO defaults, favicon, CV metadata — singleton forms.</div>
+      <AdminPageHeader title="Site settings" description="Singleton — site name, SEO defaults, OG image, favicon" />
+      <SiteForm site={data} action={updateSiteAction} />
     </div>
   );
 }

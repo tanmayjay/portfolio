@@ -20,6 +20,7 @@ const GROUPS: NavGroup[] = [
       { label: 'Projects', href: '/admin/projects' },
       { label: 'Services', href: '/admin/services' },
       { label: 'Products', href: '/admin/products' },
+      { label: 'Certifications', href: '/admin/certifications' },
     ],
   },
   {
@@ -34,6 +35,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { label: 'Theme & menu', href: '/admin/theme' },
       { label: 'Media', href: '/admin/media' },
+      { label: 'CV', href: '/admin/cv' },
       { label: 'Messages', href: '/admin/messages' },
       { label: 'Settings', href: '/admin/settings' },
     ],
