@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cv — production PDF must not be committed (AGENTS.md:516, prd/prd.md:511)
+# keep markdown source, ignore binary pdfs in docs/cv
+docs/cv/*.pdf
+docs/cv/*.PDF
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
