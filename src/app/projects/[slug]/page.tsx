@@ -1,0 +1,62 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+
+import { Container } from '@/components/layout/container';
+import { Button } from '@/components/ui/button';
+import { getProjectBySlug, getProjects } from '@/lib/data/projects';
+
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const projects = await getProjects();
+  return projects.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) return { title: 'Project not found' };
+  return {
+    title: project.title,
+    description: project.short_description ?? project.description?.slice(0, 160) ?? undefined,
+    openGraph: {
+      title: project.title,
+      description: project.short_description ?? undefined,
+      images: project.image_url ? [project.image_url] : undefined,
+    },
+  };
+}
+
+export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) notFound();
+
+  return (
+    <Container className="py-16">
+      <Link href="/projects" className="text-sm text-text-faint hover:text-text-muted">
+        ← All projects
+      </Link>
+      <h1 className="mt-4 font-display text-[34px] leading-tight text-text">{project.title}</h1>
+      {project.short_description && <p className="mt-3 max-w-[640px] text-[15px] leading-7 text-text-muted">{project.short_description}</p>}
+      {project.description && (
+        <div className="prose prose-invert mt-8 max-w-none text-text-dim">
+          <p className="whitespace-pre-wrap leading-7">{project.description}</p>
+        </div>
+      )}
+      <div className="mt-8 flex flex-wrap gap-3">
+        {project.github_url && (
+          <Link href={project.github_url} target="_blank" rel="noopener noreferrer">
+            <Button variant="ghost">GitHub</Button>
+          </Link>
+        )}
+        {project.live_url && (
+          <Link href={project.live_url} target="_blank" rel="noopener noreferrer">
+            <Button variant="primary">Live</Button>
+          </Link>
+        )}
+      </div>
+    </Container>
+  );
+}

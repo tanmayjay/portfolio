@@ -1,0 +1,46 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+
+import { Container } from '@/components/layout/container';
+import { Button } from '@/components/ui/button';
+import { getProductBySlug, getProducts } from '@/lib/data/products';
+
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const products = await getProducts();
+  return products.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) return { title: 'Product not found' };
+  return {
+    title: product.title,
+    description: product.description?.slice(0, 160) ?? undefined,
+  };
+}
+
+export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) notFound();
+
+  return (
+    <Container className="py-16">
+      <Link href="/products" className="text-sm text-text-faint hover:text-text-muted">
+        ← All products
+      </Link>
+      <div className="mt-4 font-mono text-[11px] text-[var(--accent-products)]">{product.status.toUpperCase()}</div>
+      <h1 className="mt-2 font-display text-[34px] text-text">{product.title}</h1>
+      {product.description && <p className="mt-3 max-w-[640px] leading-7 text-text-muted">{product.description}</p>}
+      {product.cta_url && product.cta_label && (
+        <Link href={product.cta_url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block">
+          <Button variant="primary">{product.cta_label}</Button>
+        </Link>
+      )}
+    </Container>
+  );
+}

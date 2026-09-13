@@ -1,69 +1,398 @@
-import Image from "next/image";
+import Link from 'next/link';
 
-export default function Home() {
+import { Container } from '@/components/layout/container';
+import { HeroHeadline } from '@/components/public/hero-headline';
+import { Terminal, type TerminalSequence } from '@/components/public/terminal';
+import { Button } from '@/components/ui/button';
+import { getEducation } from '@/lib/data/education';
+import { getExperiences } from '@/lib/data/experiences';
+import type { Post } from '@/lib/data/posts';
+import { getProducts } from '@/lib/data/products';
+import { getProfile } from '@/lib/data/profile';
+import { getProjects } from '@/lib/data/projects';
+import { getServices } from '@/lib/data/services';
+import { getSkills, groupSkillsByCategory } from '@/lib/data/skills';
+
+// ISR: public content revalidates without redeploy
+export const revalidate = 60;
+
+function formatPeriod(start: string | null, end: string | null, isCurrent?: boolean): string {
+  if (!start) return '';
+  const fmt = (d: string) =>
+    new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+  if (isCurrent || !end) return `${fmt(start)} — Present`;
+  return `${fmt(start)} — ${fmt(end)}`;
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  languages: 'Languages',
+  frontend: 'Frontend',
+  backend: 'Backend',
+  frameworks: 'Frameworks',
+  databases: 'Databases',
+  devops: 'DevOps',
+  ai: 'AI',
+  tools: 'Tools',
+  other: 'Other',
+};
+
+export default async function Home() {
+  const [profile, experiences, education, skills, projects, services, products] = await Promise.all([
+    getProfile(),
+    getExperiences(),
+    getEducation(),
+    getSkills(),
+    getProjects(),
+    getServices(),
+    getProducts(),
+  ]);
+
+  // Published posts for slider (M6 will expand to embla slider)
+  let latestPosts: Post[] = [];
+  try {
+    const { getPublishedPosts } = await import('@/lib/data/posts');
+    latestPosts = await getPublishedPosts(4);
+  } catch {}
+
+  const profileName = profile?.name ?? 'Tanmay Kirtania';
+  const profileHeadline = profile?.headline ?? 'Senior Software Engineer — WordPress & WooCommerce';
+
+  const terminalSequences: TerminalSequence[] = [
+    { cmd: 'whoami', out: `${profileName} — ${profileHeadline}` },
+    { cmd: 'cat focus.txt', out: 'WordPress, WooCommerce, plugin architecture' },
+    { cmd: 'uptime --career', out: '6+ years, 1M+ sites served' },
+    { cmd: 'git log --author=me -1', out: '"feat: ship to millions via OptinMonster" — 2 days ago' },
+  ];
+
+  const heroLines = [
+    profileHeadline,
+    'I ship the fix, then write about what I got wrong first.',
+    'Six years turning 3am pages into better architecture.',
+  ];
+
+  const groupedSkills = groupSkillsByCategory(skills);
+  const hasGroupedSkills = Object.keys(groupedSkills).length > 0;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <>
+      {/* Hero — Terminal + rotating headline (M1/M4.1) */}
+      <section className="border-b border-border">
+        <Container className="py-16 sm:py-20">
+          <div className="max-w-[560px]">
+            <Terminal sequences={terminalSequences} />
+            <HeroHeadline
+              lines={heroLines}
+              className="mt-4 font-display text-[40px] sm:text-[48px] leading-[1.15] text-text"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <p className="mt-4 max-w-[460px] text-[15.5px] leading-7 text-text-muted">
+              {profile?.short_bio ??
+                'Building high-scale WordPress plugins and WooCommerce extensions at Awesome Motive. 5+ years shipping to millions of users.'}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="#experience">
+                <Button variant="primary">View my work</Button>
+              </Link>
+              <Link href="/blog">
+                <Button variant="ghost">Read the blog</Button>
+              </Link>
+            </div>
+            {(profile?.github_url || profile?.linkedin_url || profile?.twitter_url) && (
+              <div className="mt-7 flex gap-4 text-[13px] text-text-faint">
+                {profile.github_url && (
+                  <Link href={profile.github_url} target="_blank" rel="noopener noreferrer" className="hover:text-text-muted">
+                    GitHub
+                  </Link>
+                )}
+                {profile.linkedin_url && (
+                  <Link href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:text-text-muted">
+                    LinkedIn
+                  </Link>
+                )}
+                {profile.twitter_url && (
+                  <Link href={profile.twitter_url} target="_blank" rel="noopener noreferrer" className="hover:text-text-muted">
+                    X
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+        </Container>
+      </section>
+
+      {/* About */}
+      <section id="about" className="border-b border-border py-[88px]">
+        <Container>
+          <div className="text-[13px] text-[var(--accent-about)]">About</div>
+          <div className="mt-2 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+            <div>
+              <h2 className="text-[28px] leading-tight">Backend-leaning, but I ship the whole stack.</h2>
+              <p className="mt-4 max-w-[520px] text-text-muted leading-7">
+                {profile?.bio ??
+                  'Currently Senior Software Engineer at Awesome Motive (OptinMonster & WPForms). Previously Tech Lead for WP ERP — an HRM, CRM & Accounting ERP powering 10k+ businesses.'}
+              </p>
+              {profile?.location && <p className="mt-3 text-[13px] text-text-faint">{profile.location}</p>}
+            </div>
+            {hasGroupedSkills && (
+              <div>
+                <p className="text-[12.5px] text-text-faint">Core stack</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {skills
+                    .filter((s) => s.is_featured)
+                    .slice(0, 12)
+                    .map((skill) => (
+                      <span
+                        key={skill.id}
+                        className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
+                      >
+                        {skill.name}
+                      </span>
+                    ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </Container>
+      </section>
+
+      {/* Experience — timeline */}
+      {experiences.length > 0 && (
+        <section id="experience" className="border-b border-border py-[88px]">
+          <Container>
+            <div className="text-[13px] text-[var(--accent-experience)]">Experience</div>
+            <h2 className="mt-2 text-[28px]">Where I&apos;ve worked</h2>
+            <div className="mt-10 relative pl-6">
+              <div className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border" aria-hidden />
+              {experiences.map((exp) => (
+                <div key={exp.id} className="relative pb-9 last:pb-0">
+                  <div className="absolute -left-6 top-[5px] h-[9px] w-[9px] rounded-full bg-[var(--accent-experience)]" aria-hidden />
+                  <div className="flex flex-wrap items-baseline justify-between gap-4">
+                    <h3 className="font-display text-[17px] text-text">{exp.position}</h3>
+                    <span className="font-mono text-[12.5px] text-text-faint whitespace-nowrap">
+                      {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[13.5px] text-[var(--accent-experience)]">
+                    {exp.company_url ? (
+                      <Link href={exp.company_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        {exp.company}
+                      </Link>
+                    ) : (
+                      exp.company
+                    )}
+                    {exp.employment_type && <span className="text-text-faint"> · {exp.employment_type}</span>}
+                    {exp.location && <span className="text-text-faint"> · {exp.location}</span>}
+                  </div>
+                  {exp.summary && <p className="mt-2.5 max-w-[640px] text-[14px] leading-6 text-text-muted">{exp.summary}</p>}
+                </div>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* Education + Skills */}
+      {(education.length > 0 || hasGroupedSkills) && (
+        <section id="education" className="border-b border-border py-[88px]">
+          <Container>
+            <div className="grid gap-12 lg:grid-cols-2">
+              {education.length > 0 && (
+                <div>
+                  <div className="text-[13px] text-text-faint">Education</div>
+                  <h2 className="mt-2 text-[28px]">Education</h2>
+                  <div className="mt-6 space-y-6">
+                    {education.map((edu) => (
+                      <div key={edu.id} className="rounded-[10px] border border-border bg-bg-card p-5">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h3 className="font-display text-[15px] text-text">{edu.institution}</h3>
+                          <span className="font-mono text-[12px] text-text-faint">
+                            {formatPeriod(edu.start_date, edu.end_date)}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-[13.5px] text-text-muted">
+                          {edu.degree}
+                          {edu.field ? ` · ${edu.field}` : ''}
+                        </div>
+                        {edu.description && <p className="mt-2 text-[13px] leading-6 text-text-muted">{edu.description}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {hasGroupedSkills && (
+                <div id="skills">
+                  <div className="text-[13px] text-text-faint">Skills</div>
+                  <h2 className="mt-2 text-[28px]">Skills</h2>
+                  <div className="mt-6 space-y-5">
+                    {Object.entries(groupedSkills)
+                      .sort(([a], [b]) => a.localeCompare(b))
+                      .map(([cat, list]) => (
+                        <div key={cat}>
+                          <div className="font-mono text-[11px] uppercase tracking-wide text-text-faint">
+                            {CATEGORY_LABELS[cat] ?? cat}
+                          </div>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {list.map((s) => (
+                              <span
+                                key={s.id}
+                                className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
+                              >
+                                {s.name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* Projects */}
+      {projects.length > 0 && (
+        <section id="projects" className="border-b border-border py-[88px]">
+          <Container>
+            <div className="text-[13px] text-text-faint">Projects</div>
+            <h2 className="mt-2 text-[28px]">Projects</h2>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/projects/${p.slug}`}
+                  className="group rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
+                >
+                  {p.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.image_url} alt="" className="h-[140px] w-full object-cover" />
+                  ) : (
+                    <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
+                  )}
+                  <div className="p-5">
+                    <div className="font-display text-[16px] text-text group-hover:text-white transition-colors">{p.title}</div>
+                    {p.short_description && (
+                      <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">{p.short_description}</div>
+                    )}
+                    <div className="mt-3 flex gap-3 text-[12px] font-mono text-text-faint">
+                      {p.github_url && <span>GitHub →</span>}
+                      {p.live_url && <span>Live →</span>}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* Services */}
+      {services.length > 0 && (
+        <section id="services" className="border-b border-border py-[88px]">
+          <Container>
+            <div className="text-[13px] text-[var(--accent-services)]">Services</div>
+            <h2 className="mt-2 text-[28px]">How I can help</h2>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {services.map((s) => (
+                <div key={s.id} className="rounded-[10px] border border-border bg-bg-card p-6" style={{ borderTop: '2px solid var(--accent-services)' }}>
+                  <h3 className="font-display text-[16.5px] text-text">{s.title}</h3>
+                  {s.description && <p className="mt-2 text-[13.5px] leading-6 text-text-muted">{s.description}</p>}
+                  {s.cta_url && s.cta_label && (
+                    <Link href={s.cta_url} className="mt-4 inline-flex text-[13px] text-[var(--accent-services)] hover:underline">
+                      {s.cta_label} →
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* Products */}
+      {products.length > 0 && (
+        <section id="products" className="border-b border-border py-[88px]">
+          <Container>
+            <div className="text-[13px] text-[var(--accent-products)]">Products</div>
+            <h2 className="mt-2 text-[28px]">Things I&apos;ve built</h2>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2">
+              {products.map((prod) => (
+                <Link
+                  key={prod.id}
+                  href={`/products/${prod.slug}`}
+                  className="group rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
+                >
+                  {prod.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={prod.image_url} alt="" className="h-[150px] w-full object-cover" />
+                  ) : (
+                    <div className="h-[150px] w-full bg-gradient-to-br from-[rgba(201,127,209,0.18)] to-bg-raised" />
+                  )}
+                  <div className="p-5">
+                    <div className="font-mono text-[10.5px] text-[var(--accent-products)]">{prod.status.toUpperCase()}</div>
+                    <div className="mt-1 font-display text-[16px] text-text">{prod.title}</div>
+                    {prod.description && <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">{prod.description}</div>}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* Blog preview — DB-driven */}
+      {latestPosts.length > 0 && (
+        <section id="blog" className="border-b border-border py-[88px]">
+          <Container>
+            <div className="flex items-baseline justify-between">
+              <div>
+                <div className="text-[13px] text-[var(--accent-blog)]">Writing</div>
+                <h2 className="mt-2 text-[28px]">From the blog</h2>
+              </div>
+              <Link href="/blog" className="text-sm text-text-muted hover:text-text">
+                View all →
+              </Link>
+            </div>
+            <div className="mt-8 flex gap-4 overflow-x-auto pb-2">
+              {latestPosts.map((post: Post) => (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="flex w-[300px] shrink-0 flex-col rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
+                >
+                  {post.featured_image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={post.featured_image_url} alt="" className="h-[140px] w-full object-cover" />
+                  ) : (
+                    <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
+                  )}
+                  <div className="p-5">
+                    <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">{post.title}</div>
+                    {post.excerpt && <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">{post.excerpt}</div>}
+                    {post.published_at && (
+                      <div className="mt-3 font-mono text-[11.5px] text-text-faint">
+                        {new Date(post.published_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                      </div>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* CTA */}
+      <section className="bg-bg-raised py-20 text-center border-b border-border">
+        <Container>
+          <h2 className="mx-auto max-w-[520px] text-[30px]">Have something worth building?</h2>
+          <p className="mx-auto mt-3 max-w-md text-text-muted">I take on a small number of consulting engagements each quarter.</p>
+          <Link href="/contact" className="mt-7 inline-block">
+            <Button variant="primary">Get in touch</Button>
+          </Link>
+        </Container>
+      </section>
+    </>
   );
 }
