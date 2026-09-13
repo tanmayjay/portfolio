@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { getEducation } from '@/lib/data/education';
 import { getExperiences } from '@/lib/data/experiences';
 import type { Post } from '@/lib/data/posts';
-import { getProducts } from '@/lib/data/products';
 import { getProfile } from '@/lib/data/profile';
 import { getProjects } from '@/lib/data/projects';
 import { getServices } from '@/lib/data/services';
@@ -39,14 +38,13 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export default async function Home() {
-  const [profile, experiences, education, skills, projects, services, products] = await Promise.all([
+  const [profile, experiences, education, skills, projects, services] = await Promise.all([
     getProfile(),
     getExperiences(),
     getEducation(),
     getSkills(),
     getProjects(),
     getServices(),
-    getProducts(),
   ]);
 
   // Published posts for slider (M6 will expand to embla slider)
