@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 
-import { MarkdownEditor } from '@/components/admin/markdown-editor';
+import { TiptapEditor } from '@/components/admin/tiptap-editor';
 import { ImageField } from '@/components/admin/image-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -95,8 +95,8 @@ export function PostForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs text-text-faint">Content (Markdown)</label>
-        <MarkdownEditor defaultValue={post?.content ?? ''} />
+        <label className="mb-1 block text-xs text-text-faint">Content</label>
+        <TiptapEditor defaultValue={post?.content ?? ''} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

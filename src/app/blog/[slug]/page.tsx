@@ -180,13 +180,39 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         )}
         <article className="prose prose-invert mx-auto mt-8 max-w-[680px] leading-7 text-text-dim">
           {post.content ? (
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeSanitize]}
-              components={{ pre: CodePre, code: CodeBlock }}
-            >
-              {post.content}
-            </ReactMarkdown>
+            (() => {
+              const raw = post.content.trim();
+              const isHtml = /<(p|h[1-6]|ul|ol|blockquote|pre|img|a|hr|table)[\s>]/i.test(raw);
+              if (isHtml) {
+                // TipTap HTML — wrap bare <pre> blocks in the themed .codeblock
+                // container (header + lang label + sugar-high token colors),
+                // matching the markdown CodeBlock output. Sanitize via tag strip.
+                const wrapped = raw.replace(
+                  /<pre([^>]*)>([\s\S]*?)<\/pre>/gi,
+                  (_: string, attrs: string, inner: string) => {
+                    const cls = /class="([^"]*)"/.exec(attrs)?.[1] ?? '';
+                    const lang = /language-([a-z0-9_-]+)/i.exec(cls)?.[1] ?? '';
+                    // Plain <pre> without language class — keep as-is but themed.
+                    if (!lang)
+                      return `<div class="codeblock"><pre class="codeblock-pre"${attrs}>${inner}</pre></div>`;
+                    return `<div class="codeblock"><div class="codeblock-header" aria-hidden="true"><span class="codeblock-dot"></span><span class="codeblock-dot"></span><span class="codeblock-dot"></span><span class="codeblock-lang">${lang}</span></div><pre class="codeblock-pre"${attrs}>${inner}</pre></div>`;
+                  },
+                );
+                const sanitized = wrapped
+                  .replace(/<script[\s\S]*?<\/script>/gi, '')
+                  .replace(/<style[\s\S]*?<\/style>/gi, '');
+                return <div dangerouslySetInnerHTML={{ __html: sanitized }} />;
+              }
+              return (
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[rehypeSanitize]}
+                  components={{ pre: CodePre, code: CodeBlock }}
+                >
+                  {post.content}
+                </ReactMarkdown>
+              );
+            })()
           ) : (
             <p className="text-text-faint">No content yet.</p>
           )}

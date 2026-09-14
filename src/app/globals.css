@@ -329,7 +329,11 @@ a {
   color: var(--text-faint);
 }
 
-.prose .codeblock-pre {
+/* TipTap + TipTap HTML code blocks — reuse the same themed container.
+   TipTap renders <pre><code class="language-…">; prose default pre
+   styling would double-border it, so reset inside .codeblock. */
+.prose .codeblock pre,
+.prose .codeblock .codeblock-pre {
   margin: 0;
   border: 0;
   border-radius: 0;
@@ -337,6 +341,11 @@ a {
   padding: 14px 16px;
   font-size: 13.5px;
   line-height: 1.7;
+}
+
+/* Fallback: bare <pre> from old TipTap saves or pasted markdown wrap. */
+.prose pre:not(.codeblock-pre):not(.codeblock pre) {
+  border-radius: var(--radius-md);
 }
 
 .codeblock .sh__token--comment {
