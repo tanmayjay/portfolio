@@ -161,7 +161,7 @@ export function Sidebar({ siteName, nickname }: { siteName: string; nickname?: s
         </span>
       </Link>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:thin]">
+      <nav className="flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {GROUPS.map((group, gi) => (
           <div key={group.label} className={gi > 0 ? 'mt-6' : ''}>
             <div className="px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-text-faint">

@@ -37,7 +37,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       <Sidebar siteName={siteName} nickname={nickname} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar email={user.email ?? ''} env={env} nickname={nickname} />
-        <div className="flex-1 overflow-y-auto [scrollbar-width:thin]">
+        <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           <div className="mx-auto w-full max-w-[1120px] px-6 py-8 sm:px-8">{children}</div>
         </div>
       </div>

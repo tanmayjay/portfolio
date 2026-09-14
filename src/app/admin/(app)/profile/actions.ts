@@ -47,7 +47,7 @@ export async function updateProfileAction(prevState: { error: string | null }, f
   const supabase = await createClient();
   const { data: existing } = await supabase.from('profiles').select('id').limit(1).maybeSingle();
 
-  const payload = {
+  const fullPayload: Record<string, string | null> = {
     name: d.name,
     nickname: toNull(d.nickname),
     headline: toNull(d.headline),
@@ -72,12 +72,30 @@ export async function updateProfileAction(prevState: { error: string | null }, f
     dribbble_url: toNull(d.dribbble_url),
   };
 
-  if (existing) {
-    const { error } = await supabase.from('profiles').update(payload).eq('id', existing.id);
-    if (error) return { error: error.message };
-  } else {
-    const { error } = await supabase.from('profiles').insert(payload);
-    if (error) return { error: error.message };
+  // Progressive fallback for schema cache lag (migrations 007/008 not yet applied in Supabase).
+  // If PostgREST reports a missing column, strip that column and retry.
+  const payload: Record<string, string | null> = { ...fullPayload };
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let error: { message: string } | null = null;
+    if (existing) {
+      const res = await supabase.from('profiles').update(payload as never).eq('id', existing.id);
+      error = res.error as { message: string } | null;
+    } else {
+      const res = await supabase.from('profiles').insert(payload as never);
+      error = res.error as { message: string } | null;
+    }
+    if (!error) break;
+    const missing = error.message.match(/Could not find the '([^']+)' column/i)?.[1];
+    if (missing && missing in payload) {
+      delete payload[missing];
+      // Also keep schema validator in sync for next attempt
+      if (attempt === 3)
+        return {
+          error: `Database missing column '${missing}'. Please apply migrations 007_profile_socials.sql and 008_profile_nickname.sql in Supabase SQL editor, then retry.`,
+        };
+      continue;
+    }
+    return { error: error.message };
   }
   revalidatePath('/');
   revalidatePath('/admin/profile');

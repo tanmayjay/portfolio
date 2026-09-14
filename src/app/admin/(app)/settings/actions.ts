@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { siteSchema } from '@/lib/validation/site';
+import { passwordUpdateSchema } from '@/lib/validation/auth';
 
 function toNull(s?: string): string | null {
   const v = s?.trim();
@@ -25,7 +26,11 @@ export async function updateSiteAction(prevState: { error: string | null }, form
   const parsed = siteSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const supabase = await createClient();
-  const { data: existing } = await supabase.from('site_settings').select('id').limit(1).maybeSingle();
+  const { data: existing } = await supabase
+    .from('site_settings')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
   const payload = {
     site_name: parsed.data.site_name,
     site_description: toNull(parsed.data.site_description),
@@ -44,4 +49,43 @@ export async function updateSiteAction(prevState: { error: string | null }, form
   revalidatePath('/');
   revalidatePath('/admin/settings');
   redirect('/admin/settings');
+}
+
+export type AdminPasswordState = { error: string | null; success: string | null };
+
+export async function updateAdminPasswordAction(
+  prevState: AdminPasswordState,
+  formData: FormData,
+): Promise<AdminPasswordState> {
+  const user = await requireAdmin();
+  void prevState;
+  const parsed = passwordUpdateSchema.safeParse({
+    password: formData.get('password'),
+    confirmPassword: formData.get('confirmPassword'),
+  });
+  if (!parsed.success)
+    return { error: parsed.error.issues[0]?.message ?? 'Invalid password.', success: null };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return { error: error.message, success: null };
+  return { error: null, success: `Password updated for ${user.email ?? 'your account'}.` };
+}
+
+export type AdminResetLinkState = { message: string | null };
+
+export async function requestAdminPasswordResetAction(
+  prevState: AdminResetLinkState,
+  formData: FormData,
+): Promise<AdminResetLinkState> {
+  const user = await requireAdmin();
+  void prevState;
+  void formData;
+  const email = user.email;
+  if (!email) return { message: 'No email on this admin account.' };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const supabase = await createClient();
+  await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteUrl}/auth/callback?next=/admin/update-password`,
+  });
+  return { message: `If an account exists for ${email}, a reset link was sent.` };
 }

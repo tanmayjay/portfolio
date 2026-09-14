@@ -4,16 +4,23 @@ import { AdminPageHeader } from '@/components/admin/page-header';
 
 import { updateSiteAction } from './actions';
 import { SiteForm } from './site-form';
+import { SettingsPasswordSection } from './password-section';
 
 export default async function SettingsAdminPage() {
-  await requireAdmin();
+  const user = await requireAdmin();
   const supabase = await createClient();
   const { data } = await supabase.from('site_settings').select('*').maybeSingle();
 
   return (
     <div>
-      <AdminPageHeader title="Site settings" description="Singleton — site name, SEO defaults, OG image, favicon" />
+      <AdminPageHeader
+        title="Site settings"
+        description="Singleton — site name, SEO defaults, OG image, favicon"
+      />
       <SiteForm site={data} action={updateSiteAction} />
+      <div className="mt-5">
+        <SettingsPasswordSection email={user.email ?? ''} />
+      </div>
     </div>
   );
 }
