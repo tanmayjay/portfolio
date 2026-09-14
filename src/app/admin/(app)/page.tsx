@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { Badge } from '@/components/ui/badge';
+import { DashboardGreeting } from '@/components/admin/dashboard-greeting';
 
 export default async function AdminDashboardPage() {
-  await requireAdmin();
+  const user = await requireAdmin();
 
   const supabase = await createClient();
   const [
@@ -16,15 +17,10 @@ export default async function AdminDashboardPage() {
     { count: experiences },
     { count: skills },
     { data: recentPosts },
+    { data: profile },
   ] = await Promise.all([
-    supabase
-      .from('posts')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'published'),
-    supabase
-      .from('posts')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'draft'),
+    supabase.from('posts').select('id', { count: 'exact', head: true }).eq('status', 'published'),
+    supabase.from('posts').select('id', { count: 'exact', head: true }).eq('status', 'draft'),
     supabase.from('projects').select('id', { count: 'exact', head: true }),
     supabase
       .from('contact_messages')
@@ -37,7 +33,10 @@ export default async function AdminDashboardPage() {
       .select('id, title, status, updated_at')
       .order('updated_at', { ascending: false })
       .limit(5),
+    supabase.from('profiles').select('display_name').limit(1).maybeSingle(),
   ]);
+
+  const greetName = profile?.display_name?.trim() || user.email || 'there';
 
   const stats = [
     {
@@ -80,6 +79,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
+      <DashboardGreeting name={greetName} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         {stats.map((stat) => (
           <Link
@@ -87,9 +87,7 @@ export default async function AdminDashboardPage() {
             href={stat.href}
             className="group rounded-xl border border-border bg-bg-card px-5 py-5 transition-all hover:-translate-y-0.5 hover:border-text-faint hover:shadow-[0_16px_40px_-24px_rgba(0,0,0,0.8)]"
           >
-            <div className="font-display text-[28px] leading-none text-text">
-              {stat.value}
-            </div>
+            <div className="font-display text-[28px] leading-none text-text">{stat.value}</div>
             <div className="mt-2 text-[13px] font-medium text-text-muted group-hover:text-text">
               {stat.label}
             </div>
@@ -102,9 +100,7 @@ export default async function AdminDashboardPage() {
 
       <div className="mt-6 overflow-hidden rounded-xl border border-border bg-bg-card">
         <div className="flex items-center border-b border-border px-5 py-4">
-          <h2 className="font-display text-[14.5px] text-text">
-            Recently updated
-          </h2>
+          <h2 className="font-display text-[14.5px] text-text">Recently updated</h2>
           <Link
             href="/admin/posts"
             className="ml-auto text-[12px] text-text-faint transition-colors hover:text-text"
@@ -133,9 +129,7 @@ export default async function AdminDashboardPage() {
                   key={post.id}
                   className="border-b border-border transition-colors last:border-0 hover:bg-bg-raised/60"
                 >
-                  <td className="px-5 py-3 text-[13px] text-text-dim">
-                    {post.title}
-                  </td>
+                  <td className="px-5 py-3 text-[13px] text-text-dim">{post.title}</td>
                   <td className="px-5 py-3">
                     <Badge
                       className={
@@ -160,9 +154,7 @@ export default async function AdminDashboardPage() {
           </table>
         ) : (
           <div className="px-5 py-10 text-center">
-            <div className="font-display text-[15px] text-text">
-              No posts yet
-            </div>
+            <div className="font-display text-[15px] text-text">No posts yet</div>
             <p className="mt-1 text-[13px] text-text-faint">
               Write your first post to see it here.
             </p>

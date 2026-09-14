@@ -208,6 +208,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      email_settings: {
+        Row: {
+          enabled: boolean;
+          from_email: string | null;
+          from_name: string | null;
+          id: string;
+          notify_email: string | null;
+          smtp_host: string | null;
+          smtp_pass: string | null;
+          smtp_port: number;
+          smtp_secure: boolean;
+          smtp_user: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          enabled?: boolean;
+          from_email?: string | null;
+          from_name?: string | null;
+          id?: string;
+          notify_email?: string | null;
+          smtp_host?: string | null;
+          smtp_pass?: string | null;
+          smtp_port?: number;
+          smtp_secure?: boolean;
+          smtp_user?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          enabled?: boolean;
+          from_email?: string | null;
+          from_name?: string | null;
+          id?: string;
+          notify_email?: string | null;
+          smtp_host?: string | null;
+          smtp_pass?: string | null;
+          smtp_port?: number;
+          smtp_secure?: boolean;
+          smtp_user?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       experiences: {
         Row: {
           company: string;

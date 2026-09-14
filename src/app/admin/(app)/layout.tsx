@@ -40,9 +40,19 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
     if (data?.display_name?.trim()) displayName = data.display_name.trim();
   } catch {}
 
+  let unreadMessages = 0;
+  try {
+    const supabase = await createClient();
+    const { count } = await supabase
+      .from('contact_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'new');
+    unreadMessages = count ?? 0;
+  } catch {}
+
   return (
     <div className="flex h-screen h-[100dvh] overflow-hidden bg-[#121214]">
-      <Sidebar siteName={siteName} nickname={nickname} />
+      <Sidebar siteName={siteName} nickname={nickname} unreadMessages={unreadMessages} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar email={user.email ?? ''} env={env} nickname={nickname} displayName={displayName} />
         <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">

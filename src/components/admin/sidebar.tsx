@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import { cn } from '@/lib/utils/cn';
 
-type NavItem = { label: string; href: string; icon: React.ReactNode };
+type NavItem = { label: string; href: string; icon: React.ReactNode; badge?: number };
 type NavGroup = { label: string; items: NavItem[] };
 
 function Icon({ d }: { d: string }) {
@@ -136,8 +136,24 @@ const GROUPS: NavGroup[] = [
   },
 ];
 
-export function Sidebar({ siteName, nickname }: { siteName: string; nickname?: string | null }) {
+export function Sidebar({
+  siteName,
+  nickname,
+  unreadMessages = 0,
+}: {
+  siteName: string;
+  nickname?: string | null;
+  unreadMessages?: number;
+}) {
   const pathname = usePathname();
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      item.href === '/admin/messages' && unreadMessages > 0
+        ? { ...item, badge: unreadMessages }
+        : item,
+    ),
+  }));
 
   return (
     <aside className="flex h-screen h-[100dvh] w-[248px] shrink-0 flex-col overflow-hidden border-r border-border bg-[#0e0e11]">
@@ -162,7 +178,7 @@ export function Sidebar({ siteName, nickname }: { siteName: string; nickname?: s
       </Link>
 
       <nav className="flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        {GROUPS.map((group, gi) => (
+        {groups.map((group, gi) => (
           <div key={group.label} className={gi > 0 ? 'mt-6' : ''}>
             <div className="px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-text-faint">
               {group.label}
@@ -199,6 +215,14 @@ export function Sidebar({ siteName, nickname }: { siteName: string; nickname?: s
                         {item.icon}
                       </span>
                       {item.label}
+                      {item.badge !== undefined && item.badge > 0 && (
+                        <span
+                          aria-label={`${item.badge} unread messages`}
+                          className="ml-auto inline-flex min-w-[20px] items-center justify-center rounded-full bg-green px-1.5 py-0.5 font-mono text-[10.5px] font-semibold leading-none !text-[#0d1a12]"
+                        >
+                          {item.badge > 99 ? '99+' : item.badge}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
