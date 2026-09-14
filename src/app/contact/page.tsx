@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { Container } from '@/components/layout/container';
 import { getProfile } from '@/lib/data/profile';
+import { getServiceBySlug } from '@/lib/data/services';
 
 import { ContactForm } from './contact-form';
 
@@ -10,8 +11,24 @@ export const metadata: Metadata = {
   description: 'Get in touch — consulting, collaborations, or just a hello.',
 };
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string }>;
+}) {
+  const { service: serviceSlug } = await searchParams;
   const profile = await getProfile();
+  // Service CTA deep-link: /contact?service=<slug> prefills subject + body.
+  let prefill: { subject: string; message: string } | null = null;
+  if (serviceSlug?.trim()) {
+    const service = await getServiceBySlug(serviceSlug.trim());
+    if (service) {
+      prefill = {
+        subject: `Enquiry: ${service.title}`,
+        message: `Hi Tanmay,\n\nI'm interested in your "${service.title}" service. `,
+      };
+    }
+  }
   const email = profile?.email?.trim() || 'jktanmay@gmail.com';
   const socials = [
     { label: 'GitHub', href: profile?.github_url },
@@ -38,7 +55,7 @@ export default async function ContactPage() {
       </p>
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
         <div className="rounded-[10px] border border-border bg-bg-card p-6">
-          <ContactForm />
+          <ContactForm initialSubject={prefill?.subject} initialMessage={prefill?.message} />
           <p className="mt-4 text-xs text-text-faint">
             Or email directly at{' '}
             <a
