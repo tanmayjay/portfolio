@@ -62,22 +62,49 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     hero_quotes: parsed.data.hero_quotes.length > 0 ? parsed.data.hero_quotes : null,
   };
   type SitePayload = typeof fullPayload;
-  async function persist(payload: SitePayload | Omit<SitePayload, 'logo_url' | 'header_brand_mode'>) {
+  async function persist(payload: SitePayload | Partial<SitePayload>) {
     if (existing) {
       return (await supabase.from('site_settings').update(payload).eq('id', existing.id)).error;
     }
     return (await supabase.from('site_settings').insert(payload)).error;
   }
-  // Fallback for DBs where migration 011 is not applied yet.
-  let error = await persist(fullPayload);
-  if (error?.message?.match(/Could not find the '(logo_url|header_brand_mode)' column/i)) {
-    const { logo_url: _droppedLogo, header_brand_mode: _droppedMode, ...legacyPayload } =
-      fullPayload;
-    void _droppedLogo;
-    void _droppedMode;
-    error = await persist(legacyPayload);
+  // Progressive fallback for DBs where migrations 011–017 are not fully
+  // applied yet. PostgREST names exactly one missing column per attempt, so
+  // strip only that column and retry — never discard columns that exist.
+  // (Stripping everything here once silently discarded cover changes on every
+  // save when any single new column was missing.)
+  let payload: SitePayload | Partial<SitePayload> = fullPayload;
+  const dropped: string[] = [];
+  let error: { message: string } | null = null;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    error = await persist(payload);
+    if (!error) break;
+    const missing = error.message.match(/Could not find the '([^']+)' column/i)?.[1];
+    if (!missing || !(missing in payload)) {
+      return { error: error.message };
+    }
+    dropped.push(missing);
+    const { [missing]: _dropped, ...rest } = payload as Record<string, unknown>;
+    void _dropped;
+    payload = rest as Partial<SitePayload>;
   }
   if (error) return { error: error.message };
+  // The save succeeded, but if user-supplied values were dropped because
+  // their columns don't exist yet, say so instead of pretending all saved.
+  // (show_cover excluded: boolean true is the default, indistinguishable
+  // from untouched.)
+  const dirtyDropped = dropped.filter((col) => {
+    if (col === 'show_cover') return false;
+    const v = (parsed.data as Record<string, unknown>)[col];
+    if (Array.isArray(v)) return v.length > 0;
+    if (typeof v === 'string') return v.trim().length > 0;
+    return v !== undefined && v !== null && v !== false;
+  });
+  if (dirtyDropped.length > 0) {
+    return {
+      error: `Saved, except ${dirtyDropped.join(', ')} — the database is missing those columns. Apply the latest supabase/migrations, then save again.`,
+    };
+  }
   revalidatePath('/');
   revalidatePath('/admin/settings');
   redirect('/admin/settings');

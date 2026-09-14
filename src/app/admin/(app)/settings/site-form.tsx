@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { ImageUploader } from '@/components/admin/image-uploader';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -64,6 +65,12 @@ export function SiteForm({
   const [state, formAction, isPending] = useActionState(action, {
     error: null,
   });
+  // Single source of truth for the pending cover. Controlled state survives
+  // re-renders, unlike the previous hidden-input + querySelector sync which
+  // could silently revert to the old URL before save.
+  const [coverPath, setCoverPath] = useState<string | null>(site?.cover_image_storage_path ?? null);
+  const [coverUrl, setCoverUrl] = useState(site?.cover_image_url ?? '');
+
   const [titleFontKey, setTitleFontKey] = useState(
     site?.header_title_font && isTitleFontKey(site.header_title_font)
       ? site.header_title_font
@@ -74,6 +81,7 @@ export function SiteForm({
   return (
     <div className="mt-6 space-y-5">
       <form id="site-settings-form" action={formAction} className="space-y-5">
+        <input type="hidden" name="cover_image_storage_path" value={coverPath ?? ''} readOnly />
         <Section
           title="Brand"
           description="Site name appears in the admin sidebar, SEO titles and the browser tab. Logo and brand style control the public header."
@@ -158,6 +166,42 @@ export function SiteForm({
                 </span>
               </div>
             </div>
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <Field
+              id="cover_image_url"
+              label="Cover image URL"
+              hint="Homepage hero image, shown on the right and blended into the background. A fresh upload overwrites this on save."
+            >
+              <Input
+                id="cover_image_url"
+                name="cover_image_url"
+                type="url"
+                value={coverUrl}
+                onChange={(e) => {
+                  // A manually typed URL no longer corresponds to the stored
+                  // object, so drop the storage path to avoid a mismatch.
+                  setCoverUrl(e.target.value);
+                  setCoverPath(null);
+                }}
+                placeholder="https://…/cover.jpg"
+              />
+              {coverPath && (
+                <p className="mt-1.5 font-mono text-[11px] text-text-faint">Stored: {coverPath}</p>
+              )}
+            </Field>
+            <Field id="show_cover" label="Show cover on homepage">
+              <label className="flex items-center gap-2 text-[13px] text-text">
+                <input
+                  type="checkbox"
+                  id="show_cover"
+                  name="show_cover"
+                  defaultChecked={site?.show_cover ?? true}
+                  className="h-4 w-4 rounded border-border bg-bg-raised text-green focus:ring-green"
+                />
+                Show cover image in hero (uncheck to let the left content fill the row)
+              </label>
+            </Field>
           </div>
         </Section>
 
@@ -244,6 +288,23 @@ export function SiteForm({
           </p>
         )}
       </form>
+
+      {/* Outside the form: ImageUploader renders its own <form>, and nested forms never submit. */}
+      <Section
+        title="Cover upload"
+        description="Drag & drop or browse to upload to the avatars bucket (cover/ prefix, max 3 MB). It auto-uploads, then hit Save site settings to persist it."
+      >
+        <ImageUploader
+          bucket="avatars"
+          pathPrefix="cover"
+          currentUrl={coverUrl || null}
+          currentPath={coverPath}
+          onUploaded={(r) => {
+            setCoverPath(r.path);
+            if (r.publicUrl) setCoverUrl(r.publicUrl);
+          }}
+        />
+      </Section>
 
       {securitySection}
 

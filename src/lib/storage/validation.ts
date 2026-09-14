@@ -9,7 +9,7 @@ export const ALLOWED_MIME: Record<Bucket, string[]> = {
 };
 
 export const MAX_BYTES: Record<Bucket, number> = {
-  avatars: 2 * 1024 * 1024,
+  avatars: 3 * 1024 * 1024,
   'project-images': 5 * 1024 * 1024,
   'blog-images': 5 * 1024 * 1024,
   'company-logos': 2 * 1024 * 1024,
