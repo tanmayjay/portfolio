@@ -17,10 +17,11 @@ export default async function SettingsAdminPage() {
         title="Site settings"
         description="Singleton — site name, SEO defaults, OG image, favicon"
       />
-      <SiteForm site={data} action={updateSiteAction} />
-      <div className="mt-5">
-        <SettingsPasswordSection email={user.email ?? ''} />
-      </div>
+      <SiteForm
+        site={data}
+        action={updateSiteAction}
+        securitySection={<SettingsPasswordSection email={user.email ?? ''} />}
+      />
     </div>
   );
 }

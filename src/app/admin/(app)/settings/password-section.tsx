@@ -42,6 +42,21 @@ export function SettingsPasswordSection({ email }: { email: string }) {
           </div>
           <div>
             <label
+              htmlFor="settings-currentPassword"
+              className="mb-1.5 block text-[12px] font-medium text-text-muted"
+            >
+              Current password *
+            </label>
+            <Input
+              id="settings-currentPassword"
+              name="currentPassword"
+              type="password"
+              required
+              autoComplete="current-password"
+            />
+          </div>
+          <div>
+            <label
               htmlFor="settings-password"
               className="mb-1.5 block text-[12px] font-medium text-text-muted"
             >

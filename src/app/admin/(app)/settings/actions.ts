@@ -6,7 +6,6 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { siteSchema } from '@/lib/validation/site';
-import { passwordUpdateSchema } from '@/lib/validation/auth';
 
 function toNull(s?: string): string | null {
   const v = s?.trim();
@@ -59,13 +58,33 @@ export async function updateAdminPasswordAction(
 ): Promise<AdminPasswordState> {
   const user = await requireAdmin();
   void prevState;
-  const parsed = passwordUpdateSchema.safeParse({
+  // Require current password for direct update; verify before allowing change.
+  const { z } = await import('zod');
+  const adminChangeSchema = z
+    .object({
+      currentPassword: z.string().min(1, 'Current password is required.'),
+      password: z.string().min(8, 'New password must be at least 8 characters.').max(256),
+      confirmPassword: z.string().min(8).max(256),
+    })
+    .refine((v) => v.password === v.confirmPassword, {
+      message: 'Passwords do not match',
+      path: ['confirmPassword'],
+    });
+  const parsed = adminChangeSchema.safeParse({
+    currentPassword: formData.get('currentPassword'),
     password: formData.get('password'),
     confirmPassword: formData.get('confirmPassword'),
   });
   if (!parsed.success)
     return { error: parsed.error.issues[0]?.message ?? 'Invalid password.', success: null };
+  if (!user.email) return { error: 'Admin email missing.', success: null };
   const supabase = await createClient();
+  // Verify current password by re-authenticating.
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: parsed.data.currentPassword,
+  });
+  if (signInError) return { error: 'Current password is incorrect.', success: null };
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: error.message, success: null };
   return { error: null, success: `Password updated for ${user.email ?? 'your account'}.` };
