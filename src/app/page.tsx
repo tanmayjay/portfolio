@@ -58,6 +58,88 @@ const CATEGORY_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
+function SkillIcon({ icon }: { icon: string | null; name: string }) {
+  if (!icon?.trim()) return null;
+  const v = icon.trim();
+  const isUrl =
+    /^https?:\/\//i.test(v) || v.startsWith('/') || /\.(png|jpe?g|svg|webp|avif)$/i.test(v);
+  if (isUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={v}
+        alt=""
+        className="h-3.5 w-3.5 shrink-0 rounded-[3px] object-contain"
+        loading="lazy"
+      />
+    );
+  }
+  return <span className="shrink-0 text-[12px] leading-none">{v.slice(0, 2)}</span>;
+}
+
+function SkillPill({
+  skill,
+  featured = false,
+}: {
+  skill: {
+    name: string;
+    category: string;
+    icon: string | null;
+    description?: string | null;
+    years_experience: number | null;
+  };
+  featured?: boolean;
+}) {
+  const hasMeta = !!(
+    skill.description?.trim() ||
+    skill.years_experience != null ||
+    skill.icon?.trim()
+  );
+  return (
+    <span className="group relative inline-flex">
+      <span
+        className={
+          featured
+            ? 'inline-flex items-center gap-1.5 rounded-[8px] border border-green/30 bg-green/[0.07] px-3.5 py-1.5 font-mono text-[13px] text-text'
+            : 'inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted'
+        }
+      >
+        <SkillIcon icon={skill.icon} name={skill.name} />
+        {skill.name}
+      </span>
+      {hasMeta && (
+        <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-[260px] -translate-x-1/2 rounded-lg border border-border bg-[#0e0e11] p-3 text-left shadow-xl group-hover:block group-focus-within:block">
+          <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-text-faint">
+            <SkillIcon icon={skill.icon} name={skill.name} />
+            {CATEGORY_LABELS[skill.category] ?? skill.category}
+            {skill.years_experience != null && (
+              <span className="ml-auto font-mono text-[11px] normal-case tracking-normal text-text-muted">
+                {skill.years_experience} {skill.years_experience === 1 ? 'year' : 'years'}
+              </span>
+            )}
+          </span>
+          <span className="mt-1 block font-display text-[13px] leading-tight text-text">
+            {skill.name}
+          </span>
+          {skill.description?.trim() ? (
+            <span className="mt-1 block text-[12px] leading-5 text-text-muted">
+              {skill.description.trim()}
+            </span>
+          ) : skill.years_experience != null ? (
+            <span className="mt-1 block text-[12px] text-text-faint">
+              No description added — use the admin to add one.
+            </span>
+          ) : null}
+          <span
+            className="absolute left-1/2 top-full h-2 w-2 -translate-x-1/2 -translate-y-1 rotate-45 border-b border-r border-border bg-[#0e0e11]"
+            aria-hidden
+          />
+        </span>
+      )}
+    </span>
+  );
+}
+
 export default async function Home() {
   const [profile, experiences, education, skills, projects, services, siteSettings] =
     await Promise.all([
@@ -740,12 +822,7 @@ export default async function Home() {
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {featuredSkills.map((s) => (
-                        <span
-                          key={s.id}
-                          className="rounded-[8px] border border-green/30 bg-green/[0.07] px-3.5 py-1.5 font-mono text-[13px] text-text"
-                        >
-                          {s.name}
-                        </span>
+                        <SkillPill key={s.id} skill={s} featured />
                       ))}
                     </div>
                   </div>
@@ -769,12 +846,7 @@ export default async function Home() {
                           </div>
                           <div className="mt-3 flex flex-wrap gap-2">
                             {list.map((s) => (
-                              <span
-                                key={s.id}
-                                className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
-                              >
-                                {s.name}
-                              </span>
+                              <SkillPill key={s.id} skill={s} />
                             ))}
                           </div>
                         </div>
