@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
 
+import { Analytics } from '@vercel/analytics/next';
+
 import './globals.css';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
@@ -131,6 +133,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <CommandPalette />
           <BackToTop />
         </HideOnAdmin>
+        <Analytics />
       </body>
     </html>
   );

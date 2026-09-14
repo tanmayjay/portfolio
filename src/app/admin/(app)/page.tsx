@@ -3,12 +3,36 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { Badge } from '@/components/ui/badge';
+import {
+  AnalyticsErrorCard,
+  AnalyticsSetupHint,
+  AnalyticsWidget,
+} from '@/components/admin/analytics-widget';
 import { DashboardGreeting } from '@/components/admin/dashboard-greeting';
+import { fetchAnalyticsSummary, isVercelAnalyticsConfigured } from '@/lib/vercel-analytics';
+import type { AnalyticsSummary } from '@/lib/vercel-analytics';
 
 export default async function AdminDashboardPage() {
   const user = await requireAdmin();
 
   const supabase = await createClient();
+
+  // Analytics is fetched in parallel with Supabase so it never blocks the rest
+  // of the dashboard. Failures are isolated — the widget shows setup/error state.
+  const analyticsConfigured = isVercelAnalyticsConfigured();
+  let analyticsSummary: AnalyticsSummary | null = null;
+  let analyticsError: string | null = null;
+
+  const analyticsPromise = analyticsConfigured
+    ? fetchAnalyticsSummary()
+        .then((s) => {
+          analyticsSummary = s;
+        })
+        .catch((err: unknown) => {
+          analyticsError = err instanceof Error ? err.message : 'Failed to load analytics.';
+        })
+    : Promise.resolve();
+
   const [
     { count: publishedPosts },
     { count: draftPosts },
@@ -35,6 +59,9 @@ export default async function AdminDashboardPage() {
       .limit(5),
     supabase.from('profiles').select('display_name').limit(1).maybeSingle(),
   ]);
+
+  // Ensure analytics has settled (already started above)
+  await analyticsPromise;
 
   const greetName = profile?.display_name?.trim() || user.email || 'there';
 
@@ -96,6 +123,19 @@ export default async function AdminDashboardPage() {
             </div>
           </Link>
         ))}
+      </div>
+
+      {/* Vercel Analytics — only renders full data when configured + API succeeds */}
+      <div className="mt-6">
+        {!analyticsConfigured ? (
+          <AnalyticsSetupHint />
+        ) : analyticsError ? (
+          <AnalyticsErrorCard message={analyticsError} />
+        ) : analyticsSummary ? (
+          <AnalyticsWidget summary={analyticsSummary} />
+        ) : (
+          <AnalyticsSetupHint />
+        )}
       </div>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-border bg-bg-card">
