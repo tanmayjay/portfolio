@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { getNavigationItems } from '@/lib/data/navigation';
 import { getProfile } from '@/lib/data/profile';
+import { HeaderNav } from './header-nav';
 
 // Closest free alternative to Ketiketa "The Rich Jullietta" —
 // luxurious high-contrast script. Swap to next/font/local when the
@@ -35,53 +36,7 @@ export async function Header() {
         </Link>
 
         <div className="ml-auto flex items-center gap-5 sm:gap-7 text-[13.5px] leading-none">
-          {navItems.map((item) => {
-            const isCv = item.href === '/cv' || item.label.toLowerCase() === 'cv';
-            const isExternal = item.open_in_new_tab || item.item_type === 'external';
-            // Anchor hashes must be absolute (/#about) so /blog#experience
-            // navigates to home instead of staying on /blog
-            const href = item.href.startsWith('#') ? `/${item.href}` : item.href;
-
-            if (isCv) {
-              return (
-                <Link
-                  key={item.id}
-                  href={href}
-                  target={isExternal ? '_blank' : undefined}
-                  rel={isExternal ? 'noopener noreferrer' : undefined}
-                  className="hidden sm:inline-flex items-center rounded-full border border-border px-[18px] py-[9px] text-text-dim transition-colors hover:border-text-faint hover:text-text"
-                >
-                  {item.label}
-                </Link>
-              );
-            }
-
-            return (
-              <Link
-                key={item.id}
-                href={href}
-                target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noopener noreferrer' : undefined}
-                className="hidden sm:inline-flex items-center text-text-muted transition-colors hover:text-text"
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-
-          {/* Mobile: show CV only */}
-          {(() => {
-            const cv = navItems.find((n) => n.href === '/cv' || n.label.toLowerCase() === 'cv');
-            if (!cv) return null;
-            return (
-              <Link
-                href={cv.href}
-                className="inline-flex sm:hidden items-center rounded-full border border-border px-4 py-2 text-[13px] text-text-dim"
-              >
-                {cv.label}
-              </Link>
-            );
-          })()}
+          <HeaderNav items={navItems} />
         </div>
       </nav>
     </header>
