@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import CodeBlock from '@tiptap/extension-code-block';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { common, createLowlight } from 'lowlight';
 import Link from '@tiptap/extension-link';
@@ -73,6 +72,7 @@ export function TiptapEditor({
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [codeLang, setCodeLang] = useState('php');
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -86,8 +86,6 @@ export function TiptapEditor({
         lowlight: createLowlight(common),
         HTMLAttributes: { class: 'codeblock-pre' },
       }),
-      // Plain <pre> blocks without a language class (e.g. pasted markdown code).
-      CodeBlock.configure({ HTMLAttributes: { class: 'codeblock-pre' } }),
       Underline,
       Link.configure({
         openOnClick: false,
@@ -202,13 +200,18 @@ export function TiptapEditor({
   const canUndo = editor.can().undo();
   const canRedo = editor.can().redo();
 
+  const isCodeBlock = editor?.isActive('codeBlock') ?? false;
+  const currentLang = isCodeBlock
+    ? (editor?.getAttributes('codeBlock').language as string) || codeLang
+    : codeLang;
+
   return (
-    <div className="overflow-hidden rounded-[10px] border border-border bg-bg-card">
+    <div className="flex max-h-[min(78vh,720px)] flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card">
       {/* Hidden input that actually submits */}
       <input type="hidden" name={name} value={html} readOnly />
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-border bg-bg-raised/50 p-2">
+      {/* Toolbar — sticky so it stays in view while writing */}
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-border bg-bg-raised/95 p-2 backdrop-blur supports-[backdrop-filter]:bg-bg-raised/80">
         <ToolbarButton
           active={editor.isActive('bold')}
           onClick={() => editor.chain().focus().toggleBold().run()}
@@ -290,11 +293,39 @@ export function TiptapEditor({
         </ToolbarButton>
         <ToolbarButton
           active={editor.isActive('codeBlock')}
-          onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+          onClick={() => editor.chain().focus().toggleCodeBlock({ language: codeLang }).run()}
           title="Code block"
         >
           {'{ }'}
         </ToolbarButton>
+        <label className="ml-1 flex items-center gap-1 text-[11px] text-text-faint">
+          <span className="hidden sm:inline">Lang</span>
+          <select
+            value={currentLang}
+            onChange={(e) => {
+              const lang = e.target.value;
+              setCodeLang(lang);
+              if (editor.isActive('codeBlock')) {
+                editor.chain().focus().updateAttributes('codeBlock', { language: lang }).run();
+              } else {
+                editor.chain().focus().toggleCodeBlock({ language: lang }).run();
+              }
+            }}
+            className="rounded border border-border bg-bg-card px-1.5 py-1 text-[11px] text-text focus:border-green focus:outline-none"
+            title="Code block language — colors the block like the published page"
+          >
+            <option value="php">PHP</option>
+            <option value="bash">Bash</option>
+            <option value="javascript">JS</option>
+            <option value="typescript">TS</option>
+            <option value="sql">SQL</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="python">Python</option>
+            <option value="json">JSON</option>
+            <option value="yaml">YAML</option>
+          </select>
+        </label>
         <span className="mx-1 h-4 w-px bg-border" aria-hidden />
         <ToolbarButton
           active={editor.isActive('link')}
@@ -400,12 +431,14 @@ export function TiptapEditor({
         </div>
       )}
 
-      <EditorContent
-        editor={editor}
-        className="[&_.tiptap]:min-h-[360px] [&_.tiptap_p.is-editor-empty:first-child::before]:text-text-faint [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none"
-      />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <EditorContent
+          editor={editor}
+          className="[&_.tiptap]:min-h-[360px] [&_.tiptap_p.is-editor-empty:first-child::before]:text-text-faint [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none"
+        />
+      </div>
 
-      <div className="border-t border-border bg-bg-raised/30 px-3 py-2 text-[11px] text-text-faint">
+      <div className="shrink-0 border-t border-border bg-bg-raised/30 px-3 py-2 text-[11px] text-text-faint">
         Visual editor — headings, lists, links, images (uploads to{' '}
         <span className="font-mono">blog-images</span>), alignment, code. Existing Markdown posts
         are converted on load.

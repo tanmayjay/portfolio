@@ -55,6 +55,7 @@
 html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
+  scroll-padding-top: 16px;
 }
 
 body {
@@ -271,6 +272,67 @@ a {
   border-radius: var(--radius-md);
   font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
   overflow-x: auto;
+}
+
+/* TipTap editor — same themed chrome as the published .codeblock */
+.tiptap pre {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  margin: 1em 0;
+  padding: 14px 16px;
+  font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.tiptap pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: var(--text-dim);
+}
+
+/* Lowlight token mapping — reuse the same palette as sugar-high */
+.tiptap pre .hljs-comment,
+.tiptap pre .hljs-quote {
+  color: #6f6d68;
+  font-style: italic;
+}
+
+.tiptap pre .hljs-keyword,
+.tiptap pre .hljs-selector-tag,
+.tiptap pre .hljs-doctag {
+  color: #c97fd1;
+}
+
+.tiptap pre .hljs-string,
+.tiptap pre .hljs-attr {
+  color: #7ddba3;
+}
+
+.tiptap pre .hljs-title,
+.tiptap pre .hljs-class,
+.tiptap pre .hljs-type {
+  color: #5fb8c9;
+}
+
+.tiptap pre .hljs-variable,
+.tiptap pre .hljs-name {
+  color: #6c8ee0;
+}
+
+.tiptap pre .hljs-number,
+.tiptap pre .hljs-literal {
+  color: #e0a458;
+}
+
+.tiptap pre .hljs-operator,
+.tiptap pre .hljs-punctuation {
+  color: #a9a7a0;
 }
 
 /* Editor-style fenced code block (see components/blog/code-block.tsx).
