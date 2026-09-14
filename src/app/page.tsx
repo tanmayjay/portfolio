@@ -66,7 +66,10 @@ export default async function Home() {
     siteSettings?.show_cover === false ? null : siteSettings?.cover_image_url?.trim() || null;
   const profileHeadline = profile?.headline ?? 'Senior Software Engineer — WordPress & WooCommerce';
 
-  const terminalSequences: TerminalSequence[] = [
+  const terminalPrompt = `${siteSettings?.terminal_user?.trim() || 'tanmay@dev'}:~$`;
+  const showTerminal = siteSettings?.show_terminal !== false;
+
+  const defaultTerminalSequences: TerminalSequence[] = [
     {
       cmd: 'whoami',
       out: nickname
@@ -83,6 +86,23 @@ export default async function Home() {
       out: '"feat: ship to millions via OptinMonster" — 2 days ago',
     },
   ];
+
+  const terminalSequences: TerminalSequence[] = (() => {
+    const list: unknown = siteSettings?.terminal_commands;
+    if (!Array.isArray(list)) return defaultTerminalSequences;
+    const custom = list
+      .filter(
+        (r): r is { cmd: unknown; out: unknown } =>
+          !!r && typeof r === 'object' && 'cmd' in r && 'out' in r,
+      )
+      .map((r) => ({
+        cmd: typeof r.cmd === 'string' ? r.cmd.trim() : '',
+        out: typeof r.out === 'string' ? r.out.trim() : '',
+      }))
+      .filter((r) => r.cmd && r.out)
+      .slice(0, 8);
+    return custom.length > 0 ? custom : defaultTerminalSequences;
+  })();
 
   const heroLines = [
     profileHeadline,
@@ -104,12 +124,10 @@ export default async function Home() {
 
   return (
     <>
-      {/* Hero — cover contained within grid column, modest vertical inset; compact decorated hero when hidden */}
-      <section
-        className={
-          coverImageUrl ? 'relative overflow-hidden lg:min-h-[560px]' : 'relative overflow-hidden'
-        }
-      >
+      {/* Hero — fixed viewport height (fills remaining screen). Content is clamped to that height.
+          With cover: two-column grid, image fills height. Without cover: single column that
+          uses the full container width (no vacant right area). */}
+      <section className="relative flex h-[calc(100vh-88px)] max-h-[860px] min-h-[500px] flex-col overflow-hidden supports-[height:100dvh]:h-[calc(100dvh-88px)]">
         {coverImageUrl ? null : (
           <>
             <div
@@ -131,37 +149,37 @@ export default async function Home() {
             />
           </>
         )}
-        <Container
-          className={
-            coverImageUrl
-              ? 'relative w-full py-10 sm:py-12 lg:py-8'
-              : 'relative w-full py-16 sm:py-20 lg:py-24'
-          }
-        >
+        <Container className="relative flex min-h-0 flex-1 flex-col justify-center py-6 sm:py-8">
           <div
             className={
               coverImageUrl
-                ? 'grid items-center gap-10 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]'
-                : undefined
+                ? 'grid min-h-0 flex-1 items-center gap-10 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]'
+                : 'flex min-h-0 flex-1 items-center'
             }
           >
-            <div className={coverImageUrl ? 'max-w-[560px] py-6 sm:py-8' : 'max-w-[560px]'}>
-              <Terminal sequences={terminalSequences} />
+            <div
+              className={
+                coverImageUrl
+                  ? 'flex min-h-0 max-w-[560px] flex-col justify-center py-2'
+                  : 'flex min-h-0 w-full max-w-none flex-col justify-center py-2 lg:max-w-[760px]'
+              }
+            >
+              {showTerminal && <Terminal sequences={terminalSequences} prompt={terminalPrompt} />}
               {nickname && (
-                <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-green/20 bg-green/[0.08] px-3 py-1 font-mono text-[11px] tracking-wide text-green">
+                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-green/20 bg-green/[0.08] px-3 py-1 font-mono text-[11px] tracking-wide text-green">
                   <span className="h-1.5 w-1.5 rounded-full bg-green" aria-hidden />
                   Call me {nickname}
                 </div>
               )}
               <HeroHeadline
                 lines={heroLines}
-                className="mt-4 font-display text-[40px] sm:text-[48px] leading-[1.15] text-text"
+                className="mt-3 line-clamp-3 font-display text-[clamp(32px,5.2vw,48px)] leading-[1.12] text-text"
               />
-              <p className="mt-4 max-w-[460px] text-[15.5px] leading-7 text-text-muted">
+              <p className="mt-3 max-w-[520px] line-clamp-3 text-[15px] leading-6 text-text-muted sm:text-[15.5px] sm:leading-7">
                 {profile?.short_bio ??
                   'Building high-scale WordPress plugins and WooCommerce extensions at Awesome Motive. 5+ years shipping to millions of users.'}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-3">
                 <Link href="#experience">
                   <Button variant="primary">View my work</Button>
                 </Link>
@@ -169,7 +187,7 @@ export default async function Home() {
                   <Button variant="ghost">Read the blog</Button>
                 </Link>
               </div>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-3">
                 {profile?.github_url && (
                   <Link
                     href={profile.github_url}
@@ -436,11 +454,8 @@ export default async function Home() {
               </div>
             </div>
             {coverImageUrl && (
-              <div
-                className="relative hidden self-stretch lg:block lg:min-h-[480px] xl:min-h-[520px]"
-                aria-hidden
-              >
-                <div className="absolute inset-y-3 left-4 right-0 overflow-hidden rounded-2xl xl:inset-y-4 xl:left-6">
+              <div className="relative hidden min-h-0 self-stretch lg:block" aria-hidden>
+                <div className="absolute inset-0 overflow-hidden rounded-2xl lg:inset-y-4 lg:left-6 lg:right-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={coverImageUrl}

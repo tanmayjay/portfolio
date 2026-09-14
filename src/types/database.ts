@@ -663,8 +663,11 @@ export type Database = {
           id: string;
           logo_url: string | null;
           show_cover: boolean;
+          show_terminal: boolean;
           site_description: string | null;
           site_name: string;
+          terminal_commands: Json | null;
+          terminal_user: string | null;
           updated_at: string;
         };
         Insert: {
@@ -680,8 +683,11 @@ export type Database = {
           id?: string;
           logo_url?: string | null;
           show_cover?: boolean;
+          show_terminal?: boolean;
           site_description?: string | null;
           site_name?: string;
+          terminal_commands?: Json | null;
+          terminal_user?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -697,8 +703,11 @@ export type Database = {
           id?: string;
           logo_url?: string | null;
           show_cover?: boolean;
+          show_terminal?: boolean;
           site_description?: string | null;
           site_name?: string;
+          terminal_commands?: Json | null;
+          terminal_user?: string | null;
           updated_at?: string;
         };
         Relationships: [];

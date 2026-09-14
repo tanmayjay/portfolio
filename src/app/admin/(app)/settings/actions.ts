@@ -23,6 +23,29 @@ export async function updateSiteAction(prevState: { error: string | null }, form
           .filter(Boolean)
           .slice(0, 10)
       : [];
+  const terminalCommandsRaw = formData.get('terminal_commands');
+  let terminalCommands: unknown = [];
+  if (typeof terminalCommandsRaw === 'string' && terminalCommandsRaw.trim()) {
+    try {
+      const parsed = JSON.parse(terminalCommandsRaw);
+      // Drop blank rows so a half-filled editor row can't fail the whole save.
+      terminalCommands = Array.isArray(parsed)
+        ? parsed
+            .filter(
+              (r): r is { cmd: unknown; out: unknown } =>
+                !!r && typeof r === 'object' && 'cmd' in r && 'out' in r,
+            )
+            .map((r) => ({
+              cmd: typeof r.cmd === 'string' ? r.cmd.trim() : '',
+              out: typeof r.out === 'string' ? r.out.trim() : '',
+            }))
+            .filter((r) => r.cmd && r.out)
+            .slice(0, 8)
+        : [];
+    } catch {
+      terminalCommands = [];
+    }
+  }
   const raw = {
     site_name: formData.get('site_name'),
     site_description: formData.get('site_description'),
@@ -37,6 +60,9 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     cover_image_storage_path: formData.get('cover_image_storage_path'),
     show_cover: formData.get('show_cover') === 'on',
     hero_quotes: heroQuotes,
+    terminal_user: formData.get('terminal_user'),
+    terminal_commands: terminalCommands,
+    show_terminal: formData.get('show_terminal') === 'on',
   };
   const parsed = siteSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
@@ -60,6 +86,10 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     cover_image_storage_path: toNull(parsed.data.cover_image_storage_path),
     show_cover: parsed.data.show_cover,
     hero_quotes: parsed.data.hero_quotes.length > 0 ? parsed.data.hero_quotes : null,
+    terminal_user: toNull(parsed.data.terminal_user),
+    terminal_commands:
+      parsed.data.terminal_commands.length > 0 ? parsed.data.terminal_commands : null,
+    show_terminal: parsed.data.show_terminal,
   };
   type SitePayload = typeof fullPayload;
   async function persist(payload: SitePayload | Partial<SitePayload>) {
@@ -68,8 +98,8 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     }
     return (await supabase.from('site_settings').insert(payload)).error;
   }
-  // Progressive fallback for DBs where migrations 011–017 are not fully
-  // applied yet. PostgREST names exactly one missing column per attempt, so
+  // Progressive fallback for DBs older than the squashed schema.
+  // PostgREST names exactly one missing column per attempt, so
   // strip only that column and retry — never discard columns that exist.
   // (Stripping everything here once silently discarded cover changes on every
   // save when any single new column was missing.)
@@ -91,10 +121,10 @@ export async function updateSiteAction(prevState: { error: string | null }, form
   if (error) return { error: error.message };
   // The save succeeded, but if user-supplied values were dropped because
   // their columns don't exist yet, say so instead of pretending all saved.
-  // (show_cover excluded: boolean true is the default, indistinguishable
-  // from untouched.)
+  // (show_cover/show_terminal excluded: boolean true is the default,
+  // indistinguishable from untouched.)
   const dirtyDropped = dropped.filter((col) => {
-    if (col === 'show_cover') return false;
+    if (col === 'show_cover' || col === 'show_terminal') return false;
     const v = (parsed.data as Record<string, unknown>)[col];
     if (Array.isArray(v)) return v.length > 0;
     if (typeof v === 'string') return v.trim().length > 0;

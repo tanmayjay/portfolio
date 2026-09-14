@@ -10,6 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { TITLE_FONTS, TITLE_FONT_KEYS, isTitleFontKey } from '@/lib/brand/title-fonts';
 import type { Tables } from '@/types/database';
 
+import { TerminalCommandsEditor, type TerminalCommandRow } from './terminal-commands-editor';
+
 type Site = Tables<'site_settings'>;
 type State = { error: string | null };
 
@@ -77,6 +79,23 @@ export function SiteForm({
       : 'signature',
   );
   const [namePreview, setNamePreview] = useState(site?.site_name ?? '');
+
+  // Coerce the stored JSONB into editor rows; anything malformed is ignored.
+  const terminalDefaults: TerminalCommandRow[] = (() => {
+    const list: unknown = site?.terminal_commands;
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(
+        (r): r is { cmd: unknown; out: unknown } =>
+          !!r && typeof r === 'object' && 'cmd' in r && 'out' in r,
+      )
+      .map((r) => ({
+        cmd: typeof r.cmd === 'string' ? r.cmd : '',
+        out: typeof r.out === 'string' ? r.out : '',
+      }))
+      .filter((r) => r.cmd.trim() && r.out.trim())
+      .slice(0, 8);
+  })();
 
   return (
     <div className="mt-6 space-y-5">
@@ -277,6 +296,46 @@ export function SiteForm({
               }
             />
           </Field>
+        </Section>
+
+        <Section
+          title="Terminal"
+          description="Animated typing block above the homepage headline. Leave commands empty to use the built-in defaults."
+        >
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Field
+              id="terminal_user"
+              label="Terminal user"
+              hint="Prompt renders as user:~$ — e.g. tanmay@dev."
+            >
+              <Input
+                id="terminal_user"
+                name="terminal_user"
+                defaultValue={site?.terminal_user ?? ''}
+                placeholder="tanmay@dev"
+                maxLength={60}
+              />
+            </Field>
+            <Field id="show_terminal" label="Show terminal on homepage">
+              <label className="flex items-center gap-2 text-[13px] text-text">
+                <input
+                  type="checkbox"
+                  id="show_terminal"
+                  name="show_terminal"
+                  defaultChecked={site?.show_terminal ?? true}
+                  className="h-4 w-4 rounded border-border bg-bg-raised text-green focus:ring-green"
+                />
+                Show the animated command block in the hero
+              </label>
+            </Field>
+          </div>
+          <div className="mt-4">
+            <span className="mb-1.5 block text-[12px] font-medium text-text-muted">Commands</span>
+            <TerminalCommandsEditor defaultValue={terminalDefaults} />
+            <p className="mt-1 text-[11.5px] leading-5 text-text-faint">
+              Up to 8. Each plays for a few seconds: typed command, then output.
+            </p>
+          </div>
         </Section>
 
         {state.error && (

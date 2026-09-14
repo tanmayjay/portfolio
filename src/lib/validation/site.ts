@@ -29,4 +29,16 @@ export const siteSchema = z.object({
   cover_image_storage_path: z.string().trim().max(500).optional().or(z.literal('')),
   show_cover: z.coerce.boolean(),
   hero_quotes: z.array(z.string().trim().min(1).max(200)).max(10).optional().default([]),
+  terminal_user: z.string().trim().max(60).optional().or(z.literal('')),
+  terminal_commands: z
+    .array(
+      z.object({
+        cmd: z.string().trim().min(1).max(120),
+        out: z.string().trim().min(1).max(300),
+      }),
+    )
+    .max(8)
+    .optional()
+    .default([]),
+  show_terminal: z.coerce.boolean(),
 });
