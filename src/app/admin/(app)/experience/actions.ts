@@ -12,7 +12,10 @@ function toNull(s?: string): string | null {
   return s.trim();
 }
 
-export async function createExperienceAction(prevState: { error: string | null }, formData: FormData) {
+export async function createExperienceAction(
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const raw = {
     company: formData.get('company'),
@@ -25,6 +28,10 @@ export async function createExperienceAction(prevState: { error: string | null }
     summary: formData.get('summary'),
     description: formData.get('description'),
     company_url: formData.get('company_url'),
+    team_name: formData.get('team_name'),
+    team_url: formData.get('team_url'),
+    product_name: formData.get('product_name'),
+    product_url: formData.get('product_url'),
     display_order: formData.get('display_order'),
   };
   const parsed = experienceSchema.safeParse(raw);
@@ -46,6 +53,10 @@ export async function createExperienceAction(prevState: { error: string | null }
     summary: toNull(d.summary),
     description: toNull(d.description),
     company_url: toNull(d.company_url),
+    team_name: toNull(d.team_name),
+    team_url: toNull(d.team_url),
+    product_name: toNull(d.product_name),
+    product_url: toNull(d.product_url),
     display_order: d.display_order,
   });
   if (error) return { error: error.message };
@@ -71,6 +82,10 @@ export async function updateExperienceAction(
     summary: formData.get('summary'),
     description: formData.get('description'),
     company_url: formData.get('company_url'),
+    team_name: formData.get('team_name'),
+    team_url: formData.get('team_url'),
+    product_name: formData.get('product_name'),
+    product_url: formData.get('product_url'),
     display_order: formData.get('display_order'),
   };
   const parsed = experienceSchema.safeParse(raw);
@@ -94,6 +109,10 @@ export async function updateExperienceAction(
       summary: toNull(d.summary),
       description: toNull(d.description),
       company_url: toNull(d.company_url),
+      team_name: toNull(d.team_name),
+      team_url: toNull(d.team_url),
+      product_name: toNull(d.product_name),
+      product_url: toNull(d.product_url),
       display_order: d.display_order,
     })
     .eq('id', id);

@@ -264,8 +264,12 @@ export type Database = {
           is_current: boolean;
           location: string | null;
           position: string;
+          product_name: string | null;
+          product_url: string | null;
           start_date: string;
           summary: string | null;
+          team_name: string | null;
+          team_url: string | null;
           updated_at: string;
         };
         Insert: {
@@ -281,8 +285,12 @@ export type Database = {
           is_current?: boolean;
           location?: string | null;
           position: string;
+          product_name?: string | null;
+          product_url?: string | null;
           start_date: string;
           summary?: string | null;
+          team_name?: string | null;
+          team_url?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -298,8 +306,12 @@ export type Database = {
           is_current?: boolean;
           location?: string | null;
           position?: string;
+          product_name?: string | null;
+          product_url?: string | null;
           start_date?: string;
           summary?: string | null;
+          team_name?: string | null;
+          team_url?: string | null;
           updated_at?: string;
         };
         Relationships: [];

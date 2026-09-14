@@ -36,6 +36,17 @@ function formatPeriod(start: string | null, end: string | null, isCurrent?: bool
   return `${fmt(start)} — ${fmt(end)}`;
 }
 
+function LinkedName({ name, url }: { name: string; url?: string | null }) {
+  if (url) {
+    return (
+      <Link href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+        {name}
+      </Link>
+    );
+  }
+  return <>{name}</>;
+}
+
 export default async function CvPage() {
   const supabase = await createClient();
   const [{ data: cv }, profile, experiences, education, skills] = await Promise.all([
@@ -97,12 +108,25 @@ export default async function CvPage() {
                 <div key={exp.id}>
                   <div className="flex flex-wrap justify-between gap-2">
                     <h3 className="font-display text-[15px] text-text">
-                      {exp.position} — {exp.company}
+                      {exp.position} — <LinkedName name={exp.company} url={exp.company_url} />
                     </h3>
                     <span className="font-mono text-xs text-text-faint">
                       {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
                     </span>
                   </div>
+                  {(exp.team_name || exp.product_name) && (
+                    <div className="mt-0.5 text-[12.5px] text-text-muted">
+                      {exp.team_name && (
+                        <>
+                          Team <LinkedName name={exp.team_name} url={exp.team_url} />
+                        </>
+                      )}
+                      {exp.team_name && exp.product_name && ' · '}
+                      {exp.product_name && (
+                        <LinkedName name={exp.product_name} url={exp.product_url} />
+                      )}
+                    </div>
+                  )}
                   {exp.summary && (
                     <p className="mt-1 text-[13.5px] leading-6 text-text-muted">{exp.summary}</p>
                   )}
@@ -121,7 +145,9 @@ export default async function CvPage() {
               {education.map((edu) => (
                 <div key={edu.id} className="flex justify-between gap-2">
                   <div>
-                    <div className="text-sm text-text">{edu.institution}</div>
+                    <div className="text-sm text-text">
+                      <LinkedName name={edu.institution} url={edu.institution_url} />
+                    </div>
                     <div className="text-xs text-text-muted">
                       {edu.degree}
                       {edu.field ? ` · ${edu.field}` : ''}

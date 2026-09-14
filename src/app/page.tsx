@@ -29,6 +29,21 @@ function formatPeriod(start: string | null, end: string | null, isCurrent?: bool
   return `${fmt(start)} — ${fmt(end)}`;
 }
 
+/**
+ * Name that becomes an outbound link when its URL is provided,
+ * plain text otherwise. Used for company / team / product / institution.
+ */
+function LinkedName({ name, url }: { name: string; url?: string | null }) {
+  if (url) {
+    return (
+      <Link href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+        {name}
+      </Link>
+    );
+  }
+  return <>{name}</>;
+}
+
 const CATEGORY_LABELS: Record<string, string> = {
   languages: 'Languages',
   frontend: 'Frontend',
@@ -178,7 +193,7 @@ export default async function Home() {
               <div className="mt-3 min-h-[4lh] font-display text-[clamp(32px,5.2vw,48px)] leading-[1.12]">
                 <HeroHeadline
                   lines={heroLines}
-                  className="line-clamp-4 font-display text-[clamp(32px,5.2vw,48px)] leading-[1.12] text-text"
+                  className="line-clamp-4 font-display text-[clamp(32px,5.2vw,44px)] leading-[1.12] text-text"
                 />
               </div>
               <p className="mt-3 max-w-[520px] line-clamp-3 text-[15px] leading-6 text-text-muted sm:text-[15.5px] sm:leading-7">
@@ -559,17 +574,18 @@ export default async function Home() {
                     </span>
                   </div>
                   <div className="mt-0.5 text-[13.5px] text-[var(--accent-experience)]">
-                    {exp.company_url ? (
-                      <Link
-                        href={exp.company_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline"
-                      >
-                        {exp.company}
-                      </Link>
-                    ) : (
-                      exp.company
+                    <LinkedName name={exp.company} url={exp.company_url} />
+                    {exp.team_name && (
+                      <>
+                        {' · '}
+                        <LinkedName name={exp.team_name} url={exp.team_url} />
+                      </>
+                    )}
+                    {exp.product_name && (
+                      <>
+                        {' · '}
+                        <LinkedName name={exp.product_name} url={exp.product_url} />
+                      </>
                     )}
                     {exp.employment_type && (
                       <span className="text-text-faint"> · {exp.employment_type}</span>
@@ -668,7 +684,9 @@ export default async function Home() {
                       className="rounded-[10px] border border-border bg-bg-card p-5"
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="font-display text-[15px] text-text">{edu.institution}</h3>
+                        <h3 className="font-display text-[15px] text-text">
+                          <LinkedName name={edu.institution} url={edu.institution_url} />
+                        </h3>
                         <span className="font-mono text-[12px] text-text-faint">
                           {formatPeriod(edu.start_date, edu.end_date)}
                         </span>

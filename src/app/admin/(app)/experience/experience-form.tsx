@@ -51,7 +51,12 @@ export function ExperienceForm({
           <label htmlFor="location" className="mb-1 block text-[12px] text-text-faint">
             Location
           </label>
-          <Input id="location" name="location" placeholder="Remote — FL, USA" defaultValue={experience?.location ?? ''} />
+          <Input
+            id="location"
+            name="location"
+            placeholder="Remote — FL, USA"
+            defaultValue={experience?.location ?? ''}
+          />
         </div>
       </div>
 
@@ -60,16 +65,33 @@ export function ExperienceForm({
           <label htmlFor="start_date" className="mb-1 block text-[12px] text-text-faint">
             Start date *
           </label>
-          <Input id="start_date" name="start_date" type="date" required defaultValue={experience?.start_date ?? ''} />
+          <Input
+            id="start_date"
+            name="start_date"
+            type="date"
+            required
+            defaultValue={experience?.start_date ?? ''}
+          />
         </div>
         <div>
           <label htmlFor="end_date" className="mb-1 block text-[12px] text-text-faint">
             End date
           </label>
-          <Input id="end_date" name="end_date" type="date" defaultValue={experience?.end_date ?? ''} />
+          <Input
+            id="end_date"
+            name="end_date"
+            type="date"
+            defaultValue={experience?.end_date ?? ''}
+          />
         </div>
         <div className="flex items-end gap-2 pb-2">
-          <input type="checkbox" id="is_current" name="is_current" defaultChecked={experience?.is_current ?? false} className="h-4 w-4" />
+          <input
+            type="checkbox"
+            id="is_current"
+            name="is_current"
+            defaultChecked={experience?.is_current ?? false}
+            className="h-4 w-4"
+          />
           <label htmlFor="is_current" className="text-[13px] text-text-muted">
             Current
           </label>
@@ -80,7 +102,65 @@ export function ExperienceForm({
         <label htmlFor="company_url" className="mb-1 block text-[12px] text-text-faint">
           Company URL
         </label>
-        <Input id="company_url" name="company_url" type="url" placeholder="https://…" defaultValue={experience?.company_url ?? ''} />
+        <Input
+          id="company_url"
+          name="company_url"
+          type="url"
+          placeholder="https://…"
+          defaultValue={experience?.company_url ?? ''}
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="team_name" className="mb-1 block text-[12px] text-text-faint">
+            Team
+          </label>
+          <Input
+            id="team_name"
+            name="team_name"
+            placeholder="e.g. Growth"
+            defaultValue={experience?.team_name ?? ''}
+          />
+        </div>
+        <div>
+          <label htmlFor="team_url" className="mb-1 block text-[12px] text-text-faint">
+            Team URL
+          </label>
+          <Input
+            id="team_url"
+            name="team_url"
+            type="url"
+            placeholder="https://…"
+            defaultValue={experience?.team_url ?? ''}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="product_name" className="mb-1 block text-[12px] text-text-faint">
+            Product
+          </label>
+          <Input
+            id="product_name"
+            name="product_name"
+            placeholder="e.g. OptinMonster"
+            defaultValue={experience?.product_name ?? ''}
+          />
+        </div>
+        <div>
+          <label htmlFor="product_url" className="mb-1 block text-[12px] text-text-faint">
+            Product URL
+          </label>
+          <Input
+            id="product_url"
+            name="product_url"
+            type="url"
+            placeholder="https://…"
+            defaultValue={experience?.product_url ?? ''}
+          />
+        </div>
       </div>
 
       <div>
@@ -94,7 +174,12 @@ export function ExperienceForm({
         <label htmlFor="description" className="mb-1 block text-[12px] text-text-faint">
           Description
         </label>
-        <Textarea id="description" name="description" rows={5} defaultValue={experience?.description ?? ''} />
+        <Textarea
+          id="description"
+          name="description"
+          rows={5}
+          defaultValue={experience?.description ?? ''}
+        />
       </div>
 
       <div>
@@ -112,7 +197,10 @@ export function ExperienceForm({
       </div>
 
       {state.error && (
-        <p role="alert" className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-[13px] text-[#e0a458]">
+        <p
+          role="alert"
+          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-[13px] text-[#e0a458]"
+        >
           {state.error}
         </p>
       )}
