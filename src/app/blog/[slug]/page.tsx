@@ -5,6 +5,9 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 
+import { highlight } from 'sugar-high';
+import { lang } from 'sugar-high/lang';
+
 import { Container } from '@/components/layout/container';
 import { CodeBlock, CodePre } from '@/components/blog/code-block';
 import { ReadingProgress } from '@/components/blog/reading-progress';
@@ -184,24 +187,65 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               const raw = post.content.trim();
               const isHtml = /<(p|h[1-6]|ul|ol|blockquote|pre|img|a|hr|table)[\s>]/i.test(raw);
               if (isHtml) {
-                // TipTap HTML — wrap bare <pre> blocks in the themed .codeblock
-                // container (header + lang label + sugar-high token colors),
-                // matching the markdown CodeBlock output. Sanitize via tag strip.
-                const wrapped = raw.replace(
+                // TipTap HTML — highlight <pre><code> blocks with sugar-high and
+                // wrap in the themed .codeblock chrome (header + lang label),
+                // exactly like the markdown CodeBlock. Strip script/style first.
+                const strip = (s: string) =>
+                  s
+                    .replace(/<script[\s\S]*?<\/script>/gi, '')
+                    .replace(/<style[\s\S]*?<\/style>/gi, '');
+                const decode = (s: string) =>
+                  s
+                    .replace(/&lt;/g, '<')
+                    .replace(/&gt;/g, '>')
+                    .replace(/&amp;/g, '&')
+                    .replace(/&quot;/g, '"')
+                    .replace(/&#39;/g, "'");
+                const wrapped = strip(raw).replace(
                   /<pre([^>]*)>([\s\S]*?)<\/pre>/gi,
                   (_: string, attrs: string, inner: string) => {
-                    const cls = /class="([^"]*)"/.exec(attrs)?.[1] ?? '';
-                    const lang = /language-([a-z0-9_-]+)/i.exec(cls)?.[1] ?? '';
-                    // Plain <pre> without language class — keep as-is but themed.
-                    if (!lang)
-                      return `<div class="codeblock"><pre class="codeblock-pre"${attrs}>${inner}</pre></div>`;
-                    return `<div class="codeblock"><div class="codeblock-header" aria-hidden="true"><span class="codeblock-dot"></span><span class="codeblock-dot"></span><span class="codeblock-dot"></span><span class="codeblock-lang">${lang}</span></div><pre class="codeblock-pre"${attrs}>${inner}</pre></div>`;
+                    // Extract language from the inner <code class="language-…">
+                    const innerLang =
+                      /class="[^"]*language-([a-z0-9_-]+)[^"]*"/i.exec(inner)?.[1] ??
+                      /class="[^"]*language-([a-z0-9_-]+)[^"]*"/i.exec(attrs)?.[1] ??
+                      '';
+                    const canonical =
+                      (innerLang && (lang(innerLang) as string | null)) || innerLang || undefined;
+                    // Pull raw code out of the inner <code>…</code>
+                    const codeMatch = /<code[^>]*>([\s\S]*?)<\/code>/i.exec(inner);
+                    const encoded = codeMatch ? codeMatch[1] : inner;
+                    const text = decode(encoded.replace(/<[^>]+>/g, '')).replace(/\n$/, '');
+                    let highlighted: string;
+                    try {
+                      highlighted = highlight(
+                        text,
+                        canonical
+                          ? {
+                              lang: canonical as Parameters<typeof highlight>[1] extends {
+                                lang?: infer L;
+                              }
+                                ? L
+                                : never,
+                            }
+                          : undefined,
+                      );
+                    } catch {
+                      try {
+                        highlighted = highlight(text);
+                      } catch {
+                        highlighted = text
+                          .replace(/&/g, '&amp;')
+                          .replace(/</g, '&lt;')
+                          .replace(/>/g, '&gt;');
+                      }
+                    }
+                    const html = highlighted || text;
+                    const langLabel = canonical || innerLang;
+                    const header = `<div class="codeblock-header" aria-hidden="true"><span class="codeblock-dot"></span><span class="codeblock-dot"></span><span class="codeblock-dot"></span><span class="codeblock-lang">${langLabel}</span></div>`;
+                    return `<div class="codeblock">${header}<pre class="codeblock-pre"><code class="${innerLang ? `language-${innerLang}` : ''}">${html}</code></pre></div>`;
                   },
                 );
-                const sanitized = wrapped
-                  .replace(/<script[\s\S]*?<\/script>/gi, '')
-                  .replace(/<style[\s\S]*?<\/style>/gi, '');
-                return <div dangerouslySetInnerHTML={{ __html: sanitized }} />;
+                return <div dangerouslySetInnerHTML={{ __html: wrapped }} />;
               }
               return (
                 <ReactMarkdown

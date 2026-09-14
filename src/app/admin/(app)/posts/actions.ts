@@ -29,10 +29,14 @@ async function syncTaxonomies(postId: string, categoryIds: string[], tagIds: str
   await supabase.from('post_categories').delete().eq('post_id', postId);
   await supabase.from('post_tags').delete().eq('post_id', postId);
   if (categoryIds.length > 0) {
-    await supabase.from('post_categories').insert(categoryIds.map((cid) => ({ post_id: postId, category_id: cid })));
+    await supabase
+      .from('post_categories')
+      .insert(categoryIds.map((cid) => ({ post_id: postId, category_id: cid })));
   }
   if (tagIds.length > 0) {
-    await supabase.from('post_tags').insert(tagIds.map((tid) => ({ post_id: postId, tag_id: tid })));
+    await supabase
+      .from('post_tags')
+      .insert(tagIds.map((tid) => ({ post_id: postId, tag_id: tid })));
   }
 }
 
@@ -86,7 +90,11 @@ export async function createPostAction(prevState: { error: string | null }, form
   redirect('/admin/posts');
 }
 
-export async function updatePostAction(id: string, prevState: { error: string | null }, formData: FormData) {
+export async function updatePostAction(
+  id: string,
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const raw = {
     title: String(formData.get('title') ?? ''),
@@ -107,7 +115,11 @@ export async function updatePostAction(id: string, prevState: { error: string | 
   const d = parsed.data;
 
   const supabase = await createClient();
-  const { data: existing } = await supabase.from('posts').select('status, published_at').eq('id', id).maybeSingle();
+  const { data: existing } = await supabase
+    .from('posts')
+    .select('status, published_at')
+    .eq('id', id)
+    .maybeSingle();
   let publishedAt: string | null | undefined;
   if (existing) {
     if (d.status === 'published' && !existing.published_at) publishedAt = new Date().toISOString();
@@ -136,7 +148,10 @@ export async function updatePostAction(id: string, prevState: { error: string | 
   revalidatePath(`/blog/${d.slug}`);
   revalidatePath('/');
   revalidatePath('/admin/posts');
-  redirect('/admin/posts');
+  revalidatePath(`/admin/posts/${id}/preview`);
+  // Stay on the edit page so the "Preview post" link keeps reflecting
+  // the freshly saved state; it may target a new slug, so include that.
+  redirect(`/admin/posts/${id}/edit?updated=1`);
 }
 
 export async function deletePostAction(id: string) {

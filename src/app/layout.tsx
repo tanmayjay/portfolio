@@ -9,6 +9,7 @@ import { Header } from '@/components/layout/header';
 import { HideOnAdmin } from '@/components/layout/hide-on-admin';
 import { BackToTop } from '@/components/public/back-to-top';
 import { CommandPalette } from '@/components/public/command-palette';
+import { HashScroll } from '@/components/public/hash-scroll';
 import { createStaticClient } from '@/lib/supabase/static';
 
 const fraunces = Fraunces({
@@ -129,6 +130,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <HideOnAdmin>
           <Footer />
         </HideOnAdmin>
+        <HashScroll />
         <HideOnAdmin>
           <CommandPalette />
           <BackToTop />

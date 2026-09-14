@@ -274,16 +274,15 @@ a {
   overflow-x: auto;
 }
 
-/* TipTap editor — same themed chrome as the published .codeblock */
+/* TipTap editor — reuse the published .codeblock chrome.
+   The NodeView (tiptap-code-block.tsx) renders the same
+   .codeblock > .codeblock-header + .codeblock-pre structure. */
+.tiptap .codeblock {
+  margin: 1.25em 0;
+}
+
 .tiptap pre {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-raised);
-  margin: 1em 0;
-  padding: 14px 16px;
   font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
-  font-size: 13.5px;
-  line-height: 1.7;
   overflow-x: auto;
   white-space: pre;
 }

@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { EditorContent, useEditor } from '@tiptap/react';
+import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { common, createLowlight } from 'lowlight';
+
+import { TiptapCodeBlockView } from './tiptap-code-block';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -70,9 +72,9 @@ export function TiptapEditor({
   const [linkUrl, setLinkUrl] = useState('');
   const [showLinkInput, setShowLinkInput] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const hiddenRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [codeLang, setCodeLang] = useState('php');
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -82,7 +84,11 @@ export function TiptapEditor({
         code: false,
         codeBlock: false,
       }),
-      CodeBlockLowlight.configure({
+      CodeBlockLowlight.extend({
+        addNodeView() {
+          return ReactNodeViewRenderer(TiptapCodeBlockView);
+        },
+      }).configure({
         lowlight: createLowlight(common),
         HTMLAttributes: { class: 'codeblock-pre' },
       }),
@@ -106,7 +112,11 @@ export function TiptapEditor({
     ],
     content: markdownToHtml(defaultValue),
     onUpdate: ({ editor: ed }) => {
-      setHtml(ed.getHTML());
+      const next = ed.getHTML();
+      // Keep the hidden input in sync synchronously — React state is async
+      // and the Preview button reads the input at click time.
+      if (hiddenRef.current) hiddenRef.current.value = next;
+      setHtml(next);
     },
     editorProps: {
       attributes: {
@@ -200,15 +210,10 @@ export function TiptapEditor({
   const canUndo = editor.can().undo();
   const canRedo = editor.can().redo();
 
-  const isCodeBlock = editor?.isActive('codeBlock') ?? false;
-  const currentLang = isCodeBlock
-    ? (editor?.getAttributes('codeBlock').language as string) || codeLang
-    : codeLang;
-
   return (
     <div className="flex max-h-[min(78vh,720px)] flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card">
       {/* Hidden input that actually submits */}
-      <input type="hidden" name={name} value={html} readOnly />
+      <input ref={hiddenRef} type="hidden" name={name} value={html} readOnly />
 
       {/* Toolbar — sticky so it stays in view while writing */}
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-border bg-bg-raised/95 p-2 backdrop-blur supports-[backdrop-filter]:bg-bg-raised/80">
@@ -293,39 +298,11 @@ export function TiptapEditor({
         </ToolbarButton>
         <ToolbarButton
           active={editor.isActive('codeBlock')}
-          onClick={() => editor.chain().focus().toggleCodeBlock({ language: codeLang }).run()}
+          onClick={() => editor.chain().focus().toggleCodeBlock().run()}
           title="Code block"
         >
           {'{ }'}
         </ToolbarButton>
-        <label className="ml-1 flex items-center gap-1 text-[11px] text-text-faint">
-          <span className="hidden sm:inline">Lang</span>
-          <select
-            value={currentLang}
-            onChange={(e) => {
-              const lang = e.target.value;
-              setCodeLang(lang);
-              if (editor.isActive('codeBlock')) {
-                editor.chain().focus().updateAttributes('codeBlock', { language: lang }).run();
-              } else {
-                editor.chain().focus().toggleCodeBlock({ language: lang }).run();
-              }
-            }}
-            className="rounded border border-border bg-bg-card px-1.5 py-1 text-[11px] text-text focus:border-green focus:outline-none"
-            title="Code block language — colors the block like the published page"
-          >
-            <option value="php">PHP</option>
-            <option value="bash">Bash</option>
-            <option value="javascript">JS</option>
-            <option value="typescript">TS</option>
-            <option value="sql">SQL</option>
-            <option value="html">HTML</option>
-            <option value="css">CSS</option>
-            <option value="python">Python</option>
-            <option value="json">JSON</option>
-            <option value="yaml">YAML</option>
-          </select>
-        </label>
         <span className="mx-1 h-4 w-px bg-border" aria-hidden />
         <ToolbarButton
           active={editor.isActive('link')}
