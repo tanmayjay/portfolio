@@ -1,8 +1,10 @@
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
+
+export const revalidate = 3600;
 
 export async function GET() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const { data: posts } = await supabase
     .from('posts')
     .select('slug, title, excerpt, published_at, updated_at')
@@ -33,6 +35,9 @@ export async function GET() {
 </channel></rss>`;
 
   return new Response(xml, {
-    headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 's-maxage=3600, stale-while-revalidate' },
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 's-maxage=3600, stale-while-revalidate',
+    },
   });
 }

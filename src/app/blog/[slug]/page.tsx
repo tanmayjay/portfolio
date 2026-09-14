@@ -8,7 +8,7 @@ import rehypeSanitize from 'rehype-sanitize';
 import { Container } from '@/components/layout/container';
 import { CodeBlock, CodePre } from '@/components/blog/code-block';
 import { ReadingProgress } from '@/components/blog/reading-progress';
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 import { readingTime, formatReadingTime } from '@/lib/utils/reading-time';
 
 export const revalidate = 60;
@@ -57,7 +57,7 @@ function JsonLd({ data }: { data: Record<string, unknown> }) {
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const { data: post } = await supabase
     .from('posts')
     .select('*')

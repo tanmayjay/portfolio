@@ -7,7 +7,8 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+  // Auth session refresh is only needed where a session matters.
+  // Public pages skip middleware entirely: no per-request getUser
+  // roundtrip, and CDN/ISR caching works untouched.
+  matcher: ['/admin/:path*', '/auth/:path*'],
 };

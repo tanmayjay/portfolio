@@ -1,11 +1,11 @@
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 import type { Tables } from '@/types/database';
 
 export type Post = Tables<'posts'>;
 
 export async function getPublishedPosts(limit = 10): Promise<Post[]> {
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const { data, error } = await supabase
       .from('posts')
       .select('*')
@@ -21,7 +21,7 @@ export async function getPublishedPosts(limit = 10): Promise<Post[]> {
 
 export async function getPostBySlug(slug: string): Promise<Post | null> {
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const { data, error } = await supabase
       .from('posts')
       .select('*')

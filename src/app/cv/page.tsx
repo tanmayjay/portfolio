@@ -5,7 +5,7 @@ import { Container } from '@/components/layout/container';
 import { OrgLogo } from '@/components/public/org-logo';
 import { Button } from '@/components/ui/button';
 import { PrintButton } from '@/components/cv/print-button';
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 import { getProfile } from '@/lib/data/profile';
 import { getExperiences } from '@/lib/data/experiences';
 import { getEducation } from '@/lib/data/education';
@@ -14,7 +14,7 @@ import { getSkills } from '@/lib/data/skills';
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const { data: cv } = await supabase
     .from('cv_settings')
     .select('seo_title, seo_description, is_indexable')
@@ -49,7 +49,7 @@ function LinkedName({ name, url }: { name: string; url?: string | null }) {
 }
 
 export default async function CvPage() {
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   const [{ data: cv }, profile, experiences, education, skills] = await Promise.all([
     supabase.from('cv_settings').select('*').maybeSingle(),
     getProfile(),

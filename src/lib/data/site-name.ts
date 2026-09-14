@@ -1,8 +1,8 @@
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 
 export async function getSiteName(): Promise<string> {
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const { data } = await supabase
       .from('site_settings')
       .select('site_name')

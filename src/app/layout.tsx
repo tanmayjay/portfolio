@@ -9,7 +9,7 @@ import { Header } from '@/components/layout/header';
 import { HideOnAdmin } from '@/components/layout/hide-on-admin';
 import { BackToTop } from '@/components/public/back-to-top';
 import { CommandPalette } from '@/components/public/command-palette';
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -32,7 +32,7 @@ const jetbrains = JetBrains_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const { data } = await supabase
       .from('site_settings')
       .select(
@@ -98,7 +98,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Fetch theme + nav for CSS vars — fail silently so layout never blocks.
   let themeVars: Record<string, string> | undefined;
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const { data } = await supabase.from('theme_settings').select('*').limit(1).maybeSingle();
     if (data) {
       // Validate CTA stays green; fallback to token default if invalid.

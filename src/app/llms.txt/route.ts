@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 
 export const revalidate = 3600;
 
@@ -32,7 +32,7 @@ export async function GET() {
   }> = [];
 
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const [siteRes, profileRes, postsRes, projectsRes, servicesRes, expRes] = await Promise.all([
       supabase
         .from('site_settings')

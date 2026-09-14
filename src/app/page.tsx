@@ -634,7 +634,7 @@ export default async function Home() {
                 >
                   {p.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.image_url} alt="" className="h-[140px] w-full object-cover" />
+                    <img src={p.image_url} alt="" loading="lazy" decoding="async" className="h-[140px] w-full object-cover" />
                   ) : (
                     <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
                   )}
@@ -860,6 +860,8 @@ export default async function Home() {
                     <img
                       src={post.featured_image_url}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       className="h-[140px] w-full object-cover"
                     />
                   ) : (

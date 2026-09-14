@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 import type { Tables } from '@/types/database';
 
 export type NavigationItem = Tables<'navigation_items'>;
@@ -96,7 +96,7 @@ const FALLBACK_NAV: NavigationItem[] = [
 
 export async function getNavigationItems(): Promise<NavigationItem[]> {
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const { data, error } = await supabase
       .from('navigation_items')
       .select('*')

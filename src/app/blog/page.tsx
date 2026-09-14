@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 import { getCategories } from '@/lib/data/categories';
 
 export const revalidate = 60;
@@ -23,7 +23,7 @@ export default async function BlogPage({
   const page = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
   const categories = await getCategories();
 
-  const supabase = await createClient();
+  const supabase = createStaticClient();
   let query = supabase.from('posts').select('id, slug, title, excerpt, featured_image_url, published_at, created_at', { count: 'exact' }).eq('status', 'published');
 
   // Category filter via join table
@@ -79,7 +79,7 @@ export default async function BlogPage({
           >
             {post.featured_image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={post.featured_image_url} alt="" className="h-[160px] w-full object-cover" />
+              <img src={post.featured_image_url} alt="" loading="lazy" decoding="async" className="h-[160px] w-full object-cover" />
             ) : (
               <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
             )}

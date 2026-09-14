@@ -1,11 +1,11 @@
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 import type { Tables } from '@/types/database';
 
 export type Education = Tables<'education'>;
 
 export async function getEducation(): Promise<Education[]> {
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const { data, error } = await supabase
       .from('education')
       .select('*')

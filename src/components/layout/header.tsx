@@ -3,10 +3,10 @@ import Link from 'next/link';
 
 import { getNavigationItems } from '@/lib/data/navigation';
 import { getProfile } from '@/lib/data/profile';
-import { getCurrentUser } from '@/lib/auth/get-current-user';
-import { createClient } from '@/lib/supabase/server';
+import { createStaticClient } from '@/lib/supabase/static';
 import { TITLE_FONTS, isScriptFont, isTitleFontKey } from '@/lib/brand/title-fonts';
 import { HeaderNav } from './header-nav';
+import { AdminShortcut } from './admin-shortcut';
 
 // Closest free alternative to Ketiketa "The Rich Jullietta" —
 // luxurious high-contrast script. Swap to next/font/local when the
@@ -15,11 +15,7 @@ import { HeaderNav } from './header-nav';
 // other selectable title fonts.)
 
 export async function Header() {
-  const [navItems, profile, user] = await Promise.all([
-    getNavigationItems(),
-    getProfile(),
-    getCurrentUser(),
-  ]);
+  const [navItems, profile] = await Promise.all([getNavigationItems(), getProfile()]);
   const siteName = profile?.name ?? 'Tanmay Kirtania';
 
   // Header brand controls (site_settings). Defaults keep the current
@@ -29,7 +25,7 @@ export async function Header() {
   let titleFontClass = TITLE_FONTS.signature.className;
   let isScript = true;
   try {
-    const supabase = await createClient();
+    const supabase = createStaticClient();
     const { data } = await supabase
       .from('site_settings')
       .select('logo_url, header_brand_mode, header_title_font')
@@ -77,32 +73,7 @@ export async function Header() {
 
         <div className="ml-auto flex items-center gap-5 sm:gap-7 text-[13.5px] leading-none">
           <HeaderNav items={navItems} />
-          {user && (
-            <Link
-              href="/admin"
-              aria-label="Visit Admin Dashboard"
-              className="group relative ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-105 hover:border-green/40 hover:bg-green/10 hover:text-green"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
-                aria-hidden
-              >
-                <rect x="3" y="3" width="7" height="7" rx="1" />
-                <rect x="14" y="3" width="7" height="7" rx="1" />
-                <rect x="3" y="14" width="7" height="7" rx="1" />
-                <rect x="14" y="14" width="7" height="7" rx="1" />
-              </svg>
-              <span className="pointer-events-none absolute left-1/2 top-[calc(100%+8px)] hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-[#1e1e21] px-2.5 py-1 font-mono text-[11px] tracking-wide text-text-muted shadow-lg group-hover:block">
-                Visit Admin Dashboard
-              </span>
-            </Link>
-          )}
+          <AdminShortcut />
         </div>
       </nav>
     </header>
