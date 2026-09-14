@@ -47,16 +47,27 @@ export function EducationForm({
           <Input id="field" name="field" defaultValue={education?.field ?? ''} />
         </div>
         <div>
-          <label htmlFor="institution_url" className="mb-1 block text-xs text-text-faint">
-            Institution URL
+          <label htmlFor="location" className="mb-1 block text-xs text-text-faint">
+            Location
           </label>
           <Input
-            id="institution_url"
-            name="institution_url"
-            type="url"
-            defaultValue={education?.institution_url ?? ''}
+            id="location"
+            name="location"
+            placeholder="City, Country"
+            defaultValue={education?.location ?? ''}
           />
         </div>
+      </div>
+      <div>
+        <label htmlFor="institution_url" className="mb-1 block text-xs text-text-faint">
+          Institution URL
+        </label>
+        <Input
+          id="institution_url"
+          name="institution_url"
+          type="url"
+          defaultValue={education?.institution_url ?? ''}
+        />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div>

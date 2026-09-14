@@ -710,6 +710,7 @@ export default async function Home() {
                       <div className="mt-1 text-[13.5px] text-text-muted">
                         {edu.degree}
                         {edu.field ? ` · ${edu.field}` : ''}
+                        {edu.location && <span className="text-text-faint"> · {edu.location}</span>}
                       </div>
                       {edu.description && (
                         <p className="mt-2 max-w-[640px] text-[13px] leading-6 text-text-muted">

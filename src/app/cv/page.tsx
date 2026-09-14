@@ -167,6 +167,7 @@ export default async function CvPage() {
                       <div className="text-xs text-text-muted">
                         {edu.degree}
                         {edu.field ? ` · ${edu.field}` : ''}
+                        {edu.location ? ` · ${edu.location}` : ''}
                       </div>
                     </div>
                   </div>

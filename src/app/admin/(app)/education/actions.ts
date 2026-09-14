@@ -12,12 +12,16 @@ function toNull(s?: string): string | null {
   return !v ? null : v;
 }
 
-export async function createEducationAction(prevState: { error: string | null }, formData: FormData) {
+export async function createEducationAction(
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const raw = {
     institution: formData.get('institution'),
     degree: formData.get('degree'),
     field: formData.get('field'),
+    location: formData.get('location'),
     start_date: formData.get('start_date'),
     end_date: formData.get('end_date'),
     description: formData.get('description'),
@@ -33,6 +37,7 @@ export async function createEducationAction(prevState: { error: string | null },
     institution: d.institution,
     degree: d.degree,
     field: toNull(d.field),
+    location: toNull(d.location),
     start_date: toNull(d.start_date),
     end_date: toNull(d.end_date),
     description: toNull(d.description),
@@ -46,12 +51,17 @@ export async function createEducationAction(prevState: { error: string | null },
   redirect('/admin/education');
 }
 
-export async function updateEducationAction(id: string, prevState: { error: string | null }, formData: FormData) {
+export async function updateEducationAction(
+  id: string,
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const raw = {
     institution: formData.get('institution'),
     degree: formData.get('degree'),
     field: formData.get('field'),
+    location: formData.get('location'),
     start_date: formData.get('start_date'),
     end_date: formData.get('end_date'),
     description: formData.get('description'),
