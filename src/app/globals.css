@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@plugin '@tailwindcss/typography';
+
 :root {
   /* Base — dark */
   --bg: #121214;
@@ -171,6 +173,89 @@ a {
   .term-cursor {
     animation: none;
   }
+}
+
+/* Blog prose — brand tuning on top of @tailwindcss/typography.
+   The plugin styles with :where() (zero specificity), so these win cleanly. */
+.prose {
+  --tw-prose-body: var(--text-dim);
+  --tw-prose-headings: var(--text);
+  --tw-prose-links: var(--green);
+  --tw-prose-bold: var(--text);
+  --tw-prose-counters: var(--text-faint);
+  --tw-prose-bullets: var(--text-faint);
+  --tw-prose-quotes: var(--text-muted);
+  --tw-prose-quote-borders: var(--green);
+  --tw-prose-code: var(--text);
+  --tw-prose-pre-bg: var(--bg-raised);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+.prose h2,
+.prose h3 {
+  font-family: var(--font-fraunces), Fraunces, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.prose a {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--green) 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  text-decoration-color: var(--green);
+}
+
+/* Inline code only — fenced blocks are styled via pre below. */
+.prose :not(pre) > code {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 0.85em;
+  font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
+
+.prose pre {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  overflow-x: auto;
+}
+
+
+.prose blockquote {
+  border-left-width: 3px;
+  border-left-color: var(--green);
+  padding-left: 1rem;
+  font-style: normal;
+}
+
+.prose img {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.prose thead {
+  background: var(--bg-raised);
 }
 
 /* Focus */
