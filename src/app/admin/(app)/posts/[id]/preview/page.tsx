@@ -6,6 +6,7 @@ import rehypeSanitize from 'rehype-sanitize';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { CodeBlock, CodePre } from '@/components/blog/code-block';
 import { Container } from '@/components/layout/container';
 
 export default async function PostPreviewPage({ params }: { params: Promise<{ id: string }> }) {
@@ -32,11 +33,19 @@ export default async function PostPreviewPage({ params }: { params: Promise<{ id
         {post.excerpt && <p className="mt-3 max-w-[640px] text-text-muted">{post.excerpt}</p>}
         {post.featured_image_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.featured_image_url} alt="" className="mt-6 max-h-[340px] w-full rounded-xl object-cover" />
+          <img
+            src={post.featured_image_url}
+            alt=""
+            className="mt-6 max-h-[340px] w-full rounded-xl object-cover"
+          />
         )}
         <div className="prose prose-invert mt-8 max-w-none text-text-dim">
           {post.content ? (
-            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeSanitize]}
+              components={{ pre: CodePre, code: CodeBlock }}
+            >
               {post.content}
             </ReactMarkdown>
           ) : (

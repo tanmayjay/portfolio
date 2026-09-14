@@ -234,6 +234,75 @@ a {
   overflow-x: auto;
 }
 
+/* Editor-style fenced code block (see components/blog/code-block.tsx).
+   Token colors come from sugar-high's --sh-* vars, themed here. */
+.codeblock {
+  --sh-identifier: var(--text-dim);
+  --sh-keyword: #c97fd1;
+  --sh-string: #7ddba3;
+  --sh-class: #5fb8c9;
+  --sh-property: var(--text-dim);
+  --sh-entity: #6c8ee0;
+  --sh-jsxliterals: #e0a458;
+  --sh-sign: #a9a7a0;
+  --sh-comment: #6f6d68;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  overflow: hidden;
+}
+
+.prose .codeblock {
+  margin-top: 1.25em;
+  margin-bottom: 1.25em;
+}
+
+.codeblock-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.codeblock-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.codeblock-dot:first-child {
+  background: rgba(224, 164, 88, 0.7);
+}
+
+.codeblock-dot:nth-child(2) {
+  background: rgba(62, 207, 118, 0.55);
+}
+
+.codeblock-lang {
+  margin-left: auto;
+  font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.prose .codeblock-pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.codeblock .sh__token--comment {
+  font-style: italic;
+}
 
 .prose blockquote {
   border-left-width: 3px;

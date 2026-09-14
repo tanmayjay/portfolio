@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 
 import { Container } from '@/components/layout/container';
+import { CodeBlock, CodePre } from '@/components/blog/code-block';
 import { ReadingProgress } from '@/components/blog/reading-progress';
 import { createClient } from '@/lib/supabase/server';
 import { readingTime, formatReadingTime } from '@/lib/utils/reading-time';
@@ -170,7 +171,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         )}
         <article className="prose prose-invert mx-auto mt-8 max-w-[680px] leading-7 text-text-dim">
           {post.content ? (
-            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeSanitize]}
+              components={{ pre: CodePre, code: CodeBlock }}
+            >
               {post.content}
             </ReactMarkdown>
           ) : (
