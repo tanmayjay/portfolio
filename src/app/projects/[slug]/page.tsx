@@ -65,6 +65,14 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           {project.short_description}
         </p>
       )}
+      {project.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={project.image_url}
+          alt={`${project.title} cover`}
+          className="mt-8 max-h-[420px] w-full rounded-xl object-cover"
+        />
+      )}
       {project.description && (
         <div className="prose prose-invert mt-8 max-w-none text-text-dim">
           <p className="whitespace-pre-wrap leading-7">{project.description}</p>

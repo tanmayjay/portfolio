@@ -23,11 +23,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const { createStaticClient } = await import('@/lib/supabase/static');
   const supabase = createStaticClient();
-  const { data: product } = await supabase
-    .from('products')
-    .select('title, slug, description')
-    .eq('slug', slug)
-    .maybeSingle();
+    const { data: product } = await supabase
+      .from('products')
+      .select('title, slug, description, image_url')
+      .eq('slug', slug)
+      .maybeSingle();
   if (!product) return { title: 'Product not found' };
   return {
     title: product.title,
@@ -52,8 +52,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         {product.status.toUpperCase()}
       </div>
       <h1 className="mt-2 font-display text-[34px] text-text">{product.title}</h1>
+      {product.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={product.image_url}
+          alt={`${product.title} cover`}
+          className="mt-8 max-h-[420px] w-full rounded-xl object-cover"
+        />
+      )}
       {product.description && (
-        <p className="mt-3 max-w-[640px] leading-7 text-text-muted">{product.description}</p>
+        <p className="mt-3 max-w-[640px] whitespace-pre-wrap leading-7 text-text-muted">
+          {product.description}
+        </p>
       )}
       {product.cta_url && product.cta_label && (
         <Link
