@@ -671,7 +671,7 @@ export default async function Home() {
 
       <SectionSeparator
         command="ls ./education --skills"
-        label="04 — EDUCATION & SKILLS"
+        label="04 — QUALIFICATIONS & SKILLS"
         accentVar="var(--text-faint)"
       />
 
@@ -681,8 +681,8 @@ export default async function Home() {
           <div>
             {education.length > 0 && (
               <div>
-                <div className="text-[13px] text-text-faint">Education</div>
-                <h2 className="mt-2 text-[28px]">Foundations</h2>
+                <div className="text-[13px] text-text-faint">Qualifications</div>
+                <h2 className="mt-2 text-[28px]">Education</h2>
                 <div className="relative mt-8 max-w-[760px] pl-6">
                   <div
                     className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border"

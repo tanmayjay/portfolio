@@ -38,8 +38,8 @@ const FALLBACK_NAV: NavigationItem[] = [
     updated_at: '',
   },
   {
-    id: 'fallback-education',
-    label: 'Education',
+    id: 'fallback-qualifications',
+    label: 'Qualifications',
     href: '#education',
     item_type: 'anchor',
     display_order: 3,
