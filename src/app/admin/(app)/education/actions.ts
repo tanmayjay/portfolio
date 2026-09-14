@@ -79,6 +79,7 @@ export async function updateEducationAction(
       institution: d.institution,
       degree: d.degree,
       field: toNull(d.field),
+      location: toNull(d.location),
       start_date: toNull(d.start_date),
       end_date: toNull(d.end_date),
       description: toNull(d.description),
