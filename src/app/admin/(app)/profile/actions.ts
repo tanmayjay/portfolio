@@ -15,6 +15,7 @@ function toNull(s?: string): string | null {
 const FIELDS = [
   'name',
   'nickname',
+  'display_name',
   'headline',
   'bio',
   'short_bio',
@@ -50,6 +51,7 @@ export async function updateProfileAction(prevState: { error: string | null }, f
   const fullPayload: Record<string, string | null> = {
     name: d.name,
     nickname: toNull(d.nickname),
+    display_name: toNull(d.display_name),
     headline: toNull(d.headline),
     bio: toNull(d.bio),
     short_bio: toNull(d.short_bio),
@@ -91,7 +93,7 @@ export async function updateProfileAction(prevState: { error: string | null }, f
       // Also keep schema validator in sync for next attempt
       if (attempt === 3)
         return {
-          error: `Database missing column '${missing}'. Please apply migrations 007_profile_socials.sql and 008_profile_nickname.sql in Supabase SQL editor, then retry.`,
+          error: `Database missing column '${missing}'. Please apply pending migrations in supabase/migrations/ (Supabase SQL editor or \`supabase migration up\`), then retry.`,
         };
       continue;
     }

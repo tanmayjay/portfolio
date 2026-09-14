@@ -163,6 +163,18 @@ export function ProfileForm({
                   placeholder="Jay"
                 />
               </Field>
+              <Field
+                id="display_name"
+                label="Display name"
+                hint="Shown in the admin topbar instead of your login email. Leave blank to keep the email."
+              >
+                <Input
+                  id="display_name"
+                  name="display_name"
+                  defaultValue={getDefault('display_name')}
+                  placeholder="Jay"
+                />
+              </Field>
             </div>
             <div className="mt-4">
               <Field id="headline" label="Headline">

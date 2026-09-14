@@ -76,10 +76,12 @@ export function Topbar({
   email,
   env,
   nickname,
+  displayName,
 }: {
   email: string;
   env: string;
   nickname?: string | null;
+  displayName?: string | null;
 }) {
   const pathname = usePathname();
   const current =
@@ -114,7 +116,7 @@ export function Topbar({
             View site ↗
           </Link>
           <span className="hidden max-w-[220px] truncate rounded-md border border-border bg-bg-raised px-2 py-1.5 font-mono text-[11px] text-text-faint lg:block">
-            {email}
+            {displayName?.trim() || email}
           </span>
           <span className="rounded-md border border-border px-2 py-1.5 font-mono text-[11px] uppercase tracking-wide text-text-faint">
             {env}

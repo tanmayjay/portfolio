@@ -5,6 +5,7 @@ const urlField = z.string().trim().url().optional().or(z.literal(''));
 export const profileSchema = z.object({
   name: z.string().trim().min(1).max(200),
   nickname: z.string().trim().max(40).optional().or(z.literal('')),
+  display_name: z.string().trim().max(120).optional().or(z.literal('')),
   headline: z.string().trim().max(200).optional().or(z.literal('')),
   bio: z.string().trim().max(5000).optional().or(z.literal('')),
   short_bio: z.string().trim().max(500).optional().or(z.literal('')),
