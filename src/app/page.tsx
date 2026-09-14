@@ -2,7 +2,9 @@ import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
 import { HeroHeadline } from '@/components/public/hero-headline';
+import { OrgLogo } from '@/components/public/org-logo';
 import { Terminal, type TerminalSequence } from '@/components/public/terminal';
+import { AdminHint } from '@/components/admin/admin-hint';
 import { Button } from '@/components/ui/button';
 import { getEducation } from '@/lib/data/education';
 import { getExperiences } from '@/lib/data/experiences';
@@ -136,6 +138,12 @@ export default async function Home() {
 
   const groupedSkills = groupSkillsByCategory(skills);
   const hasGroupedSkills = Object.keys(groupedSkills).length > 0;
+  const featuredSkills = skills.filter((s) => s.is_featured).slice(0, 12);
+  const restGroupedSkills: typeof groupedSkills = Object.fromEntries(
+    Object.entries(groupedSkills)
+      .map(([cat, list]) => [cat, list.filter((s) => !s.is_featured)] as const)
+      .filter(([, list]) => list.length > 0),
+  );
 
   return (
     <>
@@ -468,9 +476,7 @@ export default async function Home() {
                   !profile?.email &&
                   !profile?.facebook_url &&
                   !profile?.instagram_url && (
-                    <span className="text-xs text-text-faint">
-                      Add social URLs in /admin/profile
-                    </span>
+                    <AdminHint text="No social links yet." href="/admin/profile" />
                   )}
               </div>
             </div>
@@ -655,39 +661,46 @@ export default async function Home() {
               ))}
             </div>
           ) : (
-            <p className="mt-6 max-w-md text-sm text-text-muted">
-              Projects will appear here — add via /admin/projects with attach URL and
-              company/institute or personal.
-            </p>
+            <AdminHint text="Projects will appear here once added." href="/admin/projects" />
           )}
         </Container>
       </section>
 
       <SectionSeparator
         command="ls ./education --skills"
-        label="04 — EDUCATION AND SKILLS"
+        label="04 — QUALIFICATIONS & SKILLS"
         accentVar="var(--text-faint)"
       />
 
-      {/* Education + Skills — combined, renamed */}
+      {/* Education (timeline) + Skills (featured strip + category cards) */}
       <section id="education" className="py-[88px]">
         <Container>
-          <div className="grid gap-12 lg:grid-cols-2">
+          <div>
             {education.length > 0 && (
               <div>
-                <div className="text-[13px] text-text-faint">Education</div>
-                <h2 className="mt-2 text-[28px]">Education</h2>
-                <div className="mt-6 space-y-6">
+                <div className="text-[13px] text-text-faint">Qualifications</div>
+                <h2 className="mt-2 text-[28px]">Qualifications</h2>
+                <div className="relative mt-8 max-w-[760px] pl-6">
+                  <div
+                    className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border"
+                    aria-hidden
+                  />
                   {education.map((edu) => (
-                    <div
-                      key={edu.id}
-                      className="rounded-[10px] border border-border bg-bg-card p-5"
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="font-display text-[15px] text-text">
+                    <div key={edu.id} className="relative pb-8 last:pb-0">
+                      <div
+                        className="absolute -left-6 top-[7px] h-[9px] w-[9px] rounded-full bg-text-faint"
+                        aria-hidden
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="flex items-center gap-2.5 font-display text-[16px] text-text">
+                          <OrgLogo
+                            src={edu.logo_url}
+                            name={edu.institution}
+                            variant="institution"
+                          />
                           <LinkedName name={edu.institution} url={edu.institution_url} />
                         </h3>
-                        <span className="font-mono text-[12px] text-text-faint">
+                        <span className="whitespace-nowrap font-mono text-[12px] text-text-faint">
                           {formatPeriod(edu.start_date, edu.end_date)}
                         </span>
                       </div>
@@ -696,7 +709,7 @@ export default async function Home() {
                         {edu.field ? ` · ${edu.field}` : ''}
                       </div>
                       {edu.description && (
-                        <p className="mt-2 text-[13px] leading-6 text-text-muted">
+                        <p className="mt-2 max-w-[640px] text-[13px] leading-6 text-text-muted">
                           {edu.description}
                         </p>
                       )}
@@ -707,34 +720,64 @@ export default async function Home() {
             )}
 
             {hasGroupedSkills && (
-              <div id="skills">
+              <div id="skills" className={education.length > 0 ? 'mt-16' : ''}>
                 <div className="text-[13px] text-text-faint">Skills</div>
                 <h2 className="mt-2 text-[28px]">Skills</h2>
-                <div className="mt-6 space-y-5">
-                  {Object.entries(groupedSkills)
-                    .sort(([a], [b]) => a.localeCompare(b))
-                    .map(([cat, list]) => (
-                      <div key={cat}>
-                        <div className="font-mono text-[11px] uppercase tracking-wide text-text-faint">
-                          {CATEGORY_LABELS[cat] ?? cat}
+                {featuredSkills.length > 0 && (
+                  <div className="mt-6">
+                    <div className="font-mono text-[11px] uppercase tracking-wide text-text-faint">
+                      Go-to stack
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {featuredSkills.map((s) => (
+                        <span
+                          key={s.id}
+                          className="rounded-[8px] border border-green/30 bg-green/[0.07] px-3.5 py-1.5 font-mono text-[13px] text-text"
+                        >
+                          {s.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {Object.keys(restGroupedSkills).length > 0 && (
+                  <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {Object.entries(restGroupedSkills)
+                      .sort(([a], [b]) => a.localeCompare(b))
+                      .map(([cat, list]) => (
+                        <div
+                          key={cat}
+                          className="rounded-[10px] border border-border bg-bg-card p-5 transition-colors hover:border-text-faint"
+                        >
+                          <div className="flex items-baseline justify-between gap-2">
+                            <div className="font-mono text-[11px] uppercase tracking-wide text-text-muted">
+                              {CATEGORY_LABELS[cat] ?? cat}
+                            </div>
+                            <div className="font-mono text-[11px] text-text-faint">
+                              {list.length}
+                            </div>
+                          </div>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {list.map((s) => (
+                              <span
+                                key={s.id}
+                                className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
+                              >
+                                {s.name}
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {list.map((s) => (
-                            <span
-                              key={s.id}
-                              className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
-                            >
-                              {s.name}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                </div>
+                      ))}
+                  </div>
+                )}
               </div>
             )}
             {education.length === 0 && !hasGroupedSkills && (
-              <p className="text-sm text-text-faint">Education and skills will appear here.</p>
+              <AdminHint
+                text="Education and skills will appear here once added."
+                href="/admin/education"
+              />
             )}
           </div>
         </Container>
@@ -775,9 +818,7 @@ export default async function Home() {
               ))}
             </div>
           ) : (
-            <p className="mt-6 max-w-md text-sm text-text-muted">
-              Services will appear here — add via /admin/services.
-            </p>
+            <AdminHint text="Services will appear here once added." href="/admin/services" />
           )}
         </Container>
       </section>
