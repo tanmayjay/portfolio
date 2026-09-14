@@ -85,7 +85,7 @@ export function ProductForm({
           <label htmlFor="cta_url" className="mb-1 block text-xs text-text-faint">
             CTA URL
           </label>
-          <Input id="cta_url" name="cta_url" type="url" defaultValue={product?.cta_url ?? ''} />
+          <Input id="cta_url" name="cta_url" type="text" defaultValue={product?.cta_url ?? ''} />
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">

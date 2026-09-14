@@ -84,7 +84,7 @@ export function ServiceForm({
           <label htmlFor="cta_url" className="mb-1 block text-xs text-text-faint">
             CTA URL
           </label>
-          <Input id="cta_url" name="cta_url" type="url" defaultValue={service?.cta_url ?? ''} />
+          <Input id="cta_url" name="cta_url" type="text" defaultValue={service?.cta_url ?? ''} />
           <p className="mt-1 text-xs text-text-faint">
             Tip: <span className="font-mono">/contact?service={service?.slug ?? '<slug>'}</span>{' '}
             prefills the contact form with this service.
