@@ -4,7 +4,7 @@
 
 insert into storage.buckets (id, name, public)
 values
-  ('avatars', 'avatars', false),
+  ('avatars', 'avatars', true),
   ('project-images', 'project-images', false),
   ('blog-images', 'blog-images', false),
   ('company-logos', 'company-logos', false),

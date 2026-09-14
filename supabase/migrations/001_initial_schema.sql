@@ -245,7 +245,19 @@ create table if not exists site_settings (
   default_seo_description text,
   default_og_image_url text,
   favicon_url text,
-  updated_at timestamptz not null default now()
+  logo_url text default '/logo.svg',
+  header_brand_mode text not null default 'name',
+  header_title_font text not null default 'signature',
+  cover_image_url text,
+  cover_image_storage_path text,
+  show_cover boolean not null default true,
+  hero_quotes text[],
+  terminal_user text,
+  terminal_commands jsonb,
+  show_terminal boolean not null default true,
+  updated_at timestamptz not null default now(),
+  constraint chk_site_header_brand_mode check (header_brand_mode in ('logo','name','both')),
+  constraint chk_site_header_title_font check (header_title_font in ('signature','script-allura','script-parisienne','script-alex','script-pinyon','serif','modern','classic','mono','clean'))
 );
 drop trigger if exists set_updated_at_site_settings on site_settings;
 create trigger set_updated_at_site_settings before update on site_settings for each row execute function handle_updated_at();

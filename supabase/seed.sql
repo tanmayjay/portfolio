@@ -188,11 +188,31 @@ insert into post_tags (post_id, tag_id)
 select p.id, t.id from posts p, tags t where p.slug = 'marketplace-payments-stripe-connect' and t.slug in ('stripe');
 
 -- ── site_settings (singleton) ─────────────────────────────────
-insert into site_settings (site_name, site_description, default_seo_title, default_seo_description) values (
+-- Prefilled with every customizable default so the admin dashboard
+-- shows real values (not fallbacks) on a fresh database.
+insert into site_settings (site_name, site_description, default_seo_title, default_seo_description, logo_url, header_brand_mode, header_title_font, cover_image_url, cover_image_storage_path, show_cover, hero_quotes, terminal_user, terminal_commands, show_terminal) values (
   'Tanmay Kirtania',
   'Software Engineer — WordPress, WooCommerce & Full-Stack (PHP / JavaScript). 6+ years building products for millions of users.',
   'Tanmay Kirtania — Software Engineer',
-  'Full-stack engineer in the WordPress & WooCommerce ecosystem. OptinMonster, Dokan, WP ERP. PHP, Gutenberg, React, Vue, TypeScript.'
+  'Full-stack engineer in the WordPress & WooCommerce ecosystem. OptinMonster, Dokan, WP ERP. PHP, Gutenberg, React, Vue, TypeScript.',
+  '/logo.svg',
+  'name',
+  'signature',
+  null,
+  null,
+  true,
+  ARRAY[
+    'I ship the fix, then write about what I got wrong first.',
+    'Six years turning 3am pages into better architecture.'
+  ],
+  'tanmay@dev',
+  '[
+    {"cmd": "whoami", "out": "Tanmay Kirtania — Software Engineer — WordPress, WooCommerce & Full-Stack (PHP / JavaScript)"},
+    {"cmd": "cat focus.txt", "out": "WordPress, WooCommerce, plugin architecture"},
+    {"cmd": "uptime --career", "out": "6+ years, 1M+ sites served"},
+    {"cmd": "git log --author=me -1", "out": "\"feat: ship to millions via OptinMonster\" — 2 days ago"}
+  ]',
+  true
 );
 
 -- ── navigation_items (data-driven header per prd/prd.md:256) ──
