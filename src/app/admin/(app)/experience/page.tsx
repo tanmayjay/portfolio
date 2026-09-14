@@ -76,9 +76,9 @@ export default async function ExperienceListPage() {
                       <form action={deleteExperienceAction.bind(null, exp.id)}>
                         <Button
                           type="submit"
-                          variant="ghost"
+                          variant="danger"
                           size="sm"
-                          className="h-6 px-2 text-[12px] text-red-400 hover:text-red-300"
+                          className="h-6 px-2 text-xs"
                         >
                           Delete
                         </Button>

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils/cn';
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'ghost' | 'subtle';
+  variant?: 'primary' | 'ghost' | 'subtle' | 'danger';
   size?: 'sm' | 'md';
 };
 
@@ -19,6 +19,8 @@ export function Button({ className, variant = 'primary', size = 'md', ...props }
           'border border-border text-text-dim hover:border-text-faint hover:text-text bg-transparent',
         variant === 'subtle' &&
           'bg-bg-raised border border-border text-text-dim hover:text-text hover:border-text-faint',
+        variant === 'danger' &&
+          'border border-red-500/20 text-red-400 bg-transparent hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-300',
         className,
       )}
       {...props}

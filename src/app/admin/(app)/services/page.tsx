@@ -69,9 +69,7 @@ export default async function ServicesAdminPage() {
                       <form action={deleteServiceAction.bind(null, s.id)}>
                         <Button
                           type="submit"
-                          variant="ghost"
-                          size="sm"
-                          className="h-6 px-2 text-xs text-red-400 hover:text-red-300"
+                          variant="danger" size="sm" className="h-6 px-2 text-xs"
                         >
                           Delete
                         </Button>

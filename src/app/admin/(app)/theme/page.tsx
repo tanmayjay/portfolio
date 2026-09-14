@@ -30,7 +30,7 @@ export default async function ThemeAdminPage() {
               <div className="flex items-center justify-between">
                 <div className="text-sm text-text">{item.label} <span className="font-mono text-xs text-text-faint">{item.href}</span></div>
                 <form action={deleteNavigationAction.bind(null, item.id)}>
-                  <Button type="submit" variant="ghost" size="sm" className="h-6 px-2 text-xs text-red-400 hover:text-red-300">Delete</Button>
+                  <Button type="submit" variant="danger" size="sm" className="h-6 px-2 text-xs">Delete</Button>
                 </form>
               </div>
               <NavigationForm item={item} action={updateNavigationAction.bind(null, item.id)} />
