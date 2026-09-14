@@ -66,6 +66,17 @@ export async function updateSiteAction(prevState: { error: string | null }, form
   };
   const parsed = siteSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  // Guard against schema/action drift: zod strips unknown keys on success,
+  // and Supabase omits `undefined` values — so a stale schema (e.g. a dev
+  // server that missed a hot reload) would silently discard fields while
+  // reporting success. Fail loudly instead.
+  const parsedKeys = new Set(Object.keys(parsed.data));
+  const stripped = Object.keys(raw).filter((k) => !parsedKeys.has(k));
+  if (stripped.length > 0) {
+    return {
+      error: `Settings schema is out of sync (dropping: ${stripped.join(', ')}). Restart the dev server and save again.`,
+    };
+  }
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from('site_settings')
