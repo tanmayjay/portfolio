@@ -124,14 +124,12 @@ Seed creates: 1 profile, 3 experiences, 1 education, 8 skills, 2 projects/servic
 
 ### 4.5 Auth — create admin user
 
-Dashboard → Authentication → Users → Add User (email+password).  
+Dashboard → Authentication → Users → Add User (email+password, auto-confirm).  
 Disable public sign-ups: Authentication → Providers → Email → **Disable sign-ups** (no public registration per `prd/prd.md:534`).
 
-Alternatively via CLI:
+Local Studio: `http://127.0.0.1:54323` → Authentication → Users → Add user.
 
-```bash
-supabase auth admin create user --email you@example.com --password '<strong>'
-```
+> Note: Supabase CLI v2 has no `auth admin create user` subcommand — create users via Studio/Dashboard.
 
 ### 4.6 Generate typed clients
 
