@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
+import { OrgLogo } from '@/components/public/org-logo';
 import { Button } from '@/components/ui/button';
 import { PrintButton } from '@/components/cv/print-button';
 import { createClient } from '@/lib/supabase/server';
@@ -107,8 +108,16 @@ export default async function CvPage() {
               {experiences.map((exp) => (
                 <div key={exp.id}>
                   <div className="flex flex-wrap justify-between gap-2">
-                    <h3 className="font-display text-[15px] text-text">
-                      {exp.position} — <LinkedName name={exp.company} url={exp.company_url} />
+                    <h3 className="flex items-center gap-2 font-display text-[15px] text-text">
+                      <OrgLogo
+                        src={exp.company_logo_url}
+                        name={exp.company}
+                        variant="company"
+                        className="h-8 w-8 rounded-[6px]"
+                      />
+                      <span>
+                        {exp.position} — <LinkedName name={exp.company} url={exp.company_url} />
+                      </span>
                     </h3>
                     <span className="font-mono text-xs text-text-faint">
                       {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
@@ -144,13 +153,21 @@ export default async function CvPage() {
             <div className="mt-4 space-y-3">
               {education.map((edu) => (
                 <div key={edu.id} className="flex justify-between gap-2">
-                  <div>
-                    <div className="text-sm text-text">
-                      <LinkedName name={edu.institution} url={edu.institution_url} />
-                    </div>
-                    <div className="text-xs text-text-muted">
-                      {edu.degree}
-                      {edu.field ? ` · ${edu.field}` : ''}
+                  <div className="flex items-center gap-2">
+                    <OrgLogo
+                      src={edu.logo_url}
+                      name={edu.institution}
+                      variant="institution"
+                      className="h-8 w-8 rounded-[6px]"
+                    />
+                    <div>
+                      <div className="text-sm text-text">
+                        <LinkedName name={edu.institution} url={edu.institution_url} />
+                      </div>
+                      <div className="text-xs text-text-muted">
+                        {edu.degree}
+                        {edu.field ? ` · ${edu.field}` : ''}
+                      </div>
                     </div>
                   </div>
                   <span className="font-mono text-xs text-text-faint">

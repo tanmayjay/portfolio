@@ -173,6 +173,45 @@ a {
   .term-cursor {
     animation: none;
   }
+
+  .social-tips a[aria-label]:hover::after,
+  .social-tips a[aria-label]:focus-visible::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Hero social icons — platform name tooltip from the link's aria-label.
+   Shows on hover and keyboard focus; no JS needed. */
+.social-tips a[aria-label] {
+  position: relative;
+}
+
+.social-tips a[aria-label]:hover::after,
+.social-tips a[aria-label]:focus-visible::after {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #0e0e11;
+  padding: 3px 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  animation: social-tip-in 0.15s ease forwards;
+}
+
+@keyframes social-tip-in {
+  to {
+    opacity: 1;
+  }
 }
 
 /* Blog prose — brand tuning on top of @tailwindcss/typography.

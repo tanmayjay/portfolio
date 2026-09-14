@@ -216,7 +216,7 @@ export default async function Home() {
                   <Button variant="ghost">Read the blog</Button>
                 </Link>
               </div>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="social-tips mt-5 flex flex-wrap gap-3">
                 {profile?.github_url && (
                   <Link
                     href={profile.github_url}
@@ -579,24 +579,27 @@ export default async function Home() {
                       {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
                     </span>
                   </div>
-                  <div className="mt-0.5 text-[13.5px] text-[var(--accent-experience)]">
-                    <LinkedName name={exp.company} url={exp.company_url} />
-                    {exp.team_name && (
-                      <>
-                        {' · '}
-                        <LinkedName name={exp.team_name} url={exp.team_url} />
-                      </>
-                    )}
-                    {exp.product_name && (
-                      <>
-                        {' · '}
-                        <LinkedName name={exp.product_name} url={exp.product_url} />
-                      </>
-                    )}
-                    {exp.employment_type && (
-                      <span className="text-text-faint"> · {exp.employment_type}</span>
-                    )}
-                    {exp.location && <span className="text-text-faint"> · {exp.location}</span>}
+                  <div className="mt-1 flex items-center gap-2.5 text-[13.5px] text-[var(--accent-experience)]">
+                    <OrgLogo src={exp.company_logo_url} name={exp.company} variant="company" />
+                    <span>
+                      <LinkedName name={exp.company} url={exp.company_url} />
+                      {exp.team_name && (
+                        <>
+                          {' · '}
+                          <LinkedName name={exp.team_name} url={exp.team_url} />
+                        </>
+                      )}
+                      {exp.product_name && (
+                        <>
+                          {' · '}
+                          <LinkedName name={exp.product_name} url={exp.product_url} />
+                        </>
+                      )}
+                      {exp.employment_type && (
+                        <span className="text-text-faint"> · {exp.employment_type}</span>
+                      )}
+                      {exp.location && <span className="text-text-faint"> · {exp.location}</span>}
+                    </span>
                   </div>
                   {exp.summary && (
                     <p className="mt-2.5 max-w-[640px] text-[14px] leading-6 text-text-muted">
