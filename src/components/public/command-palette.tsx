@@ -11,6 +11,8 @@ function useCommands(): Command[] {
       { label: 'Home', href: '/', keywords: 'hero' },
       { label: 'About', href: '/#about' },
       { label: 'Experience', href: '/#experience' },
+      { label: 'Qualifications', href: '/#education', keywords: 'education' },
+      { label: 'Skills', href: '/#skills' },
       { label: 'Services', href: '/services' },
       { label: 'Projects', href: '/projects' },
       { label: 'Products', href: '/products' },
@@ -34,7 +36,9 @@ export function CommandPalette() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return commands;
-    return commands.filter((c) => `${c.label} ${c.keywords ?? ''} ${c.href}`.toLowerCase().includes(q));
+    return commands.filter((c) =>
+      `${c.label} ${c.keywords ?? ''} ${c.href}`.toLowerCase().includes(q),
+    );
   }, [commands, query]);
 
   useEffect(() => {
@@ -63,7 +67,11 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open) return;
     function onClickOutside(e: MouseEvent) {
-      if (listRef.current && !listRef.current.contains(e.target as Node) && !(e.target as HTMLElement).closest('[data-palette]')) {
+      if (
+        listRef.current &&
+        !listRef.current.contains(e.target as Node) &&
+        !(e.target as HTMLElement).closest('[data-palette]')
+      ) {
         setOpen(false);
       }
     }
@@ -79,8 +87,14 @@ export function CommandPalette() {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-[20vh]" data-palette>
-      <div ref={listRef} className="w-full max-w-lg overflow-hidden rounded-[10px] border border-border bg-bg-raised shadow-xl">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-[20vh]"
+      data-palette
+    >
+      <div
+        ref={listRef}
+        className="w-full max-w-lg overflow-hidden rounded-[10px] border border-border bg-bg-raised shadow-xl"
+      >
         <div className="flex items-center border-b border-border px-3">
           <span className="font-mono text-xs text-text-faint">⌘K</span>
           <input
@@ -106,7 +120,10 @@ export function CommandPalette() {
             className="flex-1 bg-transparent px-3 py-3 text-sm text-text placeholder:text-text-faint focus:outline-none"
             aria-label="Command palette"
           />
-          <button onClick={() => setOpen(false)} className="rounded px-2 py-1 text-xs text-text-faint hover:bg-bg-card hover:text-text">
+          <button
+            onClick={() => setOpen(false)}
+            className="rounded px-2 py-1 text-xs text-text-faint hover:bg-bg-card hover:text-text"
+          >
             Esc
           </button>
         </div>
@@ -124,12 +141,18 @@ export function CommandPalette() {
                 aria-selected={i === active}
               >
                 <span>{c.label}</span>
-                <span className={`font-mono text-xs ${i === active ? 'text-green-ink/70' : 'text-text-faint'}`}>{c.href}</span>
+                <span
+                  className={`font-mono text-xs ${i === active ? 'text-green-ink/70' : 'text-text-faint'}`}
+                >
+                  {c.href}
+                </span>
               </button>
             ))
           )}
         </div>
-        <div className="border-t border-border px-3 py-2 text-xs text-text-faint">↑↓ navigate · Enter go · Esc close · Works without JS for normal nav.</div>
+        <div className="border-t border-border px-3 py-2 text-xs text-text-faint">
+          ↑↓ navigate · Enter go · Esc close · Works without JS for normal nav.
+        </div>
       </div>
     </div>
   );

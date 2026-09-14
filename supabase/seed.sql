@@ -220,10 +220,11 @@ insert into navigation_items (label, href, item_type, display_order, is_visible,
   ('About', '#about', 'anchor', 0, true, false),
   ('Experience', '#experience', 'anchor', 1, true, false),
   ('Projects', '#projects', 'anchor', 2, true, false),
-  ('Skills', '#skills', 'anchor', 3, true, false),
-  ('Services', '#services', 'anchor', 4, true, false),
-  ('Blog', '#blog', 'anchor', 5, true, false),
-  ('CV', '/cv', 'route', 6, true, false);
+  ('Qualifications', '#education', 'anchor', 3, true, false),
+  ('Skills', '#skills', 'anchor', 4, true, false),
+  ('Services', '#services', 'anchor', 5, true, false),
+  ('Blog', '#blog', 'anchor', 6, true, false),
+  ('CV', '/cv', 'route', 7, true, false);
 
 -- ── theme_settings (singleton, tokens from prd/design_concept.html:9) ──
 insert into theme_settings (bg_base, accent_about, accent_experience, accent_services, accent_products, accent_blog, cta_green) values (
