@@ -171,10 +171,16 @@ export default async function Home() {
                   Call me {nickname}
                 </div>
               )}
-              <HeroHeadline
-                lines={heroLines}
-                className="mt-3 line-clamp-3 font-display text-[clamp(32px,5.2vw,48px)] leading-[1.12] text-text"
-              />
+              {/* Quotes live in their own reserved slot: min-h-[4lh] matches the
+                  line-clamp-4 maximum, so rotations never change the column
+                  height and terminal / badge / buttons / socials / cover stay
+                  pinned. Shorter quotes leave whitespace inside the slot. */}
+              <div className="mt-3 min-h-[4lh] font-display text-[clamp(32px,5.2vw,48px)] leading-[1.12]">
+                <HeroHeadline
+                  lines={heroLines}
+                  className="line-clamp-4 font-display text-[clamp(32px,5.2vw,48px)] leading-[1.12] text-text"
+                />
+              </div>
               <p className="mt-3 max-w-[520px] line-clamp-3 text-[15px] leading-6 text-text-muted sm:text-[15.5px] sm:leading-7">
                 {profile?.short_bio ??
                   'Building high-scale WordPress plugins and WooCommerce extensions at Awesome Motive. 5+ years shipping to millions of users.'}

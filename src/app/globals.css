@@ -82,11 +82,16 @@ a {
   font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
   font-size: 13.5px;
   margin-bottom: 22px;
-  min-height: 44px;
+  /* Fixed slot: 1 command line + 2 output lines + the 8px output gap.
+     Shorter content leaves whitespace; longer output is clamped (see
+     .term-out) — either way the block height never changes. */
+  min-height: calc(3lh + 8px);
 }
 
 .term-row {
   color: var(--green);
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .term-prompt {
@@ -109,6 +114,11 @@ a {
   color: var(--text-muted);
   margin-top: 8px;
   transition: opacity 0.3s ease;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 @keyframes term-blink {
