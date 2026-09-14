@@ -5,76 +5,217 @@ import { usePathname } from 'next/navigation';
 
 import { cn } from '@/lib/utils/cn';
 
-type NavItem = { label: string; href: string };
+type NavItem = { label: string; href: string; icon: React.ReactNode };
 type NavGroup = { label: string; items: NavItem[] };
 
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[15px] w-[15px] shrink-0"
+      aria-hidden
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
 const GROUPS: NavGroup[] = [
-  { label: 'Overview', items: [{ label: 'Dashboard', href: '/admin' }] },
   {
-    label: 'Portfolio content',
+    label: 'Overview',
     items: [
-      { label: 'Profile', href: '/admin/profile' },
-      { label: 'Experience', href: '/admin/experience' },
-      { label: 'Education', href: '/admin/education' },
-      { label: 'Skills', href: '/admin/skills' },
-      { label: 'Projects', href: '/admin/projects' },
-      { label: 'Services', href: '/admin/services' },
-      { label: 'Products', href: '/admin/products' },
-      { label: 'Certifications', href: '/admin/certifications' },
+      {
+        label: 'Dashboard',
+        href: '/admin',
+        icon: <Icon d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
+      },
+    ],
+  },
+  {
+    label: 'Portfolio',
+    items: [
+      {
+        label: 'Profile',
+        href: '/admin/profile',
+        icon: <Icon d="M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />,
+      },
+      {
+        label: 'Experience',
+        href: '/admin/experience',
+        icon: <Icon d="M4 7h16M4 7v13h16V7M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />,
+      },
+      {
+        label: 'Education',
+        href: '/admin/education',
+        icon: <Icon d="M22 9L12 4 2 9l10 5 10-5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" />,
+      },
+      {
+        label: 'Skills',
+        href: '/admin/skills',
+        icon: <Icon d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />,
+      },
+      {
+        label: 'Projects',
+        href: '/admin/projects',
+        icon: (
+          <Icon d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+        ),
+      },
+      {
+        label: 'Services',
+        href: '/admin/services',
+        icon: (
+          <Icon d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5L19 19M19 5l-2.5 2.5M7.5 16.5L5 19M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" />
+        ),
+      },
+      {
+        label: 'Products',
+        href: '/admin/products',
+        icon: <Icon d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8" />,
+      },
+      {
+        label: 'Certifications',
+        href: '/admin/certifications',
+        icon: <Icon d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14L7 22l5-3 5 3-1.5-8" />,
+      },
     ],
   },
   {
     label: 'Blog',
     items: [
-      { label: 'Posts', href: '/admin/posts' },
-      { label: 'Categories & tags', href: '/admin/categories' },
+      {
+        label: 'Posts',
+        href: '/admin/posts',
+        icon: <Icon d="M4 4h16v12H8l-4 4V4zM8 8h8M8 12h5" />,
+      },
+      {
+        label: 'Categories & tags',
+        href: '/admin/categories',
+        icon: <Icon d="M4 4h7l9 9-7 7-9-9V4zM9 9h.01" />,
+      },
     ],
   },
   {
     label: 'Site',
     items: [
-      { label: 'Theme & menu', href: '/admin/theme' },
-      { label: 'Media', href: '/admin/media' },
-      { label: 'CV', href: '/admin/cv' },
-      { label: 'Messages', href: '/admin/messages' },
-      { label: 'Settings', href: '/admin/settings' },
+      {
+        label: 'Theme & menu',
+        href: '/admin/theme',
+        icon: (
+          <Icon d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+        ),
+      },
+      {
+        label: 'Media',
+        href: '/admin/media',
+        icon: (
+          <Icon d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM3 17l5-4 4 3 4-4 5 5" />
+        ),
+      },
+      {
+        label: 'CV',
+        href: '/admin/cv',
+        icon: <Icon d="M6 2h9l5 5v15H6V2zM14 2v6h6M9 13h7M9 17h7" />,
+      },
+      {
+        label: 'Messages',
+        href: '/admin/messages',
+        icon: <Icon d="M4 6h16v10H8l-4 4V6z" />,
+      },
+      {
+        label: 'Settings',
+        href: '/admin/settings',
+        icon: <Icon d="M4 8h10M18 8h2M4 16h2M10 16h10M14 4v4M6 12v4" />,
+      },
     ],
   },
 ];
 
-export function Sidebar() {
+export function Sidebar({ siteName, nickname }: { siteName: string; nickname?: string | null }) {
   const pathname = usePathname();
 
   return (
-    <aside className="w-[220px] shrink-0 border-r border-border bg-[#0d0d0f] flex flex-col">
-      <div className="border-b border-border px-5 py-5 font-display text-[17px] text-text">Admin</div>
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-        {GROUPS.map((group) => (
-          <div key={group.label}>
-            <div className="px-2.5 pb-2 font-mono text-[10.5px] tracking-wide text-text-faint">{group.label}</div>
-            <div className="space-y-0.5">
+    <aside className="flex h-screen h-[100dvh] w-[248px] shrink-0 flex-col overflow-hidden border-r border-border bg-[#0e0e11]">
+      <Link
+        href="/"
+        className="group flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-5"
+        title="View homepage"
+      >
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-green/15 font-display text-[15px] text-green">
+          {(siteName.trim().charAt(0) || 'T').toUpperCase()}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-display text-[15px] leading-tight text-text transition-colors group-hover:text-green">
+            {siteName}
+          </span>
+          <span className="mt-0.5 block truncate font-mono text-[10px] tracking-wide text-text-faint transition-colors group-hover:text-text-muted">
+            {nickname && nickname.toLowerCase() !== siteName.toLowerCase()
+              ? `aka ${nickname} · View site →`
+              : 'View site →'}
+          </span>
+        </span>
+      </Link>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:thin]">
+        {GROUPS.map((group, gi) => (
+          <div key={group.label} className={gi > 0 ? 'mt-6' : ''}>
+            <div className="px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-text-faint">
+              {group.label}
+            </div>
+            <ul className="space-y-1">
               {group.items.map((item) => {
-                const active = pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href));
+                const active =
+                  pathname === item.href ||
+                  (item.href !== '/admin' && pathname.startsWith(item.href));
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
-                      active
-                        ? 'bg-[rgba(62,207,118,0.10)] text-green'
-                        : 'text-text-muted hover:bg-bg-raised hover:text-text-dim',
-                    )}
-                  >
-                    <span className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-green' : 'bg-text-faint')} aria-hidden />
-                    {item.label}
-                  </Link>
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] transition-all',
+                        active
+                          ? 'bg-green/[0.10] font-medium text-text'
+                          : 'text-text-muted hover:bg-bg-raised hover:text-text',
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'absolute left-0 top-1/2 h-5 w-[2.5px] -translate-y-1/2 rounded-full bg-green transition-opacity',
+                          active ? 'opacity-100' : 'opacity-0',
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          active ? 'text-green' : 'text-text-faint group-hover:text-text-muted',
+                        )}
+                      >
+                        {item.icon}
+                      </span>
+                      {item.label}
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         ))}
       </nav>
+
+      <div className="shrink-0 border-t border-border px-5 py-4">
+        <Link
+          href="/"
+          className="font-mono text-[11px] text-text-faint transition-colors hover:text-text-muted"
+        >
+          ← Back to website
+        </Link>
+      </div>
     </aside>
   );
 }

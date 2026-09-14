@@ -16,16 +16,22 @@ const richJulliettaAlt = Great_Vibes({
 export async function Header() {
   const [navItems, profile] = await Promise.all([getNavigationItems(), getProfile()]);
   const siteName = profile?.name ?? 'Tanmay Kirtania';
+  const nickname = profile?.nickname?.trim() || null;
 
   return (
     <header className="border-b border-border">
       <nav className="mx-auto flex max-w-[1100px] items-center gap-4 px-6 py-6 sm:px-8 lg:px-10">
         <Link
           href="/"
-          className={`${richJulliettaAlt.className} text-[30px] leading-none tracking-wide text-text transition-opacity hover:opacity-80`}
-          aria-label={`${siteName} — home`}
+          className={`group flex items-baseline gap-2.5 ${richJulliettaAlt.className} leading-none tracking-wide transition-opacity hover:opacity-80`}
+          aria-label={`${siteName}${nickname ? ` — aka ${nickname}` : ''} — home`}
         >
-          {siteName}
+          <span className="text-[30px] text-text">{siteName}</span>
+          {nickname && nickname.toLowerCase() !== siteName.toLowerCase() && (
+            <span className="hidden sm:inline-flex items-center rounded-full border border-border bg-bg-raised px-2 py-0.5 font-mono text-[11px] tracking-wide text-text-muted group-hover:border-text-faint">
+              aka {nickname}
+            </span>
+          )}
         </Link>
 
         <div className="ml-auto flex items-center gap-5 sm:gap-7 text-[13.5px] leading-none">

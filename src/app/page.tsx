@@ -20,7 +20,10 @@ export const revalidate = 60;
 function formatPeriod(start: string | null, end: string | null, isCurrent?: boolean): string {
   if (!start) return '';
   const fmt = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+    new Date(d).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+    });
   if (isCurrent || !end) return `${fmt(start)} — Present`;
   return `${fmt(start)} — ${fmt(end)}`;
 }
@@ -55,13 +58,25 @@ export default async function Home() {
   } catch {}
 
   const profileName = profile?.name ?? 'Tanmay Kirtania';
+  const nickname = profile?.nickname?.trim() || null;
   const profileHeadline = profile?.headline ?? 'Senior Software Engineer — WordPress & WooCommerce';
 
   const terminalSequences: TerminalSequence[] = [
-    { cmd: 'whoami', out: `${profileName} — ${profileHeadline}` },
-    { cmd: 'cat focus.txt', out: 'WordPress, WooCommerce, plugin architecture' },
+    {
+      cmd: 'whoami',
+      out: nickname
+        ? `${profileName} (${nickname}) — ${profileHeadline}`
+        : `${profileName} — ${profileHeadline}`,
+    },
+    {
+      cmd: 'cat focus.txt',
+      out: 'WordPress, WooCommerce, plugin architecture',
+    },
     { cmd: 'uptime --career', out: '6+ years, 1M+ sites served' },
-    { cmd: 'git log --author=me -1', out: '"feat: ship to millions via OptinMonster" — 2 days ago' },
+    {
+      cmd: 'git log --author=me -1',
+      out: '"feat: ship to millions via OptinMonster" — 2 days ago',
+    },
   ];
 
   const heroLines = [
@@ -80,6 +95,12 @@ export default async function Home() {
         <Container className="w-full py-16 sm:py-20">
           <div className="max-w-[560px]">
             <Terminal sequences={terminalSequences} />
+            {nickname && (
+              <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-green/20 bg-green/[0.08] px-3 py-1 font-mono text-[11px] tracking-wide text-green">
+                <span className="h-1.5 w-1.5 rounded-full bg-green" aria-hidden />
+                Call me {nickname}
+              </div>
+            )}
             <HeroHeadline
               lines={heroLines}
               className="mt-4 font-display text-[40px] sm:text-[48px] leading-[1.15] text-text"
@@ -96,35 +117,268 @@ export default async function Home() {
                 <Button variant="ghost">Read the blog</Button>
               </Link>
             </div>
-            <div className="mt-7 flex gap-3">
+            <div className="mt-7 flex flex-wrap gap-3">
               {profile?.github_url && (
-                <Link href={profile.github_url} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.1-.5 2V21" /></svg>
+                <Link
+                  href={profile.github_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    className="h-4 w-4"
+                  >
+                    <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.1-.5 2V21" />
+                  </svg>
                 </Link>
               )}
               {profile?.linkedin_url && (
-                <Link href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></svg>
+                <Link
+                  href={profile.linkedin_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                  >
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <rect width="4" height="12" x="2" y="9" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
                 </Link>
               )}
               {profile?.twitter_url && (
-                <Link href={profile.twitter_url} target="_blank" rel="noopener noreferrer" aria-label="X" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5"><path d="M4 4l16 16M20 4L4 20" /></svg>
+                <Link
+                  href={profile.twitter_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="X"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path d="M4 4l16 16M20 4L4 20" />
+                  </svg>
+                </Link>
+              )}
+              {profile?.facebook_url && (
+                <Link
+                  href={profile.facebook_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                  >
+                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                  </svg>
+                </Link>
+              )}
+              {profile?.instagram_url && (
+                <Link
+                  href={profile.instagram_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                  >
+                    <rect width="20" height="20" x="2" y="2" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="0.5" />
+                  </svg>
+                </Link>
+              )}
+              {profile?.youtube_url && (
+                <Link
+                  href={profile.youtube_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="YouTube"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                  >
+                    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+                    <path d="m10 15 5-3-5-3z" />
+                  </svg>
+                </Link>
+              )}
+              {profile?.wordpress_url && (
+                <Link
+                  href={profile.wordpress_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WordPress"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M7 8.5 10 16l2.5-5.5L15 16l3-7.5M4.5 9.5h3M16.5 9.5h3" />
+                  </svg>
+                </Link>
+              )}
+              {profile?.medium_url && (
+                <Link
+                  href={profile.medium_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Medium"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                    <path d="M4 7v10l4-1 4 1V7l-4-1-4 1zm9.5 9.5c-2 0-3.5-2-3.5-4.5S11.5 7.5 13.5 7.5s3.5 2 3.5 4.5-1.5 4.5-3.5 4.5zM20 15c-.8 0-1.5-1.3-1.5-3s.7-3 1.5-3 1.5 1.3 1.5 3-.7 3-1.5 3z" />
+                  </svg>
+                </Link>
+              )}
+              {profile?.devto_url && (
+                <Link
+                  href={profile.devto_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Dev.to"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised font-mono text-[11px] text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  DEV
+                </Link>
+              )}
+              {profile?.stackoverflow_url && (
+                <Link
+                  href={profile.stackoverflow_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Stack Overflow"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                  >
+                    <path d="M4 20h16M6 16l9.5-1 1-4.5L7 11.5 6 16zM8.5 11.5 16 5l2.5 3.5L11 15l-2.5-3.5zM15 3l4 2" />
+                  </svg>
+                </Link>
+              )}
+              {profile?.dribbble_url && (
+                <Link
+                  href={profile.dribbble_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Dribbble"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    className="h-4 w-4"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M19.1 5.5c-2 2.5-5 4-8.6 4.5M4 10c3.5 0 7 1 9.5 3.5M12 2c2 3 3.5 6.5 4 10" />
+                  </svg>
                 </Link>
               )}
               {profile?.website_url && (
-                <Link href={profile.website_url} target="_blank" rel="noopener noreferrer" aria-label="Website" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" /></svg>
+                <Link
+                  href={profile.website_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Website"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    className="h-4 w-4"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
+                  </svg>
                 </Link>
               )}
               {profile?.email && (
-                <Link href={`mailto:${profile.email}`} aria-label="Email" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                <Link
+                  href={`mailto:${profile.email}`}
+                  aria-label="Email"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    className="h-4 w-4"
+                  >
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M3 7l9 6 9-6" />
+                  </svg>
                 </Link>
               )}
-              {!profile?.github_url && !profile?.linkedin_url && !profile?.twitter_url && !profile?.website_url && !profile?.email && (
-                <span className="text-xs text-text-faint">Add social URLs in /admin/profile</span>
-              )}
+              {!profile?.github_url &&
+                !profile?.linkedin_url &&
+                !profile?.twitter_url &&
+                !profile?.website_url &&
+                !profile?.email &&
+                !profile?.facebook_url &&
+                !profile?.instagram_url && (
+                  <span className="text-xs text-text-faint">Add social URLs in /admin/profile</span>
+                )}
             </div>
           </div>
         </Container>
@@ -138,12 +392,16 @@ export default async function Home() {
           <div className="text-[13px] text-[var(--accent-about)]">About</div>
           <div className="mt-2 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
             <div>
-              <h2 className="text-[28px] leading-tight">Backend-leaning, but I ship the whole stack.</h2>
+              <h2 className="text-[28px] leading-tight">
+                Backend-leaning, but I ship the whole stack.
+              </h2>
               <p className="mt-4 max-w-[520px] text-text-muted leading-7">
                 {profile?.bio ??
                   'Currently Senior Software Engineer at Awesome Motive (OptinMonster & WPForms). Previously Tech Lead for WP ERP — an HRM, CRM & Accounting ERP powering 10k+ businesses.'}
               </p>
-              {profile?.location && <p className="mt-3 text-[13px] text-text-faint">{profile.location}</p>}
+              {profile?.location && (
+                <p className="mt-3 text-[13px] text-text-faint">{profile.location}</p>
+              )}
             </div>
             {hasGroupedSkills && (
               <div>
@@ -167,7 +425,11 @@ export default async function Home() {
         </Container>
       </section>
 
-      <SectionSeparator command="history --experience" label="02 — EXPERIENCE" accentVar="var(--accent-experience)" />
+      <SectionSeparator
+        command="history --experience"
+        label="02 — EXPERIENCE"
+        accentVar="var(--accent-experience)"
+      />
 
       {/* Experience — timeline */}
       {experiences.length > 0 && (
@@ -176,10 +438,16 @@ export default async function Home() {
             <div className="text-[13px] text-[var(--accent-experience)]">Experience</div>
             <h2 className="mt-2 text-[28px]">Where I&apos;ve worked</h2>
             <div className="mt-10 relative pl-6">
-              <div className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border" aria-hidden />
+              <div
+                className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border"
+                aria-hidden
+              />
               {experiences.map((exp) => (
                 <div key={exp.id} className="relative pb-9 last:pb-0">
-                  <div className="absolute -left-6 top-[5px] h-[9px] w-[9px] rounded-full bg-[var(--accent-experience)]" aria-hidden />
+                  <div
+                    className="absolute -left-6 top-[5px] h-[9px] w-[9px] rounded-full bg-[var(--accent-experience)]"
+                    aria-hidden
+                  />
                   <div className="flex flex-wrap items-baseline justify-between gap-4">
                     <h3 className="font-display text-[17px] text-text">{exp.position}</h3>
                     <span className="font-mono text-[12.5px] text-text-faint whitespace-nowrap">
@@ -188,16 +456,27 @@ export default async function Home() {
                   </div>
                   <div className="mt-0.5 text-[13.5px] text-[var(--accent-experience)]">
                     {exp.company_url ? (
-                      <Link href={exp.company_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                      <Link
+                        href={exp.company_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:underline"
+                      >
                         {exp.company}
                       </Link>
                     ) : (
                       exp.company
                     )}
-                    {exp.employment_type && <span className="text-text-faint"> · {exp.employment_type}</span>}
+                    {exp.employment_type && (
+                      <span className="text-text-faint"> · {exp.employment_type}</span>
+                    )}
                     {exp.location && <span className="text-text-faint"> · {exp.location}</span>}
                   </div>
-                  {exp.summary && <p className="mt-2.5 max-w-[640px] text-[14px] leading-6 text-text-muted">{exp.summary}</p>}
+                  {exp.summary && (
+                    <p className="mt-2.5 max-w-[640px] text-[14px] leading-6 text-text-muted">
+                      {exp.summary}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
@@ -205,7 +484,11 @@ export default async function Home() {
         </section>
       )}
 
-      <SectionSeparator command="ls ./projects" label="03 — PROJECTS" accentVar="var(--text-faint)" />
+      <SectionSeparator
+        command="ls ./projects"
+        label="03 — PROJECTS"
+        accentVar="var(--text-faint)"
+      />
 
       {/* Projects — always visible per precedence About→Experience→Projects→Skills */}
       <section id="projects" className="py-[88px]">
@@ -227,29 +510,44 @@ export default async function Home() {
                     <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
                   )}
                   <div className="p-5">
-                    <div className="font-display text-[16px] text-text group-hover:text-white transition-colors">{p.title}</div>
+                    <div className="font-display text-[16px] text-text group-hover:text-white transition-colors">
+                      {p.title}
+                    </div>
                     {p.short_description && (
-                      <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">{p.short_description}</div>
+                      <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">
+                        {p.short_description}
+                      </div>
                     )}
                     <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-mono text-text-faint">
                       {p.github_url && <span>GitHub →</span>}
                       {p.live_url && <span>Live →</span>}
-                      {(p as unknown as { project_url?: string | null }).project_url && <span>Link →</span>}
+                      {(p as unknown as { project_url?: string | null }).project_url && (
+                        <span>Link →</span>
+                      )}
                     </div>
                     {(p as unknown as { associated_with?: string | null }).associated_with && (
-                      <div className="mt-2 text-xs text-text-faint">via {(p as unknown as { associated_with?: string }).associated_with}</div>
+                      <div className="mt-2 text-xs text-text-faint">
+                        via {(p as unknown as { associated_with?: string }).associated_with}
+                      </div>
                     )}
                   </div>
                 </Link>
               ))}
             </div>
           ) : (
-            <p className="mt-6 max-w-md text-sm text-text-muted">Projects will appear here — add via /admin/projects with attach URL and company/institute or personal.</p>
+            <p className="mt-6 max-w-md text-sm text-text-muted">
+              Projects will appear here — add via /admin/projects with attach URL and
+              company/institute or personal.
+            </p>
           )}
         </Container>
       </section>
 
-      <SectionSeparator command="ls ./education --skills" label="04 — EDUCATION AND SKILLS" accentVar="var(--text-faint)" />
+      <SectionSeparator
+        command="ls ./education --skills"
+        label="04 — EDUCATION AND SKILLS"
+        accentVar="var(--text-faint)"
+      />
 
       {/* Education + Skills — combined, renamed */}
       <section id="education" className="py-[88px]">
@@ -261,7 +559,10 @@ export default async function Home() {
                 <h2 className="mt-2 text-[28px]">Education</h2>
                 <div className="mt-6 space-y-6">
                   {education.map((edu) => (
-                    <div key={edu.id} className="rounded-[10px] border border-border bg-bg-card p-5">
+                    <div
+                      key={edu.id}
+                      className="rounded-[10px] border border-border bg-bg-card p-5"
+                    >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="font-display text-[15px] text-text">{edu.institution}</h3>
                         <span className="font-mono text-[12px] text-text-faint">
@@ -272,7 +573,11 @@ export default async function Home() {
                         {edu.degree}
                         {edu.field ? ` · ${edu.field}` : ''}
                       </div>
-                      {edu.description && <p className="mt-2 text-[13px] leading-6 text-text-muted">{edu.description}</p>}
+                      {edu.description && (
+                        <p className="mt-2 text-[13px] leading-6 text-text-muted">
+                          {edu.description}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -306,12 +611,18 @@ export default async function Home() {
                 </div>
               </div>
             )}
-            {education.length === 0 && !hasGroupedSkills && <p className="text-sm text-text-faint">Education and skills will appear here.</p>}
+            {education.length === 0 && !hasGroupedSkills && (
+              <p className="text-sm text-text-faint">Education and skills will appear here.</p>
+            )}
           </div>
         </Container>
       </section>
 
-      <SectionSeparator command="cat services.txt" label="05 — SERVICES" accentVar="var(--accent-services)" />
+      <SectionSeparator
+        command="cat services.txt"
+        label="05 — SERVICES"
+        accentVar="var(--accent-services)"
+      />
 
       {/* Services — always visible per precedence */}
       <section id="services" className="py-[88px]">
@@ -321,11 +632,20 @@ export default async function Home() {
           {services.length > 0 ? (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((s) => (
-                <div key={s.id} className="rounded-[10px] border border-border bg-bg-card p-6" style={{ borderTop: '2px solid var(--accent-services)' }}>
+                <div
+                  key={s.id}
+                  className="rounded-[10px] border border-border bg-bg-card p-6"
+                  style={{ borderTop: '2px solid var(--accent-services)' }}
+                >
                   <h3 className="font-display text-[16.5px] text-text">{s.title}</h3>
-                  {s.description && <p className="mt-2 text-[13.5px] leading-6 text-text-muted">{s.description}</p>}
+                  {s.description && (
+                    <p className="mt-2 text-[13.5px] leading-6 text-text-muted">{s.description}</p>
+                  )}
                   {s.cta_url && s.cta_label && (
-                    <Link href={s.cta_url} className="mt-4 inline-flex text-[13px] text-[var(--accent-services)] hover:underline">
+                    <Link
+                      href={s.cta_url}
+                      className="mt-4 inline-flex text-[13px] text-[var(--accent-services)] hover:underline"
+                    >
                       {s.cta_label} →
                     </Link>
                   )}
@@ -333,12 +653,20 @@ export default async function Home() {
               ))}
             </div>
           ) : (
-            <p className="mt-6 max-w-md text-sm text-text-muted">Services will appear here — add via /admin/services.</p>
+            <p className="mt-6 max-w-md text-sm text-text-muted">
+              Services will appear here — add via /admin/services.
+            </p>
           )}
         </Container>
       </section>
 
-      {latestPosts.length > 0 && <SectionSeparator command="tail -n 3 ./blog" label="06 — WRITING" accentVar="var(--accent-blog)" />}
+      {latestPosts.length > 0 && (
+        <SectionSeparator
+          command="tail -n 3 ./blog"
+          label="06 — WRITING"
+          accentVar="var(--accent-blog)"
+        />
+      )}
 
       {/* Blog preview — DB-driven */}
       {latestPosts.length > 0 && (
@@ -362,16 +690,29 @@ export default async function Home() {
                 >
                   {post.featured_image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={post.featured_image_url} alt="" className="h-[140px] w-full object-cover" />
+                    <img
+                      src={post.featured_image_url}
+                      alt=""
+                      className="h-[140px] w-full object-cover"
+                    />
                   ) : (
                     <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
                   )}
                   <div className="p-5">
-                    <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">{post.title}</div>
-                    {post.excerpt && <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">{post.excerpt}</div>}
+                    <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
+                      {post.title}
+                    </div>
+                    {post.excerpt && (
+                      <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
+                        {post.excerpt}
+                      </div>
+                    )}
                     {post.published_at && (
                       <div className="mt-3 font-mono text-[11.5px] text-text-faint">
-                        {new Date(post.published_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                        {new Date(post.published_at).toLocaleDateString('en-US', {
+                          month: 'short',
+                          year: 'numeric',
+                        })}
                       </div>
                     )}
                   </div>
@@ -382,7 +723,11 @@ export default async function Home() {
         </section>
       )}
 
-      <SectionSeparator command="gh status --current" label="07 — NOW" accentVar="var(--text-faint)" />
+      <SectionSeparator
+        command="gh status --current"
+        label="07 — NOW"
+        accentVar="var(--text-faint)"
+      />
 
       {/* GitHub — never blocks, revalidate 3600, timeout 4s */}
       <section className="py-12">
@@ -394,13 +739,19 @@ export default async function Home() {
         </Container>
       </section>
 
-      <SectionSeparator command="echo 'let’s build'" label="08 — CONTACT" accentVar="var(--cta-green, var(--green))" />
+      <SectionSeparator
+        command="echo 'let’s build'"
+        label="08 — CONTACT"
+        accentVar="var(--cta-green, var(--green))"
+      />
 
       {/* CTA */}
       <section className="bg-bg-raised py-20 text-center">
         <Container>
           <h2 className="mx-auto max-w-[520px] text-[30px]">Have something worth building?</h2>
-          <p className="mx-auto mt-3 max-w-md text-text-muted">I take on a small number of consulting engagements each quarter.</p>
+          <p className="mx-auto mt-3 max-w-md text-text-muted">
+            I take on a small number of consulting engagements each quarter.
+          </p>
           <Link href="/contact" className="mt-7 inline-block">
             <Button variant="primary">Get in touch</Button>
           </Link>

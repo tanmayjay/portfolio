@@ -14,7 +14,7 @@ export function Button({ className, variant = 'primary', size = 'md', ...props }
         'inline-flex items-center justify-center rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green disabled:opacity-50 disabled:pointer-events-none',
         size === 'md' && 'px-6 py-[13px] text-[14px] leading-none',
         size === 'sm' && 'px-4 py-[9px] text-[13px] leading-none',
-        variant === 'primary' && 'bg-green text-green-ink hover:bg-[#35b567] font-semibold',
+        variant === 'primary' && 'bg-green !text-[#0d1a12] hover:bg-[#35b567] font-semibold',
         variant === 'ghost' && 'border border-border text-text-dim hover:border-text-faint hover:text-text bg-transparent',
         variant === 'subtle' && 'bg-bg-raised border border-border text-text-dim hover:text-text hover:border-text-faint',
         className,

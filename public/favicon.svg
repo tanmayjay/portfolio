@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" role="img" aria-label="Tanmay Kirtania">
+  <rect width="32" height="32" rx="9" fill="#0E0E11"/>
+  <rect width="32" height="32" rx="9" stroke="#232326" stroke-opacity="1"/>
+  <!-- subtle inner glow -->
+  <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" stroke="white" stroke-opacity="0.04"/>
+  <!-- T mark — geometric, slightly condensed -->
+  <path d="M10.2 11.9H21.8M16 11.9V22.2" stroke="#3ECF76" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- tiny dot — accent detail -->
+  <circle cx="16" cy="23.4" r="1.05" fill="#3ECF76" fill-opacity="0.9"/>
+</svg>

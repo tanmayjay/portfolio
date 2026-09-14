@@ -12,10 +12,16 @@ export function AdminPageHeader({
   action?: { label: string; href: string };
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div>
-        <h1 className="font-display text-[20px] text-text">{title}</h1>
-        {description && <p className="mt-1 text-[13.5px] text-text-muted">{description}</p>}
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <div className="min-w-0">
+        <h1 className="font-display text-[22px] leading-tight text-text">
+          {title}
+        </h1>
+        {description && (
+          <p className="mt-1 max-w-[640px] text-[13px] leading-6 text-text-muted">
+            {description}
+          </p>
+        )}
       </div>
       {action && (
         <Link href={action.href}>

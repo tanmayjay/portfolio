@@ -10,36 +10,164 @@ import type { Tables } from '@/types/database';
 type Site = Tables<'site_settings'>;
 type State = { error: string | null };
 
-export function SiteForm({ site, action }: { site?: Site | null; action: (prevState: State, formData: FormData) => Promise<State> }) {
-  const [state, formAction, isPending] = useActionState(action, { error: null });
+function Field({
+  id,
+  label,
+  children,
+  hint,
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+  hint?: string;
+}) {
   return (
-    <form action={formAction} className="mt-6 max-w-[640px] space-y-4">
-      <div>
-        <label htmlFor="site_name" className="mb-1 block text-xs text-text-faint">Site name *</label>
-        <Input id="site_name" name="site_name" required defaultValue={site?.site_name ?? ''} />
+    <div className="min-w-0">
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-[12px] font-medium text-text-muted"
+      >
+        {label}
+      </label>
+      {children}
+      {hint && (
+        <p className="mt-1 text-[11.5px] leading-5 text-text-faint">{hint}</p>
+      )}
+    </div>
+  );
+}
+
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-xl border border-border bg-bg-card p-5 sm:p-6">
+      <h2 className="font-display text-[15px] text-text">{title}</h2>
+      {description && (
+        <p className="mt-1 text-[12.5px] text-text-muted">{description}</p>
+      )}
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+export function SiteForm({
+  site,
+  action,
+}: {
+  site?: Site | null;
+  action: (prevState: State, formData: FormData) => Promise<State>;
+}) {
+  const [state, formAction, isPending] = useActionState(action, {
+    error: null,
+  });
+  return (
+    <form action={formAction} className="mt-6 space-y-5">
+      <Section
+        title="Brand"
+        description="Site name appears in the admin sidebar, SEO titles and the browser tab."
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Field id="site_name" label="Site name *">
+            <Input
+              id="site_name"
+              name="site_name"
+              required
+              defaultValue={site?.site_name ?? ''}
+              placeholder="Tanmay Kirtania"
+            />
+          </Field>
+          <Field
+            id="site_description"
+            label="Site description"
+            hint="One-liner used as the metadata fallback."
+          >
+            <Input
+              id="site_description"
+              name="site_description"
+              defaultValue={site?.site_description ?? ''}
+              placeholder="Software Engineer — Backend & Infrastructure"
+            />
+          </Field>
+        </div>
+      </Section>
+
+      <Section
+        title="SEO defaults"
+        description="Used when a page or post does not define its own SEO fields."
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Field id="default_seo_title" label="Default SEO title">
+            <Input
+              id="default_seo_title"
+              name="default_seo_title"
+              defaultValue={site?.default_seo_title ?? ''}
+              placeholder="Tanmay Kirtania — Software Engineer"
+            />
+          </Field>
+          <Field id="default_seo_description" label="Default SEO description">
+            <Textarea
+              id="default_seo_description"
+              name="default_seo_description"
+              rows={2}
+              defaultValue={site?.default_seo_description ?? ''}
+              placeholder="Staff Software Engineer specializing in WordPress plugin architecture…"
+            />
+          </Field>
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <Field
+            id="default_og_image_url"
+            label="Default OG image URL"
+            hint="1200×630 recommended for link previews."
+          >
+            <Input
+              id="default_og_image_url"
+              name="default_og_image_url"
+              type="url"
+              defaultValue={site?.default_og_image_url ?? ''}
+              placeholder="https://…/og.jpg"
+            />
+          </Field>
+          <Field
+            id="favicon_url"
+            label="Favicon URL"
+            hint="SVG or 32×32 PNG in Supabase Storage or /public."
+          >
+            <Input
+              id="favicon_url"
+              name="favicon_url"
+              type="url"
+              defaultValue={site?.favicon_url ?? ''}
+              placeholder="https://…/favicon.svg"
+            />
+          </Field>
+        </div>
+      </Section>
+
+      {state.error && (
+        <p
+          role="alert"
+          className="rounded-lg border border-[#e0a458]/40 bg-[#e0a458]/10 px-4 py-3 text-sm text-[#e0a458]"
+        >
+          {state.error}
+        </p>
+      )}
+
+      <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-[#0e0e11]/95 p-4 backdrop-blur">
+        <Button type="submit" disabled={isPending}>
+          {isPending ? 'Saving…' : 'Save site settings'}
+        </Button>
+        <span className="text-[12px] text-text-faint">
+          Singleton — revalidates the homepage and metadata instantly.
+        </span>
       </div>
-      <div>
-        <label htmlFor="site_description" className="mb-1 block text-xs text-text-faint">Site description</label>
-        <Textarea id="site_description" name="site_description" rows={2} defaultValue={site?.site_description ?? ''} />
-      </div>
-      <div>
-        <label htmlFor="default_seo_title" className="mb-1 block text-xs text-text-faint">Default SEO title</label>
-        <Input id="default_seo_title" name="default_seo_title" defaultValue={site?.default_seo_title ?? ''} />
-      </div>
-      <div>
-        <label htmlFor="default_seo_description" className="mb-1 block text-xs text-text-faint">Default SEO description</label>
-        <Textarea id="default_seo_description" name="default_seo_description" rows={2} defaultValue={site?.default_seo_description ?? ''} />
-      </div>
-      <div>
-        <label htmlFor="default_og_image_url" className="mb-1 block text-xs text-text-faint">Default OG image URL</label>
-        <Input id="default_og_image_url" name="default_og_image_url" type="url" defaultValue={site?.default_og_image_url ?? ''} />
-      </div>
-      <div>
-        <label htmlFor="favicon_url" className="mb-1 block text-xs text-text-faint">Favicon URL</label>
-        <Input id="favicon_url" name="favicon_url" type="url" defaultValue={site?.favicon_url ?? ''} />
-      </div>
-      {state.error && <p role="alert" className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]">{state.error}</p>}
-      <Button type="submit" disabled={isPending}>{isPending ? 'Saving…' : 'Save site settings'}</Button>
     </form>
   );
 }

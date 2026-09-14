@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-label="Tanmay Kirtania">
+  <rect width="512" height="512" rx="128" fill="#0E0E11"/>
+  <rect width="512" height="512" rx="128" stroke="#232326" stroke-width="2"/>
+  <rect x="1" y="1" width="510" height="510" rx="127" stroke="white" stroke-opacity="0.04"/>
+  <!-- T — scaled -->
+  <path d="M165 175H347M256 175V348" stroke="#3ECF76" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="372" r="16" fill="#3ECF76"/>
+</svg>

@@ -1,74 +1,355 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
+import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
+import { ImageUploader } from '@/components/admin/image-uploader';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Profile } from '@/lib/data/profile';
 
 type State = { error: string | null };
 
-export function ProfileForm({ profile, action }: { profile?: Profile | null; action: (prevState: State, formData: FormData) => Promise<State> }) {
-  const [state, formAction, isPending] = useActionState(action, { error: null });
+function Field({
+  id,
+  label,
+  children,
+  hint,
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+  hint?: string;
+}) {
   return (
-    <form action={formAction} className="mt-6 max-w-[640px] space-y-4">
-      <div>
-        <label htmlFor="name" className="mb-1 block text-xs text-text-faint">Name *</label>
-        <Input id="name" name="name" required defaultValue={profile?.name ?? ''} />
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1.5 block text-[12px] font-medium text-text-muted">
+        {label}
+      </label>
+      {children}
+      {hint && <p className="mt-1 text-[11.5px] leading-5 text-text-faint">{hint}</p>}
+    </div>
+  );
+}
+
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-xl border border-border bg-bg-card p-5 sm:p-6">
+      <h2 className="font-display text-[15px] text-text">{title}</h2>
+      {description && <p className="mt-1 text-[12.5px] text-text-muted">{description}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+const SOCIALS: { id: string; label: string; placeholder: string }[] = [
+  { id: 'github_url', label: 'GitHub', placeholder: 'https://github.com/…' },
+  {
+    id: 'linkedin_url',
+    label: 'LinkedIn',
+    placeholder: 'https://linkedin.com/in/…',
+  },
+  { id: 'twitter_url', label: 'X (Twitter)', placeholder: 'https://x.com/…' },
+  {
+    id: 'facebook_url',
+    label: 'Facebook',
+    placeholder: 'https://facebook.com/…',
+  },
+  {
+    id: 'instagram_url',
+    label: 'Instagram',
+    placeholder: 'https://instagram.com/…',
+  },
+  {
+    id: 'youtube_url',
+    label: 'YouTube',
+    placeholder: 'https://youtube.com/@…',
+  },
+  {
+    id: 'wordpress_url',
+    label: 'WordPress',
+    placeholder: 'https://profiles.wordpress.org/…',
+  },
+  { id: 'medium_url', label: 'Medium', placeholder: 'https://medium.com/@…' },
+  { id: 'devto_url', label: 'Dev.to', placeholder: 'https://dev.to/…' },
+  {
+    id: 'stackoverflow_url',
+    label: 'Stack Overflow',
+    placeholder: 'https://stackoverflow.com/users/…',
+  },
+  {
+    id: 'dribbble_url',
+    label: 'Dribbble',
+    placeholder: 'https://dribbble.com/…',
+  },
+  { id: 'website_url', label: 'Website', placeholder: 'https://…' },
+];
+
+export function ProfileForm({
+  profile,
+  action,
+}: {
+  profile?: Profile | null;
+  action: (prevState: State, formData: FormData) => Promise<State>;
+}) {
+  const [state, formAction, isPending] = useActionState(action, {
+    error: null,
+  });
+  const [uploaded, setUploaded] = useState<{
+    path: string;
+    publicUrl: string | null;
+  } | null>(null);
+
+  const storedPath =
+    (profile as { profile_image_storage_path?: string | null } | null)
+      ?.profile_image_storage_path ?? null;
+  const effectiveImageUrl = uploaded?.publicUrl ?? profile?.profile_image_url ?? null;
+
+  const getDefault = (key: string) => {
+    const p = profile as Record<string, string | null | undefined> | null | undefined;
+    return p?.[key] ?? '';
+  };
+
+  return (
+    <div className="mt-6">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <form action={formAction} className="min-w-0 space-y-5">
+          <input
+            type="hidden"
+            name="profile_image_storage_path"
+            value={uploaded?.path ?? storedPath ?? ''}
+            readOnly
+          />
+          {/* Keep the uploaded public URL in sync so save persists it even if the URL field is untouched. */}
+          <input
+            type="hidden"
+            name="profile_image_url"
+            value={uploaded?.publicUrl ?? getDefault('profile_image_url')}
+            readOnly
+          />
+
+          <Section
+            title="Identity"
+            description="How your name and headline appear across the site."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="name" label="Name *">
+                <Input
+                  id="name"
+                  name="name"
+                  required
+                  defaultValue={getDefault('name')}
+                  placeholder="Tanmay Kirtania"
+                />
+              </Field>
+              <Field
+                id="nickname"
+                label="Nickname"
+                hint="Friendly name shown alongside the full name — e.g. Jay. Leave blank to hide."
+              >
+                <Input
+                  id="nickname"
+                  name="nickname"
+                  defaultValue={getDefault('nickname')}
+                  placeholder="Jay"
+                />
+              </Field>
+            </div>
+            <div className="mt-4">
+              <Field id="headline" label="Headline">
+                <Input
+                  id="headline"
+                  name="headline"
+                  defaultValue={getDefault('headline')}
+                  placeholder="Senior Software Engineer — WordPress & WooCommerce"
+                />
+              </Field>
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <Field id="location" label="Location">
+                <Input
+                  id="location"
+                  name="location"
+                  defaultValue={getDefault('location')}
+                  placeholder="City, Country"
+                />
+              </Field>
+              <Field id="short_bio" label="Short bio">
+                <Input
+                  id="short_bio"
+                  name="short_bio"
+                  defaultValue={getDefault('short_bio')}
+                  placeholder="One-liner for the hero section"
+                />
+              </Field>
+            </div>
+            <div className="mt-4">
+              <Field
+                id="bio"
+                label="Bio"
+                hint="Shown on the homepage About section. Markdown is not rendered here."
+              >
+                <Textarea
+                  id="bio"
+                  name="bio"
+                  rows={5}
+                  defaultValue={getDefault('bio')}
+                  placeholder="Backend-leaning, but I ship the whole stack…"
+                />
+              </Field>
+            </div>
+          </Section>
+
+          <Section
+            title="Contact"
+            description="Public contact details shown on the homepage and contact section."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="email" label="Email">
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  defaultValue={getDefault('email')}
+                  placeholder="you@example.com"
+                />
+              </Field>
+              <Field id="phone" label="Phone">
+                <Input
+                  id="phone"
+                  name="phone"
+                  defaultValue={getDefault('phone')}
+                  placeholder="+1 …"
+                />
+              </Field>
+            </div>
+          </Section>
+
+          <Section
+            title="Profile photo"
+            description="Upload a square image, or paste an image URL. Upload takes precedence once saved."
+          >
+            <div className="flex flex-wrap items-center gap-4">
+              {effectiveImageUrl ? (
+                <Image
+                  src={effectiveImageUrl}
+                  alt="Profile photo"
+                  width={96}
+                  height={96}
+                  className="h-24 w-24 rounded-xl border border-border object-cover"
+                  unoptimized
+                />
+              ) : (
+                <div className="flex h-24 w-24 items-center justify-center rounded-xl border border-dashed border-border font-display text-[28px] text-text-faint">
+                  {(getDefault('name').charAt(0) || 'T').toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <Field id="profile_image_url_visible" label="Image URL">
+                  <Input
+                    id="profile_image_url_visible"
+                    type="url"
+                    defaultValue={getDefault('profile_image_url')}
+                    placeholder="https://…/avatar.jpg"
+                    onChange={(e) => {
+                      // Keep hidden input in sync when no fresh upload exists.
+                      const hidden = document.querySelector<HTMLInputElement>(
+                        'input[name="profile_image_url"]',
+                      );
+                      if (hidden && !uploaded) hidden.value = e.target.value;
+                    }}
+                  />
+                </Field>
+                {uploaded && (
+                  <p className="mt-1.5 font-mono text-[11px] text-green">
+                    New upload ready: {uploaded.path}
+                  </p>
+                )}
+                {storedPath && !uploaded && (
+                  <p className="mt-1.5 font-mono text-[11px] text-text-faint">
+                    Stored: {storedPath}
+                  </p>
+                )}
+              </div>
+            </div>
+          </Section>
+
+          <Section
+            title="Socials & links"
+            description="Only filled fields appear on the homepage, footer and contact section."
+          >
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {SOCIALS.map((s) => (
+                <Field key={s.id} id={s.id} label={s.label}>
+                  <Input
+                    id={s.id}
+                    name={s.id}
+                    type="url"
+                    defaultValue={getDefault(s.id)}
+                    placeholder={s.placeholder}
+                  />
+                </Field>
+              ))}
+            </div>
+          </Section>
+
+          {state.error && (
+            <p
+              role="alert"
+              className="rounded-lg border border-[#e0a458]/40 bg-[#e0a458]/10 px-4 py-3 text-sm text-[#e0a458]"
+            >
+              {state.error}
+            </p>
+          )}
+
+          <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-[#0e0e11]/95 p-4 backdrop-blur">
+            <Button type="submit" disabled={isPending}>
+              {isPending ? 'Saving…' : 'Save profile'}
+            </Button>
+            <span className="text-[12px] text-text-faint">
+              Singleton — updates the homepage, footer and /cv instantly.
+            </span>
+          </div>
+        </form>
+
+        <aside className="space-y-4 xl:sticky xl:top-[92px]">
+          <div className="rounded-xl border border-border bg-bg-card p-5">
+            <h2 className="font-display text-[15px] text-text">Upload photo</h2>
+            <p className="mt-1 text-[12.5px] leading-5 text-text-muted">
+              Uploads to the <span className="font-mono text-text-faint">avatars</span> bucket.
+              After upload, hit Save profile to persist it.
+            </p>
+            <div className="mt-4">
+              <ImageUploader
+                bucket="avatars"
+                pathPrefix="profile"
+                currentUrl={profile?.profile_image_url}
+                currentPath={storedPath}
+                onUploaded={(r) => setUploaded(r)}
+              />
+            </div>
+          </div>
+          <div className="rounded-xl border border-border bg-bg-card p-5 text-[12.5px] leading-6 text-text-muted">
+            <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-faint">
+              Tips
+            </div>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>Use a 1:1 image, at least 512×512.</li>
+              <li>Prefer WebP or AVIF for smaller files.</li>
+              <li>URL field still works if you host elsewhere.</li>
+            </ul>
+          </div>
+        </aside>
       </div>
-      <div>
-        <label htmlFor="headline" className="mb-1 block text-xs text-text-faint">Headline</label>
-        <Input id="headline" name="headline" defaultValue={profile?.headline ?? ''} />
-      </div>
-      <div>
-        <label htmlFor="short_bio" className="mb-1 block text-xs text-text-faint">Short bio</label>
-        <Textarea id="short_bio" name="short_bio" rows={2} defaultValue={profile?.short_bio ?? ''} />
-      </div>
-      <div>
-        <label htmlFor="bio" className="mb-1 block text-xs text-text-faint">Bio</label>
-        <Textarea id="bio" name="bio" rows={5} defaultValue={profile?.bio ?? ''} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="email" className="mb-1 block text-xs text-text-faint">Email</label>
-          <Input id="email" name="email" type="email" defaultValue={profile?.email ?? ''} />
-        </div>
-        <div>
-          <label htmlFor="phone" className="mb-1 block text-xs text-text-faint">Phone</label>
-          <Input id="phone" name="phone" defaultValue={profile?.phone ?? ''} />
-        </div>
-      </div>
-      <div>
-        <label htmlFor="location" className="mb-1 block text-xs text-text-faint">Location</label>
-        <Input id="location" name="location" defaultValue={profile?.location ?? ''} />
-      </div>
-      <div>
-        <label htmlFor="profile_image_url" className="mb-1 block text-xs text-text-faint">Profile image URL</label>
-        <Input id="profile_image_url" name="profile_image_url" type="url" defaultValue={profile?.profile_image_url ?? ''} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="github_url" className="mb-1 block text-xs text-text-faint">GitHub URL</label>
-          <Input id="github_url" name="github_url" type="url" defaultValue={profile?.github_url ?? ''} />
-        </div>
-        <div>
-          <label htmlFor="linkedin_url" className="mb-1 block text-xs text-text-faint">LinkedIn URL</label>
-          <Input id="linkedin_url" name="linkedin_url" type="url" defaultValue={profile?.linkedin_url ?? ''} />
-        </div>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="twitter_url" className="mb-1 block text-xs text-text-faint">Twitter URL</label>
-          <Input id="twitter_url" name="twitter_url" type="url" defaultValue={profile?.twitter_url ?? ''} />
-        </div>
-        <div>
-          <label htmlFor="website_url" className="mb-1 block text-xs text-text-faint">Website URL</label>
-          <Input id="website_url" name="website_url" type="url" defaultValue={profile?.website_url ?? ''} />
-        </div>
-      </div>
-      {state.error && <p role="alert" className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]">{state.error}</p>}
-      <Button type="submit" disabled={isPending}>{isPending ? 'Saving…' : 'Save profile'}</Button>
-    </form>
+    </div>
   );
 }

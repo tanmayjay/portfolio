@@ -4,6 +4,7 @@ import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
+import { HideOnAdmin } from '@/components/layout/hide-on-admin';
 import { BackToTop } from '@/components/public/back-to-top';
 import { CommandPalette } from '@/components/public/command-palette';
 import { createClient } from '@/lib/supabase/server';
@@ -32,16 +33,24 @@ export async function generateMetadata(): Promise<Metadata> {
     const supabase = await createClient();
     const { data } = await supabase
       .from('site_settings')
-      .select('site_name, site_description, default_seo_title, default_seo_description, default_og_image_url, favicon_url')
+      .select(
+        'site_name, site_description, default_seo_title, default_seo_description, default_og_image_url, favicon_url',
+      )
       .limit(1)
       .maybeSingle();
 
     if (data) {
       const title = data.default_seo_title ?? data.site_name ?? 'Tanmay Kirtania';
-      const description = data.default_seo_description ?? data.site_description ?? 'Software Engineer — Backend & Infrastructure';
+      const description =
+        data.default_seo_description ??
+        data.site_description ??
+        'Software Engineer — Backend & Infrastructure';
       return {
         metadataBase: new URL(siteUrl),
-        title: { default: title, template: `%s — ${data.site_name ?? 'Tanmay Kirtania'}` },
+        title: {
+          default: title,
+          template: `%s — ${data.site_name ?? 'Tanmay Kirtania'}`,
+        },
         description,
         openGraph: {
           title,
@@ -51,9 +60,17 @@ export async function generateMetadata(): Promise<Metadata> {
           images: data.default_og_image_url ? [data.default_og_image_url] : undefined,
           type: 'website',
         },
-        twitter: { card: 'summary_large_image', title, description, images: data.default_og_image_url ? [data.default_og_image_url] : undefined },
+        twitter: {
+          card: 'summary_large_image',
+          title,
+          description,
+          images: data.default_og_image_url ? [data.default_og_image_url] : undefined,
+        },
         alternates: { canonical: siteUrl },
-        icons: data.favicon_url ? { icon: data.favicon_url } : undefined,
+        icons: {
+          icon: data.favicon_url ?? '/favicon.svg',
+          apple: '/apple-touch-icon.svg',
+        },
       };
     }
   } catch {
@@ -71,6 +88,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: 'website', siteName: 'Tanmay Kirtania', url: siteUrl },
     twitter: { card: 'summary_large_image' },
     alternates: { canonical: siteUrl },
+    icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.svg' },
   };
 }
 
@@ -97,13 +115,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {}
 
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col" style={themeVars as React.CSSProperties}>
-        <Header />
+        <HideOnAdmin>
+          <Header />
+        </HideOnAdmin>
         <main className="flex-1 flex flex-col">{children}</main>
-        <Footer />
-        <CommandPalette />
-        <BackToTop />
+        <HideOnAdmin>
+          <Footer />
+        </HideOnAdmin>
+        <HideOnAdmin>
+          <CommandPalette />
+          <BackToTop />
+        </HideOnAdmin>
       </body>
     </html>
   );
