@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { Tables } from '@/types/database';
 
@@ -67,7 +68,7 @@ export function SiteForm({
       <form id="site-settings-form" action={formAction} className="space-y-5">
         <Section
           title="Brand"
-          description="Site name appears in the admin sidebar, SEO titles and the browser tab."
+          description="Site name appears in the admin sidebar, SEO titles and the browser tab. Logo and brand style control the public header."
         >
           <div className="grid gap-4 lg:grid-cols-2">
             <Field id="site_name" label="Site name *">
@@ -90,6 +91,31 @@ export function SiteForm({
                 defaultValue={site?.site_description ?? ''}
                 placeholder="Software Engineer — Backend & Infrastructure"
               />
+            </Field>
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <Field
+              id="logo_url"
+              label="Logo URL"
+              hint="Full URL or site path (e.g. /logo.svg). Used when the header brand shows the logo."
+            >
+              <Input
+                id="logo_url"
+                name="logo_url"
+                defaultValue={site?.logo_url ?? ''}
+                placeholder="/logo.svg"
+              />
+            </Field>
+            <Field id="header_brand_mode" label="Header brand style">
+              <Select
+                id="header_brand_mode"
+                name="header_brand_mode"
+                defaultValue={site?.header_brand_mode ?? 'name'}
+              >
+                <option value="name">Name only</option>
+                <option value="logo">Logo only</option>
+                <option value="both">Logo + name</option>
+              </Select>
             </Field>
           </div>
         </Section>

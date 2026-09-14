@@ -655,7 +655,9 @@ export type Database = {
           default_seo_description: string | null;
           default_seo_title: string | null;
           favicon_url: string | null;
+          header_brand_mode: string;
           id: string;
+          logo_url: string | null;
           site_description: string | null;
           site_name: string;
           updated_at: string;
@@ -665,7 +667,9 @@ export type Database = {
           default_seo_description?: string | null;
           default_seo_title?: string | null;
           favicon_url?: string | null;
+          header_brand_mode?: string;
           id?: string;
+          logo_url?: string | null;
           site_description?: string | null;
           site_name?: string;
           updated_at?: string;
@@ -675,7 +679,9 @@ export type Database = {
           default_seo_description?: string | null;
           default_seo_title?: string | null;
           favicon_url?: string | null;
+          header_brand_mode?: string;
           id?: string;
+          logo_url?: string | null;
           site_description?: string | null;
           site_name?: string;
           updated_at?: string;

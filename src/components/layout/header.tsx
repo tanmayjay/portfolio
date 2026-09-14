@@ -1,9 +1,11 @@
 import { Great_Vibes } from 'next/font/google';
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { getNavigationItems } from '@/lib/data/navigation';
 import { getProfile } from '@/lib/data/profile';
 import { getCurrentUser } from '@/lib/auth/get-current-user';
+import { createClient } from '@/lib/supabase/server';
 import { HeaderNav } from './header-nav';
 
 // Closest free alternative to Ketiketa "The Rich Jullietta" —
@@ -22,22 +24,46 @@ export async function Header() {
     getCurrentUser(),
   ]);
   const siteName = profile?.name ?? 'Tanmay Kirtania';
-  const nickname = profile?.nickname?.trim() || null;
+
+  // Header brand controls (site_settings). Defaults keep the current
+  // name-only look; isolated read so DBs without migration 011 still work.
+  let brandMode: 'logo' | 'name' | 'both' = 'name';
+  let logoUrl: string | null = null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from('site_settings')
+      .select('logo_url, header_brand_mode')
+      .limit(1)
+      .maybeSingle();
+    if (data?.logo_url?.trim()) logoUrl = data.logo_url.trim();
+    if (data?.header_brand_mode === 'logo' || data?.header_brand_mode === 'both') {
+      brandMode = data.header_brand_mode;
+    }
+  } catch {}
+  const showLogo = (brandMode === 'logo' || brandMode === 'both') && !!logoUrl;
+  const showName = brandMode === 'name' || brandMode === 'both' || !showLogo;
 
   return (
     <header className="border-b border-border">
       <nav className="mx-auto flex max-w-[1100px] items-center gap-4 px-6 py-6 sm:px-8 lg:px-10">
         <Link
           href="/"
-          className={`group flex items-baseline gap-2.5 ${richJulliettaAlt.className} leading-none tracking-wide transition-opacity hover:opacity-80`}
-          aria-label={`${siteName}${nickname ? ` — aka ${nickname}` : ''} — home`}
+          className={`group flex items-center gap-2.5 ${richJulliettaAlt.className} leading-none tracking-wide transition-opacity hover:opacity-80`}
+          aria-label={`${siteName} — home`}
         >
-          <span className="text-[30px] text-text">{siteName}</span>
-          {nickname && nickname.toLowerCase() !== siteName.toLowerCase() && (
-            <span className="hidden sm:inline-flex items-center rounded-full border border-border bg-bg-raised px-2 py-0.5 font-mono text-[11px] tracking-wide text-text-muted group-hover:border-text-faint">
-              aka {nickname}
-            </span>
+          {showLogo && (
+            <Image
+              src={logoUrl as string}
+              alt=""
+              width={160}
+              height={36}
+              className="h-9 w-auto"
+              unoptimized
+              priority
+            />
           )}
+          {showName && <span className="text-[30px] text-text">{siteName}</span>}
         </Link>
 
         <div className="ml-auto flex items-center gap-5 sm:gap-7 text-[13.5px] leading-none">

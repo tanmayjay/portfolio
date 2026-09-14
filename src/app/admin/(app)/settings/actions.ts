@@ -21,6 +21,8 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     default_seo_description: formData.get('default_seo_description'),
     default_og_image_url: formData.get('default_og_image_url'),
     favicon_url: formData.get('favicon_url'),
+    logo_url: formData.get('logo_url'),
+    header_brand_mode: formData.get('header_brand_mode'),
   };
   const parsed = siteSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
@@ -30,21 +32,33 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     .select('id')
     .limit(1)
     .maybeSingle();
-  const payload = {
+  const fullPayload = {
     site_name: parsed.data.site_name,
     site_description: toNull(parsed.data.site_description),
     default_seo_title: toNull(parsed.data.default_seo_title),
     default_seo_description: toNull(parsed.data.default_seo_description),
     default_og_image_url: toNull(parsed.data.default_og_image_url),
     favicon_url: toNull(parsed.data.favicon_url),
+    logo_url: toNull(parsed.data.logo_url),
+    header_brand_mode: parsed.data.header_brand_mode,
   };
-  if (existing) {
-    const { error } = await supabase.from('site_settings').update(payload).eq('id', existing.id);
-    if (error) return { error: error.message };
-  } else {
-    const { error } = await supabase.from('site_settings').insert(payload);
-    if (error) return { error: error.message };
+  type SitePayload = typeof fullPayload;
+  async function persist(payload: SitePayload | Omit<SitePayload, 'logo_url' | 'header_brand_mode'>) {
+    if (existing) {
+      return (await supabase.from('site_settings').update(payload).eq('id', existing.id)).error;
+    }
+    return (await supabase.from('site_settings').insert(payload)).error;
   }
+  // Fallback for DBs where migration 011 is not applied yet.
+  let error = await persist(fullPayload);
+  if (error?.message?.match(/Could not find the '(logo_url|header_brand_mode)' column/i)) {
+    const { logo_url: _droppedLogo, header_brand_mode: _droppedMode, ...legacyPayload } =
+      fullPayload;
+    void _droppedLogo;
+    void _droppedMode;
+    error = await persist(legacyPayload);
+  }
+  if (error) return { error: error.message };
   revalidatePath('/');
   revalidatePath('/admin/settings');
   redirect('/admin/settings');
