@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { cn } from '@/lib/utils/cn';
@@ -22,6 +22,24 @@ function Icon({ d }: { d: string }) {
     >
       <path d={d} />
     </svg>
+  );
+}
+
+// Spinner shown instantly on the nav link being navigated to.
+// useLinkStatus tracks the nearest parent <Link> — pending is true from
+// click until the new page finishes loading.
+function LinkPendingSpinner({ className }: { className?: string }) {
+  const { pending } = useLinkStatus();
+  if (!pending) return null;
+  return (
+    <span
+      role="status"
+      aria-label="Loading page"
+      className={cn(
+        'h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-text-faint/30 border-t-green',
+        className,
+      )}
+    />
   );
 }
 
@@ -228,6 +246,9 @@ export function Sidebar({
                           {item.badge > 99 ? '99+' : item.badge}
                         </span>
                       )}
+                      <LinkPendingSpinner
+                        className={item.badge !== undefined && item.badge > 0 ? 'ml-2' : 'ml-auto'}
+                      />
                     </Link>
                   </li>
                 );
