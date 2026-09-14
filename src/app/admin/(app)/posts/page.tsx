@@ -34,11 +34,11 @@ export default async function PostsAdminPage() {
                   {new Date(p.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <div className="flex justify-end gap-2">
-                    <Link href={`/admin/posts/${p.id}/edit`} className="text-xs text-text-faint hover:text-text">Edit</Link>
-                    <Link href={`/admin/posts/${p.id}/preview`} className="text-xs text-text-faint hover:text-text">Preview</Link>
+                  <div className="flex items-center justify-end gap-1">
+                    <Link href={`/admin/posts/${p.id}/edit`} className="rounded-md px-2 py-1 text-xs text-text-faint transition-colors hover:bg-bg-raised hover:text-text">Edit</Link>
+                    <Link href={`/admin/posts/${p.id}/preview`} className="rounded-md px-2 py-1 text-xs text-text-faint transition-colors hover:bg-bg-raised hover:text-text">Preview</Link>
                     <form action={deletePostAction.bind(null, p.id)}>
-                      <Button type="submit" variant="ghost" size="sm" className="h-6 px-2 text-xs text-red-400 hover:text-red-300">Delete</Button>
+                      <Button type="submit" variant="ghost" size="sm" className="h-6 px-2 text-xs text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300">Delete</Button>
                     </form>
                   </div>
                 </td>
