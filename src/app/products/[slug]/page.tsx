@@ -15,11 +15,19 @@ export async function generateStaticParams() {
   return (data ?? []).map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const { createStaticClient } = await import('@/lib/supabase/static');
   const supabase = createStaticClient();
-  const { data: product } = await supabase.from('products').select('title, slug, description').eq('slug', slug).maybeSingle();
+  const { data: product } = await supabase
+    .from('products')
+    .select('title, slug, description')
+    .eq('slug', slug)
+    .maybeSingle();
   if (!product) return { title: 'Product not found' };
   return {
     title: product.title,
@@ -34,14 +42,26 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <Container className="py-16">
-      <Link href="/products" className="text-sm text-text-faint hover:text-text-muted">
+      <Link
+        href="/products"
+        className="text-sm text-text-muted transition-colors hover:text-text hover:underline"
+      >
         ← All products
       </Link>
-      <div className="mt-4 font-mono text-[11px] text-[var(--accent-products)]">{product.status.toUpperCase()}</div>
+      <div className="mt-4 font-mono text-[11px] text-[var(--accent-products)]">
+        {product.status.toUpperCase()}
+      </div>
       <h1 className="mt-2 font-display text-[34px] text-text">{product.title}</h1>
-      {product.description && <p className="mt-3 max-w-[640px] leading-7 text-text-muted">{product.description}</p>}
+      {product.description && (
+        <p className="mt-3 max-w-[640px] leading-7 text-text-muted">{product.description}</p>
+      )}
       {product.cta_url && product.cta_label && (
-        <Link href={product.cta_url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block">
+        <Link
+          href={product.cta_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-block"
+        >
           <Button variant="primary">{product.cta_label}</Button>
         </Link>
       )}

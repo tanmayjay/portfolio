@@ -15,11 +15,19 @@ export async function generateStaticParams() {
   return (data ?? []).map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const { createStaticClient } = await import('@/lib/supabase/static');
   const supabase = createStaticClient();
-  const { data: project } = await supabase.from('projects').select('title, slug, short_description, description, image_url').eq('slug', slug).maybeSingle();
+  const { data: project } = await supabase
+    .from('projects')
+    .select('title, slug, short_description, description, image_url')
+    .eq('slug', slug)
+    .maybeSingle();
   if (!project) return { title: 'Project not found' };
   return {
     title: project.title,
@@ -39,7 +47,10 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <Container className="py-16">
-      <Link href="/projects" className="text-sm text-text-faint hover:text-text-muted">
+      <Link
+        href="/projects"
+        className="text-sm text-text-muted transition-colors hover:text-text hover:underline"
+      >
         ← All projects
       </Link>
       <h1 className="mt-4 font-display text-[34px] leading-tight text-text">{project.title}</h1>
@@ -49,7 +60,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           : 'Personal'}
         {project.status ? ` · ${project.status}` : ''}
       </div>
-      {project.short_description && <p className="mt-3 max-w-[640px] text-[15px] leading-7 text-text-muted">{project.short_description}</p>}
+      {project.short_description && (
+        <p className="mt-3 max-w-[640px] text-[15px] leading-7 text-text-muted">
+          {project.short_description}
+        </p>
+      )}
       {project.description && (
         <div className="prose prose-invert mt-8 max-w-none text-text-dim">
           <p className="whitespace-pre-wrap leading-7">{project.description}</p>
@@ -57,7 +72,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       )}
       <div className="mt-8 flex flex-wrap gap-3">
         {(project as unknown as { project_url?: string | null }).project_url && (
-          <Link href={(project as unknown as { project_url: string }).project_url} target="_blank" rel="noopener noreferrer">
+          <Link
+            href={(project as unknown as { project_url: string }).project_url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <Button variant="primary">View project</Button>
           </Link>
         )}

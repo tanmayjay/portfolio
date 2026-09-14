@@ -67,7 +67,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound();
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const { data: profile } = await supabase.from('profiles').select('name, nickname').maybeSingle();
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('name, nickname, headline, profile_image_url')
+    .maybeSingle();
 
   // Related: shared categories/tags (limit 3, exclude self)
   let related: Array<{ slug: string; title: string }> = [];
@@ -128,16 +131,22 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <JsonLd data={blogPosting} />
       <JsonLd data={breadcrumb} />
       <Container className="py-8">
-        <div className="text-xs text-text-faint">
-          <Link href="/" className="hover:text-text-muted">
+        <nav aria-label="Breadcrumb" className="text-xs text-text-faint">
+          <Link
+            href="/"
+            className="text-text-muted transition-colors hover:text-text hover:underline"
+          >
             Home
           </Link>{' '}
           /{' '}
-          <Link href="/blog" className="hover:text-text-muted">
+          <Link
+            href="/blog"
+            className="text-text-muted transition-colors hover:text-text hover:underline"
+          >
             Blog
           </Link>{' '}
-          / {post.title}
-        </div>
+          / <span aria-current="page">{post.title}</span>
+        </nav>
         <div className="mx-auto mt-6 max-w-[720px]">
           <div className="font-mono text-xs text-[var(--accent-blog)]">Writing</div>
           <h1 className="mt-2 font-display text-[34px] leading-tight text-text">{post.title}</h1>
@@ -185,11 +194,29 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
         {/* Author */}
         <div className="mx-auto mt-10 flex max-w-[680px] items-center gap-4 rounded-[10px] border border-border bg-bg-card p-5">
-          <div className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-[#3c4854] to-[#252d35]" />
+          <Link
+            href="/cv"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View CV (opens in new tab)"
+            className="shrink-0 rounded-full transition-opacity hover:opacity-80"
+          >
+            {profile?.profile_image_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.profile_image_url}
+                alt={profile.name ?? 'Author'}
+                className="h-10 w-10 rounded-full border border-border object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#3c4854] to-[#252d35]" />
+            )}
+          </Link>
           <div>
             <div className="text-sm text-text">{profile?.name ?? 'Tanmay Kirtania'}</div>
             <div className="text-xs text-text-faint">
-              Full-stack engineer — WordPress & WooCommerce
+              {profile?.headline ?? 'Full-stack engineer — WordPress & WooCommerce'}
             </div>
           </div>
         </div>
