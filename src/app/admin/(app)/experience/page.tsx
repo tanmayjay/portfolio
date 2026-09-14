@@ -30,9 +30,15 @@ export default async function ExperienceListPage() {
         <table className="w-full">
           <thead>
             <tr className="border-b border-border">
-              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">Role</th>
-              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">Company</th>
-              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">Period</th>
+              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
+                Role
+              </th>
+              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
+                Company
+              </th>
+              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
+                Period
+              </th>
               <th className="px-4 py-2 text-right font-mono text-[10.5px] font-normal text-text-faint" />
             </tr>
           </thead>
@@ -56,15 +62,24 @@ export default async function ExperienceListPage() {
                   </td>
                   <td className="px-4 py-3 text-[13px] text-text-muted">{exp.company}</td>
                   <td className="px-4 py-3 font-mono text-[12px] text-text-faint">
-                    {exp.start_date} {exp.end_date ? `→ ${exp.end_date}` : exp.is_current ? '→ Present' : ''}
+                    {exp.start_date}{' '}
+                    {exp.end_date ? `→ ${exp.end_date}` : exp.is_current ? '→ Present' : ''}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <div className="flex justify-end gap-2">
-                      <Link href={`/admin/experience/${exp.id}/edit`} className="text-[12px] text-text-faint hover:text-text">
+                    <div className="flex items-center justify-end gap-1">
+                      <Link
+                        href={`/admin/experience/${exp.id}/edit`}
+                        className="rounded-md px-2 py-1 text-xs text-text-faint transition-colors hover:bg-bg-raised hover:text-text"
+                      >
                         Edit
                       </Link>
                       <form action={deleteExperienceAction.bind(null, exp.id)}>
-                        <Button type="submit" variant="ghost" size="sm" className="h-6 px-2 text-[12px] text-red-400 hover:text-red-300">
+                        <Button
+                          type="submit"
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 px-2 text-[12px] text-red-400 hover:text-red-300"
+                        >
                           Delete
                         </Button>
                       </form>

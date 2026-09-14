@@ -10,24 +10,37 @@ import { deleteCertificationAction } from './actions';
 export default async function CertificationsAdminPage() {
   await requireAdmin();
   const supabase = await createClient();
-  const { data } = await supabase.from('certifications').select('id, name, issuer, display_order').order('display_order');
+  const { data } = await supabase
+    .from('certifications')
+    .select('id, name, issuer, display_order')
+    .order('display_order');
 
   return (
     <div>
-      <AdminPageHeader title="Certifications" description={`${data?.length ?? 0} certifications`} action={{ label: '+ New certification', href: '/admin/certifications/new' }} />
+      <AdminPageHeader
+        title="Certifications"
+        description={`${data?.length ?? 0} certifications`}
+        action={{ label: '+ New certification', href: '/admin/certifications/new' }}
+      />
       <div className="mt-6 overflow-hidden rounded-[10px] border border-border bg-bg-card">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border">
-              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">Name</th>
-              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">Issuer</th>
+              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
+                Name
+              </th>
+              <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
+                Issuer
+              </th>
               <th className="px-4 py-2 text-right font-mono text-[10.5px] font-normal text-text-faint" />
             </tr>
           </thead>
           <tbody>
             {(data ?? []).length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-4 py-8 text-center text-sm text-text-faint">No certifications yet.</td>
+                <td colSpan={3} className="px-4 py-8 text-center text-sm text-text-faint">
+                  No certifications yet.
+                </td>
               </tr>
             ) : (
               (data ?? []).map((c) => (
@@ -35,10 +48,22 @@ export default async function CertificationsAdminPage() {
                   <td className="px-4 py-3 text-sm text-text">{c.name}</td>
                   <td className="px-4 py-3 text-sm text-text-muted">{c.issuer ?? '—'}</td>
                   <td className="px-4 py-3 text-right">
-                    <div className="flex justify-end gap-2">
-                      <Link href={`/admin/certifications/${c.id}/edit`} className="text-xs text-text-faint hover:text-text">Edit</Link>
+                    <div className="flex items-center justify-end gap-1">
+                      <Link
+                        href={`/admin/certifications/${c.id}/edit`}
+                        className="rounded-md px-2 py-1 text-xs text-text-faint transition-colors hover:bg-bg-raised hover:text-text"
+                      >
+                        Edit
+                      </Link>
                       <form action={deleteCertificationAction.bind(null, c.id)}>
-                        <Button type="submit" variant="ghost" size="sm" className="h-6 px-2 text-xs text-red-400 hover:text-red-300">Delete</Button>
+                        <Button
+                          type="submit"
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 px-2 text-xs text-red-400 hover:text-red-300"
+                        >
+                          Delete
+                        </Button>
                       </form>
                     </div>
                   </td>
