@@ -1,4 +1,3 @@
-import { Great_Vibes } from 'next/font/google';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -6,16 +5,14 @@ import { getNavigationItems } from '@/lib/data/navigation';
 import { getProfile } from '@/lib/data/profile';
 import { getCurrentUser } from '@/lib/auth/get-current-user';
 import { createClient } from '@/lib/supabase/server';
+import { TITLE_FONTS, isScriptFont, isTitleFontKey } from '@/lib/brand/title-fonts';
 import { HeaderNav } from './header-nav';
 
 // Closest free alternative to Ketiketa "The Rich Jullietta" —
 // luxurious high-contrast script. Swap to next/font/local when the
 // licensed .woff2 is available in public/fonts/.
-const richJulliettaAlt = Great_Vibes({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-});
+// (Script loader now lives in lib/brand/title-fonts.ts alongside the
+// other selectable title fonts.)
 
 export async function Header() {
   const [navItems, profile, user] = await Promise.all([
@@ -29,16 +26,22 @@ export async function Header() {
   // name-only look; isolated read so DBs without migration 011 still work.
   let brandMode: 'logo' | 'name' | 'both' = 'name';
   let logoUrl: string | null = null;
+  let titleFontClass = TITLE_FONTS.signature.className;
+  let isScript = true;
   try {
     const supabase = await createClient();
     const { data } = await supabase
       .from('site_settings')
-      .select('logo_url, header_brand_mode')
+      .select('logo_url, header_brand_mode, header_title_font')
       .limit(1)
       .maybeSingle();
     if (data?.logo_url?.trim()) logoUrl = data.logo_url.trim();
     if (data?.header_brand_mode === 'logo' || data?.header_brand_mode === 'both') {
       brandMode = data.header_brand_mode;
+    }
+    if (data?.header_title_font && isTitleFontKey(data.header_title_font)) {
+      titleFontClass = TITLE_FONTS[data.header_title_font].className;
+      isScript = isScriptFont(data.header_title_font);
     }
   } catch {}
   const showLogo = (brandMode === 'logo' || brandMode === 'both') && !!logoUrl;
@@ -49,21 +52,27 @@ export async function Header() {
       <nav className="mx-auto flex max-w-[1100px] items-center gap-4 px-6 py-6 sm:px-8 lg:px-10">
         <Link
           href="/"
-          className={`group flex items-center gap-2.5 ${richJulliettaAlt.className} leading-none tracking-wide transition-opacity hover:opacity-80`}
+          className={`group flex items-center gap-3 ${titleFontClass} leading-none tracking-wide transition-opacity hover:opacity-80`}
           aria-label={`${siteName} — home`}
         >
           {showLogo && (
             <Image
               src={logoUrl as string}
               alt=""
-              width={160}
-              height={36}
-              className="h-9 w-auto"
+              width={80}
+              height={80}
+              className="h-10 w-10 shrink-0"
               unoptimized
               priority
             />
           )}
-          {showName && <span className="text-[30px] text-text">{siteName}</span>}
+          {showName && (
+            <span
+              className={`text-[30px] leading-none text-text ${isScript ? 'translate-y-[0.1em]' : ''}`}
+            >
+              {siteName}
+            </span>
+          )}
         </Link>
 
         <div className="ml-auto flex items-center gap-5 sm:gap-7 text-[13.5px] leading-none">
