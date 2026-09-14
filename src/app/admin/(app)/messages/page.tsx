@@ -38,9 +38,9 @@ export default async function MessagesAdminPage({
           <a
             key={s}
             href={s === 'all' ? '/admin/messages' : `/admin/messages?status=${s}`}
-            className={`rounded-full border px-3 py-1 text-xs ${activeFilter === s ? 'bg-green text-green-ink border-green' : 'border-border text-text-faint hover:text-text'}`}
+            className={`rounded-full border px-3 py-1 text-xs font-medium ${activeFilter === s ? 'bg-green border-green !text-[#0d1a12]' : 'border-border text-text-faint hover:text-text hover:border-text-faint'}`}
           >
-            {s}
+            {s.charAt(0).toUpperCase() + s.slice(1)}
           </a>
         ))}
       </div>
