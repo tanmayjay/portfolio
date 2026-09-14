@@ -623,7 +623,7 @@ export default async function Home() {
       <section id="projects" className="py-[88px]">
         <Container>
           <div className="text-[13px] text-text-faint">Projects</div>
-          <h2 className="mt-2 text-[28px]">Projects</h2>
+          <h2 className="mt-2 text-[28px]">Selected work</h2>
           {projects.length > 0 ? (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((p) => (
@@ -671,7 +671,7 @@ export default async function Home() {
 
       <SectionSeparator
         command="ls ./education --skills"
-        label="04 — QUALIFICATIONS & SKILLS"
+        label="04 — EDUCATION & SKILLS"
         accentVar="var(--text-faint)"
       />
 
@@ -681,8 +681,8 @@ export default async function Home() {
           <div>
             {education.length > 0 && (
               <div>
-                <div className="text-[13px] text-text-faint">Qualifications</div>
-                <h2 className="mt-2 text-[28px]">Qualifications</h2>
+                <div className="text-[13px] text-text-faint">Education</div>
+                <h2 className="mt-2 text-[28px]">Foundations</h2>
                 <div className="relative mt-8 max-w-[760px] pl-6">
                   <div
                     className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border"
@@ -725,7 +725,7 @@ export default async function Home() {
             {hasGroupedSkills && (
               <div id="skills" className={education.length > 0 ? 'mt-16' : ''}>
                 <div className="text-[13px] text-text-faint">Skills</div>
-                <h2 className="mt-2 text-[28px]">Skills</h2>
+                <h2 className="mt-2 text-[28px]">Toolbox</h2>
                 {featuredSkills.length > 0 && (
                   <div className="mt-6">
                     <div className="font-mono text-[11px] uppercase tracking-wide text-text-faint">

@@ -11,7 +11,7 @@ function useCommands(): Command[] {
       { label: 'Home', href: '/', keywords: 'hero' },
       { label: 'About', href: '/#about' },
       { label: 'Experience', href: '/#experience' },
-      { label: 'Qualifications', href: '/#education', keywords: 'education' },
+      { label: 'Education', href: '/#education', keywords: 'qualifications' },
       { label: 'Skills', href: '/#skills' },
       { label: 'Services', href: '/services' },
       { label: 'Projects', href: '/projects' },
