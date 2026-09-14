@@ -651,37 +651,49 @@ export type Database = {
       };
       site_settings: {
         Row: {
+          cover_image_storage_path: string | null;
+          cover_image_url: string | null;
           default_og_image_url: string | null;
           default_seo_description: string | null;
           default_seo_title: string | null;
           favicon_url: string | null;
           header_brand_mode: string;
+          header_title_font: string;
           id: string;
           logo_url: string | null;
+          show_cover: boolean;
           site_description: string | null;
           site_name: string;
           updated_at: string;
         };
         Insert: {
+          cover_image_storage_path?: string | null;
+          cover_image_url?: string | null;
           default_og_image_url?: string | null;
           default_seo_description?: string | null;
           default_seo_title?: string | null;
           favicon_url?: string | null;
           header_brand_mode?: string;
+          header_title_font?: string;
           id?: string;
           logo_url?: string | null;
+          show_cover?: boolean;
           site_description?: string | null;
           site_name?: string;
           updated_at?: string;
         };
         Update: {
+          cover_image_storage_path?: string | null;
+          cover_image_url?: string | null;
           default_og_image_url?: string | null;
           default_seo_description?: string | null;
           default_seo_title?: string | null;
           favicon_url?: string | null;
           header_brand_mode?: string;
+          header_title_font?: string;
           id?: string;
           logo_url?: string | null;
+          show_cover?: boolean;
           site_description?: string | null;
           site_name?: string;
           updated_at?: string;

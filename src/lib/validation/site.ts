@@ -1,14 +1,19 @@
 import { z } from 'zod';
 
-const logoField = z
-  .string()
-  .trim()
-  .max(500)
-  .optional()
-  .or(z.literal(''))
-  .refine((v) => !v || v.startsWith('/') || /^https?:\/\/.+/.test(v), {
-    message: 'Logo must be a full URL or a site path like /logo.svg.',
-  });
+import { TITLE_FONT_KEYS } from '@/lib/brand/title-fonts';
+
+const imageUrlField = (message: string) =>
+  z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .or(z.literal(''))
+    .refine((v) => !v || v.startsWith('/') || /^https?:\/\/.+/.test(v), {
+      message,
+    });
+
+const logoField = imageUrlField('Logo must be a full URL or a site path like /logo.svg.');
 
 export const siteSchema = z.object({
   site_name: z.string().trim().min(1).max(100),
@@ -19,4 +24,8 @@ export const siteSchema = z.object({
   favicon_url: z.string().trim().url().optional().or(z.literal('')),
   logo_url: logoField,
   header_brand_mode: z.enum(['logo', 'name', 'both']),
+  header_title_font: z.enum(TITLE_FONT_KEYS),
+  cover_image_url: imageUrlField('Cover image must be a full URL or a site path.'),
+  cover_image_storage_path: z.string().trim().max(500).optional().or(z.literal('')),
+  show_cover: z.coerce.boolean(),
 });

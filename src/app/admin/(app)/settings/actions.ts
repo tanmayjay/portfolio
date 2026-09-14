@@ -23,6 +23,10 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     favicon_url: formData.get('favicon_url'),
     logo_url: formData.get('logo_url'),
     header_brand_mode: formData.get('header_brand_mode'),
+    header_title_font: formData.get('header_title_font'),
+    cover_image_url: formData.get('cover_image_url'),
+    cover_image_storage_path: formData.get('cover_image_storage_path'),
+    show_cover: formData.get('show_cover') === 'on',
   };
   const parsed = siteSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
@@ -41,6 +45,10 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     favicon_url: toNull(parsed.data.favicon_url),
     logo_url: toNull(parsed.data.logo_url),
     header_brand_mode: parsed.data.header_brand_mode,
+    header_title_font: parsed.data.header_title_font,
+    cover_image_url: toNull(parsed.data.cover_image_url),
+    cover_image_storage_path: toNull(parsed.data.cover_image_storage_path),
+    show_cover: parsed.data.show_cover,
   };
   type SitePayload = typeof fullPayload;
   async function persist(payload: SitePayload | Omit<SitePayload, 'logo_url' | 'header_brand_mode'>) {

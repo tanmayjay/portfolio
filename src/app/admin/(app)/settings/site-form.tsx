@@ -1,11 +1,12 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { TITLE_FONTS, TITLE_FONT_KEYS, isTitleFontKey } from '@/lib/brand/title-fonts';
 import type { Tables } from '@/types/database';
 
 type Site = Tables<'site_settings'>;
@@ -63,6 +64,13 @@ export function SiteForm({
   const [state, formAction, isPending] = useActionState(action, {
     error: null,
   });
+  const [titleFontKey, setTitleFontKey] = useState(
+    site?.header_title_font && isTitleFontKey(site.header_title_font)
+      ? site.header_title_font
+      : 'signature',
+  );
+  const [namePreview, setNamePreview] = useState(site?.site_name ?? '');
+
   return (
     <div className="mt-6 space-y-5">
       <form id="site-settings-form" action={formAction} className="space-y-5">
@@ -78,6 +86,7 @@ export function SiteForm({
                 required
                 defaultValue={site?.site_name ?? ''}
                 placeholder="Tanmay Kirtania"
+                onChange={(e) => setNamePreview(e.target.value)}
               />
             </Field>
             <Field
@@ -117,6 +126,38 @@ export function SiteForm({
                 <option value="both">Logo + name</option>
               </Select>
             </Field>
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <Field
+              id="header_title_font"
+              label="Title font"
+              hint="Typeface for the site name in the public header."
+            >
+              <Select
+                id="header_title_font"
+                name="header_title_font"
+                value={titleFontKey}
+                onChange={(e) => {
+                  if (isTitleFontKey(e.target.value)) setTitleFontKey(e.target.value);
+                }}
+              >
+                {TITLE_FONT_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {TITLE_FONTS[key].label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <div>
+              <span className="mb-1.5 block text-[12px] font-medium text-text-muted">Preview</span>
+              <div className="flex h-10 items-center overflow-hidden rounded-md border border-border bg-bg-raised px-3">
+                <span
+                  className={`${TITLE_FONTS[titleFontKey].className} truncate text-[22px] leading-none text-text`}
+                >
+                  {namePreview.trim() || 'Tanmay Kirtania'}
+                </span>
+              </div>
+            </div>
           </div>
         </Section>
 
