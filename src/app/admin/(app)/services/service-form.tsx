@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { ImageField } from '@/components/admin/image-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { slugify } from '@/lib/utils/slug';
@@ -10,7 +11,13 @@ import type { Service } from '@/lib/data/services';
 
 type State = { error: string | null };
 
-export function ServiceForm({ service, action }: { service?: Service | null; action: (prevState: State, formData: FormData) => Promise<State> }) {
+export function ServiceForm({
+  service,
+  action,
+}: {
+  service?: Service | null;
+  action: (prevState: State, formData: FormData) => Promise<State>;
+}) {
   const [state, formAction, isPending] = useActionState(action, { error: null });
   const [title, setTitle] = useState(service?.title ?? '');
   const [slug, setSlug] = useState(service?.slug ?? '');
@@ -24,48 +31,112 @@ export function ServiceForm({ service, action }: { service?: Service | null; act
     <form action={formAction} className="mt-6 max-w-[640px] space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="title" className="mb-1 block text-xs text-text-faint">Title *</label>
-          <Input id="title" name="title" required value={title} onChange={(e) => onTitleChange(e.target.value)} />
+          <label htmlFor="title" className="mb-1 block text-xs text-text-faint">
+            Title *
+          </label>
+          <Input
+            id="title"
+            name="title"
+            required
+            value={title}
+            onChange={(e) => onTitleChange(e.target.value)}
+          />
         </div>
         <div>
-          <label htmlFor="slug" className="mb-1 block text-xs text-text-faint">Slug *</label>
-          <Input id="slug" name="slug" required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+          <label htmlFor="slug" className="mb-1 block text-xs text-text-faint">
+            Slug *
+          </label>
+          <Input
+            id="slug"
+            name="slug"
+            required
+            value={slug}
+            onChange={(e) => setSlug(slugify(e.target.value))}
+          />
         </div>
       </div>
       <div>
-        <label htmlFor="description" className="mb-1 block text-xs text-text-faint">Description</label>
-        <Textarea id="description" name="description" rows={4} defaultValue={service?.description ?? ''} />
+        <label htmlFor="description" className="mb-1 block text-xs text-text-faint">
+          Description
+        </label>
+        <Textarea
+          id="description"
+          name="description"
+          rows={4}
+          defaultValue={service?.description ?? ''}
+        />
       </div>
-      <div>
-        <label htmlFor="image_url" className="mb-1 block text-xs text-text-faint">Image URL</label>
-        <Input id="image_url" name="image_url" type="url" defaultValue={service?.image_url ?? ''} />
-      </div>
+      <ImageField
+        bucket="project-images"
+        pathPrefix="services"
+        name="image_url"
+        label="Cover image"
+        defaultUrl={service?.image_url ?? null}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="cta_label" className="mb-1 block text-xs text-text-faint">CTA label</label>
+          <label htmlFor="cta_label" className="mb-1 block text-xs text-text-faint">
+            CTA label
+          </label>
           <Input id="cta_label" name="cta_label" defaultValue={service?.cta_label ?? ''} />
         </div>
         <div>
-          <label htmlFor="cta_url" className="mb-1 block text-xs text-text-faint">CTA URL</label>
+          <label htmlFor="cta_url" className="mb-1 block text-xs text-text-faint">
+            CTA URL
+          </label>
           <Input id="cta_url" name="cta_url" type="url" defaultValue={service?.cta_url ?? ''} />
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="display_order" className="mb-1 block text-xs text-text-faint">Display order</label>
-          <Input id="display_order" name="display_order" type="number" min={0} defaultValue={String(service?.display_order ?? 0)} className="max-w-[120px]" />
+          <label htmlFor="display_order" className="mb-1 block text-xs text-text-faint">
+            Display order
+          </label>
+          <Input
+            id="display_order"
+            name="display_order"
+            type="number"
+            min={0}
+            defaultValue={String(service?.display_order ?? 0)}
+            className="max-w-[120px]"
+          />
         </div>
         <div className="flex items-end gap-2 pb-2">
-          <input type="checkbox" id="is_featured" name="is_featured" defaultChecked={service?.is_featured ?? false} className="h-4 w-4" />
-          <label htmlFor="is_featured" className="text-sm text-text-muted">Featured</label>
+          <input
+            type="checkbox"
+            id="is_featured"
+            name="is_featured"
+            defaultChecked={service?.is_featured ?? false}
+            className="h-4 w-4"
+          />
+          <label htmlFor="is_featured" className="text-sm text-text-muted">
+            Featured
+          </label>
         </div>
         <div className="flex items-end gap-2 pb-2">
-          <input type="checkbox" id="is_visible" name="is_visible" defaultChecked={service?.is_visible ?? true} className="h-4 w-4" />
-          <label htmlFor="is_visible" className="text-sm text-text-muted">Visible</label>
+          <input
+            type="checkbox"
+            id="is_visible"
+            name="is_visible"
+            defaultChecked={service?.is_visible ?? true}
+            className="h-4 w-4"
+          />
+          <label htmlFor="is_visible" className="text-sm text-text-muted">
+            Visible
+          </label>
         </div>
       </div>
-      {state.error && <p role="alert" className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]">{state.error}</p>}
-      <Button type="submit" disabled={isPending}>{isPending ? 'Saving…' : service ? 'Save changes' : 'Create service'}</Button>
+      {state.error && (
+        <p
+          role="alert"
+          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
+        >
+          {state.error}
+        </p>
+      )}
+      <Button type="submit" disabled={isPending}>
+        {isPending ? 'Saving…' : service ? 'Save changes' : 'Create service'}
+      </Button>
     </form>
   );
 }

@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ImageUploader } from '@/components/admin/image-uploader';
+import { ImageField } from '@/components/admin/image-field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -68,10 +68,9 @@ export function SiteForm({
     error: null,
   });
   // Single source of truth for the pending cover. Controlled state survives
-  // re-renders, unlike the previous hidden-input + querySelector sync which
-  // could silently revert to the old URL before save.
-  const [coverPath, setCoverPath] = useState<string | null>(site?.cover_image_storage_path ?? null);
-  const [coverUrl, setCoverUrl] = useState(site?.cover_image_url ?? '');
+  // re-renders — the ImageField writes both URL and storage path hidden
+  // inputs, so save persists them without manual syncing.
+  const coverStoragePath = site?.cover_image_storage_path ?? null;
 
   const [titleFontKey, setTitleFontKey] = useState(
     site?.header_title_font && isTitleFontKey(site.header_title_font)
@@ -100,7 +99,6 @@ export function SiteForm({
   return (
     <div className="mt-6 space-y-5">
       <form id="site-settings-form" action={formAction} className="space-y-5">
-        <input type="hidden" name="cover_image_storage_path" value={coverPath ?? ''} readOnly />
         <Section
           title="Brand"
           description="Site name appears in the admin sidebar, SEO titles and the browser tab. Logo and brand style control the public header."
@@ -187,28 +185,16 @@ export function SiteForm({
             </div>
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <Field
-              id="cover_image_url"
-              label="Cover image URL"
-              hint="Homepage hero image, shown on the right and blended into the background. A fresh upload overwrites this on save."
-            >
-              <Input
-                id="cover_image_url"
-                name="cover_image_url"
-                type="url"
-                value={coverUrl}
-                onChange={(e) => {
-                  // A manually typed URL no longer corresponds to the stored
-                  // object, so drop the storage path to avoid a mismatch.
-                  setCoverUrl(e.target.value);
-                  setCoverPath(null);
-                }}
-                placeholder="https://…/cover.jpg"
-              />
-              {coverPath && (
-                <p className="mt-1.5 font-mono text-[11px] text-text-faint">Stored: {coverPath}</p>
-              )}
-            </Field>
+            <ImageField
+              bucket="avatars"
+              pathPrefix="cover"
+              name="cover_image_url"
+              label="Cover image"
+              defaultUrl={site?.cover_image_url ?? null}
+              storagePathName="cover_image_storage_path"
+              defaultStoragePath={coverStoragePath}
+              hint="Homepage hero image, shown on the right and blended into the background."
+            />
             <Field id="show_cover" label="Show cover on homepage">
               <label className="flex items-center gap-2 text-[13px] text-text">
                 <input
@@ -248,19 +234,14 @@ export function SiteForm({
             </Field>
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <Field
-              id="default_og_image_url"
-              label="Default OG image URL"
+            <ImageField
+              bucket="avatars"
+              pathPrefix="og"
+              name="default_og_image_url"
+              label="Default OG image"
+              defaultUrl={site?.default_og_image_url ?? null}
               hint="1200×630 recommended for link previews."
-            >
-              <Input
-                id="default_og_image_url"
-                name="default_og_image_url"
-                type="url"
-                defaultValue={site?.default_og_image_url ?? ''}
-                placeholder="https://…/og.jpg"
-              />
-            </Field>
+            />
             <Field
               id="favicon_url"
               label="Favicon URL"
@@ -347,23 +328,6 @@ export function SiteForm({
           </p>
         )}
       </form>
-
-      {/* Outside the form: ImageUploader renders its own <form>, and nested forms never submit. */}
-      <Section
-        title="Cover upload"
-        description="Drag & drop or browse to upload to the avatars bucket (cover/ prefix, max 3 MB). It auto-uploads, then hit Save site settings to persist it."
-      >
-        <ImageUploader
-          bucket="avatars"
-          pathPrefix="cover"
-          currentUrl={coverUrl || null}
-          currentPath={coverPath}
-          onUploaded={(r) => {
-            setCoverPath(r.path);
-            if (r.publicUrl) setCoverUrl(r.publicUrl);
-          }}
-        />
-      </Section>
 
       {securitySection}
 

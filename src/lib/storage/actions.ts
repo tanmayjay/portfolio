@@ -1,12 +1,43 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { uploadToBucket } from '@/lib/storage';
 import type { Bucket } from '@/lib/storage/types';
 
+import { deleteMediaFile, type MediaReference } from './media';
+
 export type UploadState = { path: string | null; publicUrl: string | null; error: string | null };
 
-export async function uploadImageAction(bucket: Bucket, pathPrefix: string, prevState: UploadState, formData: FormData): Promise<UploadState> {
+export type DeleteMediaState = {
+  deleted: boolean;
+  references: MediaReference[];
+  error: string | null;
+};
+
+export async function deleteMediaFileAction(
+  bucket: Bucket,
+  key: string,
+  force: boolean,
+): Promise<DeleteMediaState> {
+  await requireAdmin();
+  try {
+    const result = await deleteMediaFile(bucket, key, { force });
+    if (result.deleted) revalidatePath('/admin/media');
+    return { deleted: result.deleted, references: result.references, error: null };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Delete failed.';
+    return { deleted: false, references: [], error: msg };
+  }
+}
+
+export async function uploadImageAction(
+  bucket: Bucket,
+  pathPrefix: string,
+  prevState: UploadState,
+  formData: FormData,
+): Promise<UploadState> {
   await requireAdmin();
   const file = formData.get('file') as File | null;
   if (!file || file.size === 0) return { path: null, publicUrl: null, error: 'No file selected.' };

@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { ImageField } from '@/components/admin/image-field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,7 +12,13 @@ import type { Product } from '@/lib/data/products';
 
 type State = { error: string | null };
 
-export function ProductForm({ product, action }: { product?: Product | null; action: (prevState: State, formData: FormData) => Promise<State> }) {
+export function ProductForm({
+  product,
+  action,
+}: {
+  product?: Product | null;
+  action: (prevState: State, formData: FormData) => Promise<State>;
+}) {
   const [state, formAction, isPending] = useActionState(action, { error: null });
   const [title, setTitle] = useState(product?.title ?? '');
   const [slug, setSlug] = useState(product?.slug ?? '');
@@ -25,35 +32,67 @@ export function ProductForm({ product, action }: { product?: Product | null; act
     <form action={formAction} className="mt-6 max-w-[640px] space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="title" className="mb-1 block text-xs text-text-faint">Title *</label>
-          <Input id="title" name="title" required value={title} onChange={(e) => onTitleChange(e.target.value)} />
+          <label htmlFor="title" className="mb-1 block text-xs text-text-faint">
+            Title *
+          </label>
+          <Input
+            id="title"
+            name="title"
+            required
+            value={title}
+            onChange={(e) => onTitleChange(e.target.value)}
+          />
         </div>
         <div>
-          <label htmlFor="slug" className="mb-1 block text-xs text-text-faint">Slug *</label>
-          <Input id="slug" name="slug" required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+          <label htmlFor="slug" className="mb-1 block text-xs text-text-faint">
+            Slug *
+          </label>
+          <Input
+            id="slug"
+            name="slug"
+            required
+            value={slug}
+            onChange={(e) => setSlug(slugify(e.target.value))}
+          />
         </div>
       </div>
       <div>
-        <label htmlFor="description" className="mb-1 block text-xs text-text-faint">Description</label>
-        <Textarea id="description" name="description" rows={4} defaultValue={product?.description ?? ''} />
+        <label htmlFor="description" className="mb-1 block text-xs text-text-faint">
+          Description
+        </label>
+        <Textarea
+          id="description"
+          name="description"
+          rows={4}
+          defaultValue={product?.description ?? ''}
+        />
       </div>
-      <div>
-        <label htmlFor="image_url" className="mb-1 block text-xs text-text-faint">Image URL</label>
-        <Input id="image_url" name="image_url" type="url" defaultValue={product?.image_url ?? ''} />
-      </div>
+      <ImageField
+        bucket="project-images"
+        pathPrefix="products"
+        name="image_url"
+        label="Cover image"
+        defaultUrl={product?.image_url ?? null}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="cta_label" className="mb-1 block text-xs text-text-faint">CTA label</label>
+          <label htmlFor="cta_label" className="mb-1 block text-xs text-text-faint">
+            CTA label
+          </label>
           <Input id="cta_label" name="cta_label" defaultValue={product?.cta_label ?? ''} />
         </div>
         <div>
-          <label htmlFor="cta_url" className="mb-1 block text-xs text-text-faint">CTA URL</label>
+          <label htmlFor="cta_url" className="mb-1 block text-xs text-text-faint">
+            CTA URL
+          </label>
           <Input id="cta_url" name="cta_url" type="url" defaultValue={product?.cta_url ?? ''} />
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="status" className="mb-1 block text-xs text-text-faint">Status *</label>
+          <label htmlFor="status" className="mb-1 block text-xs text-text-faint">
+            Status *
+          </label>
           <Select id="status" name="status" defaultValue={product?.status ?? 'live'}>
             <option value="beta">beta</option>
             <option value="live">live</option>
@@ -61,16 +100,42 @@ export function ProductForm({ product, action }: { product?: Product | null; act
           </Select>
         </div>
         <div>
-          <label htmlFor="display_order" className="mb-1 block text-xs text-text-faint">Display order</label>
-          <Input id="display_order" name="display_order" type="number" min={0} defaultValue={String(product?.display_order ?? 0)} className="max-w-[120px]" />
+          <label htmlFor="display_order" className="mb-1 block text-xs text-text-faint">
+            Display order
+          </label>
+          <Input
+            id="display_order"
+            name="display_order"
+            type="number"
+            min={0}
+            defaultValue={String(product?.display_order ?? 0)}
+            className="max-w-[120px]"
+          />
         </div>
         <div className="flex items-end gap-2 pb-2">
-          <input type="checkbox" id="is_featured" name="is_featured" defaultChecked={product?.is_featured ?? false} className="h-4 w-4" />
-          <label htmlFor="is_featured" className="text-sm text-text-muted">Featured</label>
+          <input
+            type="checkbox"
+            id="is_featured"
+            name="is_featured"
+            defaultChecked={product?.is_featured ?? false}
+            className="h-4 w-4"
+          />
+          <label htmlFor="is_featured" className="text-sm text-text-muted">
+            Featured
+          </label>
         </div>
       </div>
-      {state.error && <p role="alert" className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]">{state.error}</p>}
-      <Button type="submit" disabled={isPending}>{isPending ? 'Saving…' : product ? 'Save changes' : 'Create product'}</Button>
+      {state.error && (
+        <p
+          role="alert"
+          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
+        >
+          {state.error}
+        </p>
+      )}
+      <Button type="submit" disabled={isPending}>
+        {isPending ? 'Saving…' : product ? 'Save changes' : 'Create product'}
+      </Button>
     </form>
   );
 }

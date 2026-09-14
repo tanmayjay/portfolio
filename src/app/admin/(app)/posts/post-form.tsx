@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 
 import { MarkdownEditor } from '@/components/admin/markdown-editor';
+import { ImageField } from '@/components/admin/image-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -61,17 +62,35 @@ export function PostForm({
 
       <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
         <div>
-          <label htmlFor="title" className="mb-1 block text-xs text-text-faint">Title *</label>
-          <Input id="title" name="title" required value={title} onChange={(e) => onTitleChange(e.target.value)} />
+          <label htmlFor="title" className="mb-1 block text-xs text-text-faint">
+            Title *
+          </label>
+          <Input
+            id="title"
+            name="title"
+            required
+            value={title}
+            onChange={(e) => onTitleChange(e.target.value)}
+          />
         </div>
         <div>
-          <label htmlFor="slug" className="mb-1 block text-xs text-text-faint">Slug *</label>
-          <Input id="slug" name="slug" required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+          <label htmlFor="slug" className="mb-1 block text-xs text-text-faint">
+            Slug *
+          </label>
+          <Input
+            id="slug"
+            name="slug"
+            required
+            value={slug}
+            onChange={(e) => setSlug(slugify(e.target.value))}
+          />
         </div>
       </div>
 
       <div>
-        <label htmlFor="excerpt" className="mb-1 block text-xs text-text-faint">Excerpt</label>
+        <label htmlFor="excerpt" className="mb-1 block text-xs text-text-faint">
+          Excerpt
+        </label>
         <Textarea id="excerpt" name="excerpt" rows={2} defaultValue={post?.excerpt ?? ''} />
       </div>
 
@@ -81,12 +100,17 @@ export function PostForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <ImageField
+          bucket="blog-images"
+          pathPrefix="blog"
+          name="featured_image_url"
+          label="Featured image"
+          defaultUrl={post?.featured_image_url ?? null}
+        />
         <div>
-          <label htmlFor="featured_image_url" className="mb-1 block text-xs text-text-faint">Featured image URL</label>
-          <Input id="featured_image_url" name="featured_image_url" type="url" defaultValue={post?.featured_image_url ?? ''} />
-        </div>
-        <div>
-          <label htmlFor="status" className="mb-1 block text-xs text-text-faint">Status *</label>
+          <label htmlFor="status" className="mb-1 block text-xs text-text-faint">
+            Status *
+          </label>
           <Select id="status" name="status" defaultValue={post?.status ?? 'draft'}>
             <option value="draft">Draft</option>
             <option value="published">Published</option>
@@ -100,16 +124,25 @@ export function PostForm({
         <label className="mb-1 block text-xs text-text-faint">Categories</label>
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
-            <label key={c.id} className="flex items-center gap-1.5 rounded border border-border px-2.5 py-1 text-xs text-text-muted">
+            <label
+              key={c.id}
+              className="flex items-center gap-1.5 rounded border border-border px-2.5 py-1 text-xs text-text-muted"
+            >
               <input
                 type="checkbox"
                 checked={categoryIds.includes(c.id)}
-                onChange={(e) => setCategoryIds((prev) => (e.target.checked ? [...prev, c.id] : prev.filter((id) => id !== c.id)))}
+                onChange={(e) =>
+                  setCategoryIds((prev) =>
+                    e.target.checked ? [...prev, c.id] : prev.filter((id) => id !== c.id),
+                  )
+                }
               />
               {c.name}
             </label>
           ))}
-          {categories.length === 0 && <span className="text-xs text-text-faint">No categories yet.</span>}
+          {categories.length === 0 && (
+            <span className="text-xs text-text-faint">No categories yet.</span>
+          )}
         </div>
       </div>
 
@@ -117,11 +150,18 @@ export function PostForm({
         <label className="mb-1 block text-xs text-text-faint">Tags</label>
         <div className="flex flex-wrap gap-2">
           {tags.map((t) => (
-            <label key={t.id} className="flex items-center gap-1.5 rounded border border-border px-2.5 py-1 text-xs text-text-muted">
+            <label
+              key={t.id}
+              className="flex items-center gap-1.5 rounded border border-border px-2.5 py-1 text-xs text-text-muted"
+            >
               <input
                 type="checkbox"
                 checked={tagIds.includes(t.id)}
-                onChange={(e) => setTagIds((prev) => (e.target.checked ? [...prev, t.id] : prev.filter((id) => id !== t.id)))}
+                onChange={(e) =>
+                  setTagIds((prev) =>
+                    e.target.checked ? [...prev, t.id] : prev.filter((id) => id !== t.id),
+                  )
+                }
               />
               {t.name}
             </label>
@@ -133,20 +173,46 @@ export function PostForm({
       <details className="rounded border border-border p-4">
         <summary className="cursor-pointer text-sm text-text">SEO</summary>
         <div className="mt-4 space-y-3">
-          <Input name="seo_title" placeholder="SEO title (optional)" defaultValue={post?.seo_title ?? ''} />
-          <Textarea name="seo_description" placeholder="SEO description" rows={2} defaultValue={post?.seo_description ?? ''} />
-          <Input name="og_image_url" placeholder="OG image URL" type="url" defaultValue={post?.og_image_url ?? ''} />
-          <Input name="canonical_url" placeholder="Canonical URL" type="url" defaultValue={post?.canonical_url ?? ''} />
+          <Input
+            name="seo_title"
+            placeholder="SEO title (optional)"
+            defaultValue={post?.seo_title ?? ''}
+          />
+          <Textarea
+            name="seo_description"
+            placeholder="SEO description"
+            rows={2}
+            defaultValue={post?.seo_description ?? ''}
+          />
+          <ImageField
+            bucket="blog-images"
+            pathPrefix="blog"
+            name="og_image_url"
+            label="OG image"
+            defaultUrl={post?.og_image_url ?? null}
+            hint="Falls back to the site default for link previews."
+          />
+          <Input
+            name="canonical_url"
+            placeholder="Canonical URL"
+            type="url"
+            defaultValue={post?.canonical_url ?? ''}
+          />
         </div>
       </details>
 
       {state.error && (
-        <p role="alert" className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]">
+        <p
+          role="alert"
+          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
+        >
           {state.error}
         </p>
       )}
 
-      <Button type="submit" disabled={isPending}>{isPending ? 'Saving…' : post ? 'Save changes' : 'Create post'}</Button>
+      <Button type="submit" disabled={isPending}>
+        {isPending ? 'Saving…' : post ? 'Save changes' : 'Create post'}
+      </Button>
     </form>
   );
 }
