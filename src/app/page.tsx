@@ -86,8 +86,17 @@ export default async function Home() {
 
   const heroLines = [
     profileHeadline,
-    'I ship the fix, then write about what I got wrong first.',
-    'Six years turning 3am pages into better architecture.',
+    ...(() => {
+      const custom = (siteSettings?.hero_quotes ?? [])
+        .map((q) => q.trim())
+        .filter(Boolean)
+        .slice(0, 10);
+      if (custom.length > 0) return custom;
+      return [
+        'I ship the fix, then write about what I got wrong first.',
+        'Six years turning 3am pages into better architecture.',
+      ];
+    })(),
   ];
 
   const groupedSkills = groupSkillsByCategory(skills);

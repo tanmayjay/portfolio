@@ -28,4 +28,5 @@ export const siteSchema = z.object({
   cover_image_url: imageUrlField('Cover image must be a full URL or a site path.'),
   cover_image_storage_path: z.string().trim().max(500).optional().or(z.literal('')),
   show_cover: z.coerce.boolean(),
+  hero_quotes: z.array(z.string().trim().min(1).max(200)).max(10).optional().default([]),
 });

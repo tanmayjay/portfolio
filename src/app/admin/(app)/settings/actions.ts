@@ -14,6 +14,15 @@ function toNull(s?: string): string | null {
 
 export async function updateSiteAction(prevState: { error: string | null }, formData: FormData) {
   await requireAdmin();
+  const heroQuotesRaw = formData.get('hero_quotes');
+  const heroQuotes =
+    typeof heroQuotesRaw === 'string'
+      ? heroQuotesRaw
+          .split('\n')
+          .map((q) => q.trim())
+          .filter(Boolean)
+          .slice(0, 10)
+      : [];
   const raw = {
     site_name: formData.get('site_name'),
     site_description: formData.get('site_description'),
@@ -27,6 +36,7 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     cover_image_url: formData.get('cover_image_url'),
     cover_image_storage_path: formData.get('cover_image_storage_path'),
     show_cover: formData.get('show_cover') === 'on',
+    hero_quotes: heroQuotes,
   };
   const parsed = siteSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
@@ -49,6 +59,7 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     cover_image_url: toNull(parsed.data.cover_image_url),
     cover_image_storage_path: toNull(parsed.data.cover_image_storage_path),
     show_cover: parsed.data.show_cover,
+    hero_quotes: parsed.data.hero_quotes.length > 0 ? parsed.data.hero_quotes : null,
   };
   type SitePayload = typeof fullPayload;
   async function persist(payload: SitePayload | Omit<SitePayload, 'logo_url' | 'header_brand_mode'>) {

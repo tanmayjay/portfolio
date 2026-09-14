@@ -214,6 +214,27 @@ export function SiteForm({
           </div>
         </Section>
 
+        <Section
+          title="Hero quotes"
+          description="Rotating lines under the homepage headline. One per line, up to 10. Leave empty to use the built-in defaults."
+        >
+          <Field
+            id="hero_quotes"
+            label="Quotes"
+            hint="Each line rotates every ~5s in the hero. First line shown is always your profile headline."
+          >
+            <Textarea
+              id="hero_quotes"
+              name="hero_quotes"
+              rows={4}
+              defaultValue={(site?.hero_quotes ?? []).join('\n')}
+              placeholder={
+                'I ship the fix, then write about what I got wrong first.\nSix years turning 3am pages into better architecture.'
+              }
+            />
+          </Field>
+        </Section>
+
         {state.error && (
           <p
             role="alert"

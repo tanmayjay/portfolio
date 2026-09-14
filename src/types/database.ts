@@ -659,6 +659,7 @@ export type Database = {
           favicon_url: string | null;
           header_brand_mode: string;
           header_title_font: string;
+          hero_quotes: string[] | null;
           id: string;
           logo_url: string | null;
           show_cover: boolean;
@@ -675,6 +676,7 @@ export type Database = {
           favicon_url?: string | null;
           header_brand_mode?: string;
           header_title_font?: string;
+          hero_quotes?: string[] | null;
           id?: string;
           logo_url?: string | null;
           show_cover?: boolean;
@@ -691,6 +693,7 @@ export type Database = {
           favicon_url?: string | null;
           header_brand_mode?: string;
           header_title_font?: string;
+          hero_quotes?: string[] | null;
           id?: string;
           logo_url?: string | null;
           show_cover?: boolean;
