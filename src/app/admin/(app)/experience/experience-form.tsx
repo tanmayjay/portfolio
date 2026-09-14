@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { ImageField } from '@/components/admin/image-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Experience } from '@/lib/data/experiences';
@@ -98,17 +99,28 @@ export function ExperienceForm({
         </div>
       </div>
 
-      <div>
-        <label htmlFor="company_url" className="mb-1 block text-[12px] text-text-faint">
-          Company URL
-        </label>
-        <Input
-          id="company_url"
-          name="company_url"
-          type="url"
-          placeholder="https://…"
-          defaultValue={experience?.company_url ?? ''}
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="company_url" className="mb-1 block text-[12px] text-text-faint">
+            Company URL
+          </label>
+          <Input
+            id="company_url"
+            name="company_url"
+            type="url"
+            placeholder="https://…"
+            defaultValue={experience?.company_url ?? ''}
+          />
+        </div>
+        <div>
+          <ImageField
+            bucket="company-logos"
+            pathPrefix="logos"
+            name="company_logo_url"
+            label="Company logo"
+            defaultUrl={experience?.company_logo_url ?? null}
+          />
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
