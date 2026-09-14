@@ -676,7 +676,7 @@ export default async function Home() {
       />
 
       {/* Education (timeline) + Skills (featured strip + category cards) */}
-      <section id="education" className="py-[88px]">
+      <section id="qualifications" className="py-[88px]">
         <Container>
           <div>
             {education.length > 0 && (
