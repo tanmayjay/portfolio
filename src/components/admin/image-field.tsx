@@ -1,13 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { uploadImageAction } from '@/lib/storage/actions';
 import type { Bucket } from '@/lib/storage/types';
-import { ALLOWED_MIME, validateFile } from '@/lib/storage/validation';
+import { MediaPicker, type MediaPick } from '@/components/admin/media-picker';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -43,8 +42,7 @@ export function ImageField({
   const [urlText, setUrlText] = useState(initialUrl);
   const [uploadedPath, setUploadedPath] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const effectiveUrl = urlText.trim() || null;
   // Keep the stored path only while a URL is set and untouched (fresh upload
@@ -61,41 +59,11 @@ export function ImageField({
     if (uploadedPath) setUploadedPath(null);
   }
 
-  async function handleFile(file: File | null) {
+  function handlePick(pick: MediaPick) {
     setError(null);
-    if (!file) return;
-    const validationError = validateFile(bucket, file);
-    if (validationError) {
-      setError(validationError);
-      if (fileRef.current) fileRef.current.value = '';
-      return;
-    }
-    setIsUploading(true);
-    try {
-      const formData = new FormData();
-      formData.set('file', file);
-      const result = await uploadImageAction(
-        bucket,
-        pathPrefix,
-        {
-          path: null,
-          publicUrl: null,
-          error: null,
-        },
-        formData,
-      );
-      if (result.error || !result.publicUrl) {
-        setError(result.error ?? 'Upload failed.');
-      } else {
-        setUploadedPath(result.path);
-        setUrlText(result.publicUrl);
-      }
-    } catch {
-      setError('Upload failed. Please try again.');
-    } finally {
-      setIsUploading(false);
-      if (fileRef.current) fileRef.current.value = '';
-    }
+    setUploadedPath(pick.path);
+    // Public buckets have a working URL; private (documents) falls back to path display
+    setUrlText(pick.publicUrl ?? pick.path);
   }
 
   const inputId = `${name}-url`;
@@ -133,26 +101,22 @@ export function ImageField({
             placeholder="https://… or upload below"
           />
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <input
-              ref={fileRef}
-              type="file"
-              accept={ALLOWED_MIME[bucket].join(',')}
-              className="hidden"
-              onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
-            />
-            <Button
-              type="button"
-              size="sm"
-              variant="subtle"
-              disabled={isUploading}
-              onClick={() => fileRef.current?.click()}
-            >
-              {isUploading ? 'Uploading…' : effectiveUrl ? 'Upload new' : 'Upload image'}
+            <Button type="button" size="sm" variant="subtle" onClick={() => setPickerOpen(true)}>
+              {effectiveUrl ? 'Choose image' : 'Choose image'}
             </Button>
-            {uploadedPath && (
-              <span className="font-mono text-[11px] text-green">Stored: {uploadedPath}</span>
+            {(uploadedPath || effectiveUrl) && (
+              <span className="font-mono text-[11px] text-green">
+                Stored: {uploadedPath ?? effectiveUrl}
+              </span>
             )}
           </div>
+          <MediaPicker
+            open={pickerOpen}
+            onOpenChange={setPickerOpen}
+            bucket={bucket}
+            pathPrefix={pathPrefix}
+            onSelect={handlePick}
+          />
         </div>
       </div>
 

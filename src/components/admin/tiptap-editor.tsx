@@ -14,9 +14,8 @@ import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
 import { marked } from 'marked';
 
-import { uploadImageAction } from '@/lib/storage/actions';
-import { ALLOWED_MIME } from '@/lib/storage/validation';
 import { Button } from '@/components/ui/button';
+import { MediaPicker, type MediaPick } from '@/components/admin/media-picker';
 import { cn } from '@/lib/utils/cn';
 
 function markdownToHtml(md: string): string {
@@ -71,10 +70,9 @@ export function TiptapEditor({
   const [html, setHtml] = useState(() => markdownToHtml(defaultValue));
   const [linkUrl, setLinkUrl] = useState('');
   const [showLinkInput, setShowLinkInput] = useState(false);
-  const fileRef = useRef<HTMLInputElement | null>(null);
   const hiddenRef = useRef<HTMLInputElement | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -138,36 +136,14 @@ export function TiptapEditor({
     }
   }, [defaultValue, editor]);
 
-  async function handleImageFile(file: File | null) {
-    if (!file || !editor) return;
+  function handlePick(pick: MediaPick) {
+    if (!editor) return;
     setUploadError(null);
-    // Validate via allowed mime for blog-images
-    const allowed = ALLOWED_MIME['blog-images'];
-    if (!allowed.includes(file.type)) {
-      setUploadError(`Invalid type ${file.type}. Allowed: ${allowed.join(', ')}`);
+    if (!pick.publicUrl) {
+      setUploadError('That file has no public URL — use a file from a public bucket.');
       return;
     }
-    setIsUploading(true);
-    try {
-      const formData = new FormData();
-      formData.set('file', file);
-      const result = await uploadImageAction(
-        'blog-images',
-        'blog',
-        { path: null, publicUrl: null, error: null },
-        formData,
-      );
-      if (result.error || !result.publicUrl) {
-        setUploadError(result.error ?? 'Upload failed.');
-      } else {
-        editor.chain().focus().setImage({ src: result.publicUrl, alt: file.name }).run();
-      }
-    } catch {
-      setUploadError('Upload failed. Please try again.');
-    } finally {
-      setIsUploading(false);
-      if (fileRef.current) fileRef.current.value = '';
-    }
+    editor.chain().focus().setImage({ src: pick.publicUrl, alt: pick.key }).run();
   }
 
   function applyLink() {
@@ -316,11 +292,10 @@ export function TiptapEditor({
           Link
         </ToolbarButton>
         <ToolbarButton
-          onClick={() => fileRef.current?.click()}
-          title={isUploading ? 'Uploading…' : 'Insert image'}
-          disabled={isUploading}
+          onClick={() => setPickerOpen(true)}
+          title="Insert image from library or upload new"
         >
-          {isUploading ? 'Uploading…' : 'Image'}
+          Image
         </ToolbarButton>
         <span className="mx-1 h-4 w-px bg-border" aria-hidden />
         <ToolbarButton
@@ -391,13 +366,12 @@ export function TiptapEditor({
         </div>
       )}
 
-      {/* Hidden file input for images */}
-      <input
-        ref={fileRef}
-        type="file"
-        accept={ALLOWED_MIME['blog-images'].join(',')}
-        className="hidden"
-        onChange={(e) => handleImageFile(e.target.files?.[0] ?? null)}
+      <MediaPicker
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        bucket="blog-images"
+        pathPrefix="blog"
+        onSelect={handlePick}
       />
       {uploadError && (
         <div

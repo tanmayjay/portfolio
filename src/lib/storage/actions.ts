@@ -6,9 +6,22 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import { uploadToBucket } from '@/lib/storage';
 import type { Bucket } from '@/lib/storage/types';
 
-import { deleteMediaFile, type MediaReference } from './media';
+import { deleteMediaFile, listMediaFiles, type MediaFile, type MediaReference } from './media';
 
 export type UploadState = { path: string | null; publicUrl: string | null; error: string | null };
+
+export type ListMediaState = { files: MediaFile[]; error: string | null };
+
+export async function listMediaFilesAction(bucket: Bucket): Promise<ListMediaState> {
+  await requireAdmin();
+  try {
+    const files = await listMediaFiles(bucket);
+    return { files, error: null };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Failed to list media.';
+    return { files: [], error: msg };
+  }
+}
 
 export type DeleteMediaState = {
   deleted: boolean;
