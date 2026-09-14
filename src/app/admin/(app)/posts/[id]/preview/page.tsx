@@ -20,8 +20,11 @@ export default async function PostPreviewPage({ params }: { params: Promise<{ id
       <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 font-mono text-xs text-amber-500">
         Preview — never indexed. Published status: {post.status}
       </div>
-      <Link href={`/admin/posts/${post.id}/edit`} className="mt-3 inline-block text-sm text-text-faint hover:text-text">
-        ← Back to edit
+      <Link
+        href="/admin/posts"
+        className="mt-3 inline-block text-sm text-text-faint hover:text-text"
+      >
+        ← Back to posts
       </Link>
       <div className="mt-6">
         <div className="font-mono text-xs text-[var(--accent-blog)]">Preview</div>
