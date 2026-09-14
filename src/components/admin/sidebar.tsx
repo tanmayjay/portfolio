@@ -128,6 +128,11 @@ const GROUPS: NavGroup[] = [
         icon: <Icon d="M4 6h16v10H8l-4 4V6z" />,
       },
       {
+        label: 'Email',
+        href: '/admin/email',
+        icon: <Icon d="M4 6h16v12H4zM4 7l8 6 8-6" />,
+      },
+      {
         label: 'Settings',
         href: '/admin/settings',
         icon: <Icon d="M4 8h10M18 8h2M4 16h2M10 16h10M14 4v4M6 12v4" />,

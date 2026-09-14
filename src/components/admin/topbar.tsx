@@ -70,6 +70,7 @@ const TITLES: { match: string; title: string; hint: string }[] = [
   },
   { match: '/admin/cv', title: 'CV', hint: 'Printable page and PDF download' },
   { match: '/admin/messages', title: 'Messages', hint: 'Contact form inbox' },
+  { match: '/admin/email', title: 'Email settings', hint: 'SMTP for contact notifications' },
 ];
 
 export function Topbar({
