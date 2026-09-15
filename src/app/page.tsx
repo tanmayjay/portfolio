@@ -171,7 +171,7 @@ export default async function Home() {
             >
               {showTerminal && <Terminal sequences={terminalSequences} prompt={terminalPrompt} />}
               {nickname && (
-                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-green/20 bg-green/[0.08] px-3 py-1 font-mono text-[11px] tracking-wide text-green">
+                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--green)_30%,transparent)] bg-[color-mix(in_srgb,var(--green)_8%,transparent)] px-3 py-1 font-mono text-[11px] tracking-wide text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-sm">
                   <span className="h-1.5 w-1.5 rounded-full bg-green" aria-hidden />
                   Call me {nickname}
                 </div>
