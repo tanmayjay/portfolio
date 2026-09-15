@@ -554,7 +554,7 @@ export default async function Home() {
               <h2 className="mx-auto mt-3 max-w-[520px] text-[30px]">
                 Have something worth building — or just want to say hi?
               </h2>
-              <p className="mx-auto mt-3 max-w-md text-text-muted">
+              <p className="mx-auto mt-3 whitespace-pre text-text-muted max-sm:whitespace-normal">
                 I take on a small number of consulting engagements each quarter.
               </p>
               <Link href="/contact" className="mt-7 inline-block">
