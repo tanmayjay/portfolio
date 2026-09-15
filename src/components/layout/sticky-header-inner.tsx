@@ -1,11 +1,26 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 const THRESHOLD = 160;
 
-export function StickyHeaderInner({ siteName }: { siteName: string }) {
+export function StickyHeaderInner({
+  siteName,
+  showLogo,
+  showName,
+  logoUrl,
+  titleFontClass,
+  isScript,
+}: {
+  siteName: string;
+  showLogo: boolean;
+  showName: boolean;
+  logoUrl: string | null;
+  titleFontClass: string;
+  isScript: boolean;
+}) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -34,18 +49,31 @@ export function StickyHeaderInner({ siteName }: { siteName: string }) {
         <div className="mx-auto flex max-w-[1100px] items-center gap-4 px-6 py-3 sm:px-8 lg:px-10">
           <Link
             href="/"
+            className={`group flex items-center gap-2.5 ${titleFontClass} leading-none tracking-wide transition-opacity hover:opacity-80`}
             aria-label={`${siteName} — home`}
-            className="font-display text-[19px] leading-none text-text transition-opacity hover:opacity-80"
           >
-            {siteName}
+            {showLogo && (
+              <Image
+                src={logoUrl as string}
+                alt=""
+                width={64}
+                height={64}
+                className="h-8 w-8 shrink-0"
+                unoptimized
+              />
+            )}
+            {showName && (
+              <span
+                className={`text-[22px] leading-none text-text ${isScript ? 'translate-y-[0.1em]' : ''}`}
+              >
+                {siteName}
+              </span>
+            )}
           </Link>
           <Link
             href="/contact"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-green px-[18px] py-[9px] text-[13.5px] font-semibold leading-none !text-[#0d1a12] transition-all hover:shadow-[0_0_24px_rgba(62,207,118,0.45)] motion-safe:hover:scale-[1.03]"
+            className="ml-auto inline-flex items-center rounded-full bg-green px-[18px] py-[9px] text-[13.5px] font-semibold leading-none !text-[#0d1a12] transition-all hover:shadow-[0_0_24px_rgba(62,207,118,0.45)] motion-safe:hover:scale-[1.03]"
           >
-            <span className="font-mono text-[12px]" aria-hidden="true">
-              $
-            </span>
             Contact
           </Link>
         </div>
