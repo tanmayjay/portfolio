@@ -535,24 +535,17 @@ export default async function Home() {
       {/* CTA */}
       <section className="py-20">
         <Container>
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-bg-card to-bg-raised px-6 py-16 text-center sm:px-12">
+          <div className="relative overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--green)_22%,var(--border))] bg-[color-mix(in_srgb,var(--green)_6%,var(--bg-card))] px-6 py-16 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-sm sm:px-12">
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-[0.05]"
+              className="pointer-events-none absolute inset-0 opacity-[0.05] [mask-image:radial-gradient(ellipse_65%_70%_at_50%_35%,black,transparent)]"
               style={{
                 backgroundImage:
                   'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)',
                 backgroundSize: '32px 32px',
               }}
             />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(560px circle at 50% 0%, rgba(62,207,118,0.12), transparent 70%)',
-              }}
-            />
+
             <div className="relative">
               <div className="font-mono text-[12px] text-green">$ open ./contact</div>
               <h2 className="mx-auto mt-3 max-w-[520px] text-[30px]">
