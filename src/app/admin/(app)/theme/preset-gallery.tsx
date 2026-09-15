@@ -61,6 +61,7 @@ export function PresetGallery({
       }
       setError(null);
       setResult(applied ?? null);
+      router.refresh();
     });
   };
 
@@ -210,16 +211,7 @@ export function PresetGallery({
               <Button variant="ghost" size="sm" onClick={close} disabled={isPending}>
                 {result ? 'Close' : 'Cancel'}
               </Button>
-              {result ? (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => window.location.reload()}
-                  disabled={isPending}
-                >
-                  Reload to see it
-                </Button>
-              ) : (
+              {!result && (
                 <Button variant="primary" size="sm" onClick={confirm} disabled={isPending}>
                   {isPending ? 'Applying…' : 'Apply theme'}
                 </Button>
