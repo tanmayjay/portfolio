@@ -342,8 +342,14 @@ function ProjectsSection({
             <div className="text-[13px] text-text-faint">Projects</div>
             <h2 className="mt-2 text-[28px]">Selected work</h2>
           </div>
-          <Link href="/projects" className="text-sm text-text-muted hover:text-text">
-            View all →
+          <Link
+            href="/projects"
+            className="group inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text"
+          >
+            View all
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
           </Link>
         </div>
         {projects.length > 0 ? (
@@ -525,8 +531,14 @@ function ServicesSection({
             <div className="text-[13px] text-[var(--accent-services)]">Services</div>
             <h2 className="mt-2 text-[28px]">How I can help</h2>
           </div>
-          <Link href="/services" className="text-sm text-text-muted hover:text-text">
-            View all →
+          <Link
+            href="/services"
+            className="group inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text"
+          >
+            View all
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
           </Link>
         </div>
         {services.length > 0 ? (
@@ -585,8 +597,14 @@ function BlogSection({ latestPosts }: Pick<HomeSectionsProps, 'latestPosts'>) {
             <div className="text-[13px] text-[var(--accent-blog)]">Writing</div>
             <h2 className="mt-2 text-[28px]">From the blog</h2>
           </div>
-          <Link href="/blog" className="text-sm text-text-muted hover:text-text">
-            View all →
+          <Link
+            href="/blog"
+            className="group inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text"
+          >
+            View all
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
           </Link>
         </div>
         <div className="mt-8 flex gap-4 overflow-x-auto pb-2">
