@@ -9,6 +9,29 @@ export type QuickSave = (
   value: string,
 ) => Promise<{ error: string | null }>;
 
+/** Always-visible pencil affordance marking a quick-editable cell. */
+function EditHint() {
+  return (
+    <span
+      title="Quick edit — click to edit inline"
+      className="ml-1 inline-flex items-center align-middle text-text-faint opacity-60 transition-opacity group-hover/qe:text-green group-hover/qe:opacity-100"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-3 w-3"
+        aria-hidden="true"
+      >
+        <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      </svg>
+    </span>
+  );
+}
+
 /** Click-to-edit inline text cell (name/title/slug). Enter saves, Esc cancels. */
 export function QuickEditText({
   id,
@@ -70,10 +93,8 @@ export function QuickEditText({
       >
         <span className="rounded px-1 -mx-1 transition-colors group-hover/qe:bg-bg-raised">
           {value || <span className="text-text-faint">—</span>}
-        </span>{' '}
-        <span className="text-[11px] text-text-faint opacity-0 transition-opacity group-hover/qe:opacity-100">
-          Edit
         </span>
+        <EditHint />
       </button>
     );
   }
@@ -139,10 +160,8 @@ export function QuickEditSelect({
       >
         <span className="rounded px-1 -mx-1 transition-colors group-hover/qe:bg-bg-raised">
           {label}
-        </span>{' '}
-        <span className="text-[11px] text-text-faint opacity-0 transition-opacity group-hover/qe:opacity-100">
-          Edit
         </span>
+        <EditHint />
         {error && <span className="mt-1 block text-xs text-[#e0a458]">{error}</span>}
       </button>
     );
@@ -242,10 +261,8 @@ export function QuickToggle({
           <span className="text-green">yes</span>
         ) : (
           <span className="text-text-faint">no</span>
-        )}{' '}
-        <span className="text-[11px] text-text-faint opacity-0 transition-opacity group-hover/qe:opacity-100">
-          Edit
-        </span>
+        )}
+        <EditHint />
       </button>
       {error && <span className="mt-1 block text-xs text-[#e0a458]">{error}</span>}
     </span>
