@@ -12,7 +12,11 @@ import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
+import { Extension } from '@tiptap/core';
+import { Plugin } from '@tiptap/pm/state';
+import { DOMParser } from '@tiptap/pm/model';
 import { marked } from 'marked';
+import TurndownService from 'turndown';
 
 import { Button } from '@/components/ui/button';
 import { MediaPicker, type MediaPick } from '@/components/admin/media-picker';
@@ -29,6 +33,96 @@ function markdownToHtml(md: string): string {
     return `<p>${md}</p>`;
   }
 }
+
+function looksLikeHtml(text: string): boolean {
+  return /<(p|h[1-6]|ul|ol|li|blockquote|pre|img|a|hr|table|div|span|strong|em|code)[\s>]/i.test(
+    text.trim(),
+  );
+}
+
+function isMarkdownLike(text: string): boolean {
+  const t = text.trim();
+  if (!t) return false;
+  if (looksLikeHtml(t)) return false;
+  const patterns = [
+    /^#{1,6}\s+\S/m, // headings
+    /\*\*[^*]+\*\*/, // bold **
+    /__[^_]+__/, // bold __
+    /\*[^*\s][^*]*\*/, // italic *text* (requires non-space after opening *)
+    /(?<!\w)_[^_\s][^_]*_(?!\w)/, // italic _text_ (avoid matching plain underscores)
+    /`[^`]+`/, // inline code
+    /```/, // fenced code block
+    /\[.+?\]\(.+?\)/, // link [text](url)
+    /!\[.*?\]\(.+?\)/, // image ![alt](url)
+    /^>\s+/m, // blockquote
+    /^\s*[-*+]\s+\S/m, // bullet list
+    /^\s*\d+\.\s+\S/m, // ordered list
+    /^\s*---+$/m, // horizontal rule
+    /\|.+\|.+\|/, // table row
+  ];
+  return patterns.some((re) => re.test(t));
+}
+
+let turndown: TurndownService | null = null;
+function htmlToMarkdown(htmlStr: string): string {
+  if (!htmlStr.trim()) return '';
+  try {
+    if (!turndown) {
+      turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
+    }
+    return turndown.turndown(htmlStr);
+  } catch {
+    return htmlStr;
+  }
+}
+
+const MarkdownPaste = Extension.create({
+  name: 'markdownPaste',
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        props: {
+          handlePaste: (view, event) => {
+            const text = event.clipboardData?.getData('text/plain');
+            if (!text || !text.trim()) return false;
+            const rawHtml = looksLikeHtml(text);
+            if (!rawHtml && !isMarkdownLike(text)) return false;
+
+            // If the clipboard also carries rich HTML (copy from a rendered page),
+            // let ProseMirror handle it — unless it's just a plain-text wrapper
+            // around the exact same text (e.g. VS Code / terminal copies).
+            const htmlData = event.clipboardData?.getData('text/html') ?? '';
+            if (htmlData.trim() !== '') {
+              try {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = htmlData;
+                const htmlText = (tmp.textContent ?? '').trim().replace(/\s+/g, ' ');
+                const plain = text.trim().replace(/\s+/g, ' ');
+                if (htmlText !== plain) return false;
+              } catch {
+                return false;
+              }
+            }
+
+            event.preventDefault();
+
+            try {
+              const html = rawHtml ? text : markdownToHtml(text);
+              const el = document.createElement('div');
+              el.innerHTML = html;
+              const slice = DOMParser.fromSchema(view.state.schema).parseSlice(el);
+              const tr = view.state.tr.replaceSelection(slice);
+              view.dispatch(tr);
+              return true;
+            } catch {
+              return false;
+            }
+          },
+        },
+      }),
+    ];
+  },
+});
 
 function ToolbarButton({
   active,
@@ -60,6 +154,8 @@ function ToolbarButton({
   );
 }
 
+type EditorMode = 'visual' | 'markdown' | 'html';
+
 export function TiptapEditor({
   name = 'content',
   defaultValue = '',
@@ -68,6 +164,9 @@ export function TiptapEditor({
   defaultValue?: string;
 }) {
   const [html, setHtml] = useState(() => markdownToHtml(defaultValue));
+  const [mode, setMode] = useState<EditorMode>('visual');
+  const [mdDraft, setMdDraft] = useState<string | null>(null);
+  const [htmlDraft, setHtmlDraft] = useState<string | null>(null);
   const [linkUrl, setLinkUrl] = useState('');
   const [showLinkInput, setShowLinkInput] = useState(false);
   const hiddenRef = useRef<HTMLInputElement | null>(null);
@@ -107,6 +206,7 @@ export function TiptapEditor({
         placeholder:
           'Start writing — headings, lists, quotes, code, links and images are all here…',
       }),
+      MarkdownPaste,
     ],
     content: markdownToHtml(defaultValue),
     onUpdate: ({ editor: ed }) => {
@@ -132,9 +232,49 @@ export function TiptapEditor({
       queueMicrotask(() => {
         editor.commands.setContent(next, false);
         setHtml(next);
+        if (mode === 'markdown') setMdDraft(htmlToMarkdown(next));
+        if (mode === 'html') setHtmlDraft(next);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultValue, editor]);
+
+  function syncHidden(next: string) {
+    setHtml(next);
+    if (hiddenRef.current) hiddenRef.current.value = next;
+  }
+
+  function switchMode(next: EditorMode) {
+    if (next === mode) return;
+    const currentHtml = editor?.getHTML() ?? html;
+    if (next === 'markdown') {
+      setHtmlDraft(null);
+      setMdDraft(htmlToMarkdown(currentHtml));
+    } else if (next === 'html') {
+      setMdDraft(null);
+      setHtmlDraft(currentHtml);
+    } else if (editor) {
+      // Switching back to visual — parse the draft into the document
+      if (mode === 'markdown' && mdDraft !== null) {
+        editor.commands.setContent(markdownToHtml(mdDraft), false);
+      } else if (mode === 'html' && htmlDraft !== null) {
+        editor.commands.setContent(htmlDraft.trim() === '' ? '<p></p>' : htmlDraft, false);
+      }
+      syncHidden(editor.getHTML());
+    }
+    setMode(next);
+    setShowLinkInput(false);
+  }
+
+  function onMdDraftChange(v: string) {
+    setMdDraft(v);
+    syncHidden(markdownToHtml(v));
+  }
+
+  function onHtmlDraftChange(v: string) {
+    setHtmlDraft(v);
+    syncHidden(v);
+  }
 
   function handlePick(pick: MediaPick) {
     if (!editor) return;
@@ -191,8 +331,41 @@ export function TiptapEditor({
       {/* Hidden input that actually submits */}
       <input ref={hiddenRef} type="hidden" name={name} value={html} readOnly />
 
+      {/* Mode switcher — Visual / Markdown / HTML source */}
+      <div className="flex flex-wrap items-center gap-1 border-b border-border bg-bg-raised/95 p-2">
+        <span className="mr-1 px-1 text-[11px] font-medium uppercase tracking-wider text-text-faint">
+          Content
+        </span>
+        {(['visual', 'markdown', 'html'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => switchMode(m)}
+            aria-pressed={mode === m}
+            className={cn(
+              'rounded px-2 py-1 text-[12px] font-medium transition-colors',
+              mode === m
+                ? 'bg-green/15 text-green'
+                : 'text-text-faint hover:bg-bg-card hover:text-text',
+            )}
+          >
+            {m === 'visual' ? 'Visual' : m === 'markdown' ? 'Markdown' : 'HTML'}
+          </button>
+        ))}
+        <span className="ml-auto hidden px-1 text-[11px] text-text-faint sm:inline">
+          {mode === 'visual'
+            ? 'Paste Markdown or HTML — it auto-converts'
+            : mode === 'markdown'
+              ? 'Paste raw Markdown here — converts on Visual'
+              : 'Paste raw HTML here — converts on Visual'}
+        </span>
+      </div>
+
       {/* Toolbar — sticky so it stays in view while writing */}
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-border bg-bg-raised/95 p-2 backdrop-blur supports-[backdrop-filter]:bg-bg-raised/80">
+      <div
+        className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-border bg-bg-raised/95 p-2 backdrop-blur supports-[backdrop-filter]:bg-bg-raised/80"
+        style={mode === 'visual' ? undefined : { display: 'none' }}
+      >
         <ToolbarButton
           active={editor.isActive('bold')}
           onClick={() => editor.chain().focus().toggleBold().run()}
@@ -343,7 +516,7 @@ export function TiptapEditor({
       </div>
 
       {/* Link popover */}
-      {showLinkInput && (
+      {mode === 'visual' && showLinkInput && (
         <div className="flex items-center gap-2 border-b border-border bg-bg-raised p-2">
           <input
             autoFocus
@@ -382,17 +555,53 @@ export function TiptapEditor({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <EditorContent
-          editor={editor}
-          className="[&_.tiptap]:min-h-[360px] [&_.tiptap_p.is-editor-empty:first-child::before]:text-text-faint [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none"
-        />
-      </div>
+      {mode === 'visual' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <EditorContent
+            editor={editor}
+            className="[&_.tiptap]:min-h-[360px] [&_.tiptap_p.is-editor-empty:first-child::before]:text-text-faint [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none"
+          />
+        </div>
+      ) : mode === 'markdown' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <textarea
+            value={mdDraft ?? ''}
+            onChange={(e) => onMdDraftChange(e.target.value)}
+            placeholder="Paste or write Markdown here… # Heading, **bold**, - list, [link](url)"
+            spellCheck={false}
+            className="min-h-[360px] w-full resize-y rounded-md border border-border bg-bg-raised p-3 font-mono text-[13px] leading-6 text-text placeholder:text-text-faint focus:border-green focus:outline-none"
+          />
+        </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <textarea
+            value={htmlDraft ?? ''}
+            onChange={(e) => onHtmlDraftChange(e.target.value)}
+            placeholder="Paste raw HTML here… <h2>, <p>, <ul>, <a href=…>"
+            spellCheck={false}
+            className="min-h-[360px] w-full resize-y rounded-md border border-border bg-bg-raised p-3 font-mono text-[13px] leading-6 text-text placeholder:text-text-faint focus:border-green focus:outline-none"
+          />
+        </div>
+      )}
 
       <div className="shrink-0 border-t border-border bg-bg-raised/30 px-3 py-2 text-[11px] text-text-faint">
-        Visual editor — headings, lists, links, images (uploads to{' '}
-        <span className="font-mono">blog-images</span>), alignment, code. Existing Markdown posts
-        are converted on load.
+        {mode === 'visual' ? (
+          <>
+            Visual editor — headings, lists, links, images (uploads to{' '}
+            <span className="font-mono">blog-images</span>), alignment, code. Existing Markdown
+            posts are converted on load. Paste Markdown or raw HTML and it auto-converts.
+          </>
+        ) : mode === 'markdown' ? (
+          <>
+            Markdown source — paste full Markdown posts here, then switch back to{' '}
+            <span className="font-medium text-text">Visual</span> to preview and submit.
+          </>
+        ) : (
+          <>
+            HTML source — paste raw HTML here, then switch back to{' '}
+            <span className="font-medium text-text">Visual</span> to preview and submit.
+          </>
+        )}
       </div>
     </div>
   );
