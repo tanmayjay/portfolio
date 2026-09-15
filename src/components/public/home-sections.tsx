@@ -330,10 +330,7 @@ function ExperienceSection({
   );
 }
 
-function ProjectsSection({
-  projects,
-  skillsById,
-}: Pick<HomeSectionsProps, 'projects'> & { skillsById: Map<string, Skill[]> }) {
+function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
   return (
     <section id="projects" className="py-[88px]">
       <Container>
@@ -380,7 +377,6 @@ function ProjectsSection({
                       via {(p as unknown as { associated_with?: string }).associated_with}
                     </div>
                   )}
-                  <EntitySkillPills skills={skillsById.get(p.id) ?? []} />
                 </div>
               </Link>
             ))}
@@ -506,10 +502,7 @@ function SkillsSection({
   );
 }
 
-function ServicesSection({
-  services,
-  skillsById,
-}: Pick<HomeSectionsProps, 'services'> & { skillsById: Map<string, Skill[]> }) {
+function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
   return (
     <section id="services" className="py-[88px]">
       <Container>
@@ -545,7 +538,6 @@ function ServicesSection({
                       {s.description}
                     </p>
                   )}
-                  <EntitySkillPills skills={skillsById.get(s.id) ?? []} />
                   <span className="mt-4 inline-flex text-[13px] text-[var(--accent-services)] group-hover:underline">
                     View details →
                   </span>
@@ -656,7 +648,7 @@ export function HomeSections(props: HomeSectionsProps) {
         skillsById={props.entitySkills.experience}
       />
     ),
-    projects: <ProjectsSection projects={props.projects} skillsById={props.entitySkills.project} />,
+    projects: <ProjectsSection projects={props.projects} />,
     education: (
       <EducationSection education={props.education} skillsById={props.entitySkills.education} />
     ),
@@ -667,7 +659,7 @@ export function HomeSections(props: HomeSectionsProps) {
         restGroupedSkills={restGroupedSkills}
       />
     ),
-    services: <ServicesSection services={props.services} skillsById={props.entitySkills.service} />,
+    services: <ServicesSection services={props.services} />,
     blog: <BlogSection latestPosts={latestPosts} />,
   };
 
