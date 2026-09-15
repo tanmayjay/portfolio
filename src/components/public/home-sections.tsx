@@ -258,7 +258,7 @@ function AboutSection({
       : null,
   ]
     .filter((s): s is { value: string; label: string } => s !== null)
-    .slice(0, 4);
+    .slice(0, 6);
   return (
     <section id="about" className="py-[88px]">
       <Container>
