@@ -5,13 +5,21 @@ import { Container } from '@/components/layout/container';
 import { SectionSeparator } from '@/components/layout/section-separator';
 import { AdminHint } from '@/components/admin/admin-hint';
 import { OrgLogo } from '@/components/public/org-logo';
+import { EntitySkillPills } from '@/components/public/entity-skills';
 import type { Post } from '@/lib/data/posts';
 import type { getEducation } from '@/lib/data/education';
 import type { getExperiences } from '@/lib/data/experiences';
 import type { getProfile } from '@/lib/data/profile';
 import type { getProjects } from '@/lib/data/projects';
 import type { getServices } from '@/lib/data/services';
-import { groupSkillsByCategory, type getSkills } from '@/lib/data/skills';
+import { groupSkillsByCategory, type Skill, type getSkills } from '@/lib/data/skills';
+
+export type EntitySkillMaps = {
+  experience: Map<string, Skill[]>;
+  education: Map<string, Skill[]>;
+  project: Map<string, Skill[]>;
+  service: Map<string, Skill[]>;
+};
 
 export type SectionKey =
   'about' | 'experience' | 'projects' | 'education' | 'skills' | 'services' | 'blog';
@@ -210,6 +218,7 @@ type HomeSectionsProps = {
   services: Awaited<ReturnType<typeof getServices>>;
   latestPosts: Post[];
   order: SectionKey[];
+  entitySkills: EntitySkillMaps;
 };
 
 function AboutSection({
@@ -258,7 +267,10 @@ function AboutSection({
   );
 }
 
-function ExperienceSection({ experiences }: Pick<HomeSectionsProps, 'experiences'>) {
+function ExperienceSection({
+  experiences,
+  skillsById,
+}: Pick<HomeSectionsProps, 'experiences'> & { skillsById: Map<string, Skill[]> }) {
   if (experiences.length === 0) return null;
   return (
     <section id="experience" className="py-[88px]">
@@ -309,6 +321,7 @@ function ExperienceSection({ experiences }: Pick<HomeSectionsProps, 'experiences
                   {exp.summary}
                 </p>
               )}
+              <EntitySkillPills skills={skillsById.get(exp.id) ?? []} />
             </div>
           ))}
         </div>
@@ -317,7 +330,10 @@ function ExperienceSection({ experiences }: Pick<HomeSectionsProps, 'experiences
   );
 }
 
-function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
+function ProjectsSection({
+  projects,
+  skillsById,
+}: Pick<HomeSectionsProps, 'projects'> & { skillsById: Map<string, Skill[]> }) {
   return (
     <section id="projects" className="py-[88px]">
       <Container>
@@ -364,6 +380,7 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
                       via {(p as unknown as { associated_with?: string }).associated_with}
                     </div>
                   )}
+                  <EntitySkillPills skills={skillsById.get(p.id) ?? []} />
                 </div>
               </Link>
             ))}
@@ -376,7 +393,10 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
   );
 }
 
-function EducationSection({ education }: Pick<HomeSectionsProps, 'education'>) {
+function EducationSection({
+  education,
+  skillsById,
+}: Pick<HomeSectionsProps, 'education'> & { skillsById: Map<string, Skill[]> }) {
   return (
     <section id="education" className="py-[88px]">
       <Container>
@@ -413,6 +433,7 @@ function EducationSection({ education }: Pick<HomeSectionsProps, 'education'>) {
                     {edu.description}
                   </p>
                 )}
+                <EntitySkillPills skills={skillsById.get(edu.id) ?? []} />
               </div>
             ))}
           </div>
@@ -485,7 +506,10 @@ function SkillsSection({
   );
 }
 
-function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
+function ServicesSection({
+  services,
+  skillsById,
+}: Pick<HomeSectionsProps, 'services'> & { skillsById: Map<string, Skill[]> }) {
   return (
     <section id="services" className="py-[88px]">
       <Container>
@@ -521,6 +545,7 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
                       {s.description}
                     </p>
                   )}
+                  <EntitySkillPills skills={skillsById.get(s.id) ?? []} />
                   <span className="mt-4 inline-flex text-[13px] text-[var(--accent-services)] group-hover:underline">
                     View details →
                   </span>
@@ -610,9 +635,16 @@ export function HomeSections(props: HomeSectionsProps) {
     about: (
       <AboutSection profile={props.profile} skills={skills} hasGroupedSkills={hasGroupedSkills} />
     ),
-    experience: <ExperienceSection experiences={props.experiences} />,
-    projects: <ProjectsSection projects={props.projects} />,
-    education: <EducationSection education={props.education} />,
+    experience: (
+      <ExperienceSection
+        experiences={props.experiences}
+        skillsById={props.entitySkills.experience}
+      />
+    ),
+    projects: <ProjectsSection projects={props.projects} skillsById={props.entitySkills.project} />,
+    education: (
+      <EducationSection education={props.education} skillsById={props.entitySkills.education} />
+    ),
     skills: (
       <SkillsSection
         hasGroupedSkills={hasGroupedSkills}
@@ -620,7 +652,7 @@ export function HomeSections(props: HomeSectionsProps) {
         restGroupedSkills={restGroupedSkills}
       />
     ),
-    services: <ServicesSection services={props.services} />,
+    services: <ServicesSection services={props.services} skillsById={props.entitySkills.service} />,
     blog: <BlogSection latestPosts={latestPosts} />,
   };
 

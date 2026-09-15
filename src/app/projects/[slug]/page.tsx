@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 
 import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
+import { EntitySkillPills } from '@/components/public/entity-skills';
+import { getSkillsForEntities } from '@/lib/data/entity-skills';
 import { getProjectBySlug } from '@/lib/data/projects';
 
 export const revalidate = 60;
@@ -44,6 +46,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
+  const skillsById = await getSkillsForEntities('project', [project.id]);
 
   return (
     <Container className="py-16">
@@ -78,6 +81,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <p className="whitespace-pre-wrap leading-7">{project.description}</p>
         </div>
       )}
+      <EntitySkillPills skills={skillsById.get(project.id) ?? []} />
       <div className="mt-8 flex flex-wrap gap-3">
         {(project as unknown as { project_url?: string | null }).project_url && (
           <Link

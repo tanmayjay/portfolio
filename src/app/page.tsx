@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { getEducation } from '@/lib/data/education';
 import { getExperiences } from '@/lib/data/experiences';
 import { getNavigationItems } from '@/lib/data/navigation';
+import { getSkillsForEntities } from '@/lib/data/entity-skills';
 import type { Post } from '@/lib/data/posts';
 import { getProfile } from '@/lib/data/profile';
 import { getProjects } from '@/lib/data/projects';
@@ -40,6 +41,26 @@ export default async function Home() {
     const { getPublishedPosts } = await import('@/lib/data/posts');
     latestPosts = await getPublishedPosts(4);
   } catch {}
+
+  // Skills attached to individual entries (never blocks the page).
+  const [experienceSkills, educationSkills, projectSkills, serviceSkills] = await Promise.all([
+    getSkillsForEntities(
+      'experience',
+      experiences.map((e) => e.id),
+    ),
+    getSkillsForEntities(
+      'education',
+      education.map((e) => e.id),
+    ),
+    getSkillsForEntities(
+      'project',
+      projects.map((p) => p.id),
+    ),
+    getSkillsForEntities(
+      'service',
+      services.map((s) => s.id),
+    ),
+  ]);
 
   const profileName = profile?.name ?? 'Tanmay Kirtania';
   const nickname = profile?.nickname?.trim() || null;
@@ -477,6 +498,12 @@ export default async function Home() {
         services={services}
         latestPosts={latestPosts}
         order={sectionOrder}
+        entitySkills={{
+          experience: experienceSkills,
+          education: educationSkills,
+          project: projectSkills,
+          service: serviceSkills,
+        }}
       />
 
       <SectionSeparator

@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 
 import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
+import { EntitySkillPills } from '@/components/public/entity-skills';
+import { getSkillsForEntities } from '@/lib/data/entity-skills';
 import { getServiceBySlug } from '@/lib/data/services';
 
 export const revalidate = 60;
@@ -45,6 +47,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const service = await getServiceBySlug(slug);
   if (!service) notFound();
+  const skillsById = await getSkillsForEntities('service', [service.id]);
 
   const isContactLink = service.cta_url?.startsWith('/contact');
 
@@ -70,6 +73,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           <p className="whitespace-pre-wrap leading-7">{service.description}</p>
         </div>
       )}
+      <EntitySkillPills skills={skillsById.get(service.id) ?? []} />
       {service.cta_url && service.cta_label && (
         <Link
           href={service.cta_url}
