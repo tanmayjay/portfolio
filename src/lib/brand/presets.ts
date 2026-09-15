@@ -50,8 +50,8 @@ export const THEME_PRESETS: Record<
     blurb: 'Warm paper surfaces with darkened accents for contrast.',
     scheme: 'light',
     tokens: {
-      bg_base: '#f7f6f2',
-      bg: '#f7f6f2',
+      bg_base: '#f1efe8',
+      bg: '#f1efe8',
       bg_raised: '#ffffff',
       bg_card: '#ffffff',
       border: '#e4e1d6',
