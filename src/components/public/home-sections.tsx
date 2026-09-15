@@ -45,7 +45,7 @@ const SEPARATORS: Record<SectionKey, { command: string; label: string; accentVar
   education: {
     command: 'cat education.txt',
     label: 'EDUCATION',
-    accentVar: 'var(--text-faint)',
+    accentVar: 'var(--accent-education)',
   },
   skills: { command: 'ls ./skills', label: 'SKILLS', accentVar: 'var(--text-faint)' },
   services: {
@@ -432,9 +432,17 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
               return (
                 <div
                   key={p.id}
-                  className="group flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card transition-colors hover:border-text-faint"
+                  className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_18%,var(--border))]"
                 >
-                  <Link href={`/projects/${p.slug}`} className="block">
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{
+                      background:
+                        'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 7%, transparent), transparent 55%)',
+                    }}
+                  />
+                  <Link href={`/projects/${p.slug}`} className="relative block">
                     {p.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -448,7 +456,7 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
                       <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
                     )}
                   </Link>
-                  <div className="flex flex-1 flex-col p-5">
+                  <div className="relative flex flex-1 flex-col p-5">
                     <Link href={`/projects/${p.slug}`} className="block">
                       <div className="font-display text-[16px] leading-tight text-text">
                         {p.title}
@@ -516,42 +524,77 @@ function EducationSection({
   return (
     <section id="education" className="py-[88px]">
       <Container>
-        <div className="text-[13px] text-text-faint">Qualifications</div>
+        <div className="text-[13px] text-[var(--accent-education)]">Qualifications</div>
         <h2 className="mt-2 text-[28px]">Education</h2>
         {education.length > 0 ? (
-          <div className="relative mt-8 max-w-[760px] pl-6">
+          <div className="relative mt-10 pl-6">
             <div
-              className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border"
+              className="pointer-events-none absolute bottom-2 left-[5px] top-2 w-px bg-border"
               aria-hidden
             />
-            {education.map((edu) => (
-              <div key={edu.id} className="relative pb-8 last:pb-0">
-                <div
-                  className="absolute -left-6 top-[7px] h-[9px] w-[9px] rounded-full bg-text-faint"
-                  aria-hidden
-                />
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="flex items-center gap-2.5 font-display text-[16px] text-text">
-                    <OrgLogo src={edu.logo_url} name={edu.institution} variant="institution" />
-                    <LinkedName name={edu.institution} url={edu.institution_url} />
-                  </h3>
-                  <span className="whitespace-nowrap font-mono text-[12px] text-text-faint">
-                    {formatPeriod(edu.start_date, edu.end_date)}
-                  </span>
+            <div className="space-y-4">
+              {education.map((edu) => (
+                <div key={edu.id} className="relative">
+                  <div
+                    className="absolute -left-6 top-6 h-[9px] w-[9px] rounded-full bg-[var(--accent-education)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent-education)_14%,transparent)]"
+                    aria-hidden
+                  />
+                  <div className="group relative overflow-hidden rounded-[14px] border border-border bg-bg-card p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-education)_18%,var(--border))]">
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      style={{
+                        background:
+                          'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-education) 7%, transparent), transparent 55%)',
+                      }}
+                    />
+                    <div className="relative">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <h3 className="flex items-center gap-2.5 font-display text-[17px] leading-tight text-text">
+                          <OrgLogo src={edu.logo_url} name={edu.institution} variant="institution" />
+                          <LinkedName name={edu.institution} url={edu.institution_url} />
+                        </h3>
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-bg-raised px-2.5 py-1 font-mono text-[11px] tracking-wide text-text-faint">
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--accent-education)] shadow-[0_0_6px_color-mix(in_srgb,var(--accent-education)_55%,transparent)]"
+                            aria-hidden
+                          />
+                          {formatPeriod(edu.start_date, edu.end_date)}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 text-[13.5px] text-[var(--accent-education)]">
+                        {edu.degree}
+                        {edu.field ? ` · ${edu.field}` : ''}
+                        {edu.location && <span className="text-text-faint"> · {edu.location}</span>}
+                      </div>
+
+                      {edu.description && (
+                        <div className="relative mt-3 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--accent-education)_16%,var(--border))] bg-[color-mix(in_srgb,var(--accent-education)_7%,var(--bg-card))] px-3.5 py-2.5">
+                          <div
+                            className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[var(--accent-education)]"
+                            aria-hidden
+                          />
+                          <p className="text-[13px] font-[500] leading-[1.6] text-text">
+                            {edu.description}
+                          </p>
+                        </div>
+                      )}
+
+                      {(skillsById.get(edu.id)?.length ?? 0) > 0 && (
+                        <div className="mt-3.5 border-t border-border pt-3">
+                          <EntitySkillPills skills={skillsById.get(edu.id) ?? []} />
+                        </div>
+                      )}
+                      {(skillsById.get(edu.id)?.length ?? 0) === 0 && !edu.description && (
+                        <div className="mt-3">
+                          <EntitySkillPills skills={skillsById.get(edu.id) ?? []} />
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-1 text-[13.5px] text-text-muted">
-                  {edu.degree}
-                  {edu.field ? ` · ${edu.field}` : ''}
-                  {edu.location && <span className="text-text-faint"> · {edu.location}</span>}
-                </div>
-                {edu.description && (
-                  <p className="mt-2 max-w-[640px] text-[13px] leading-6 text-text-muted">
-                    {edu.description}
-                  </p>
-                )}
-                <EntitySkillPills skills={skillsById.get(edu.id) ?? []} />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         ) : (
           <AdminHint text="Education will appear here once added." href="/admin/education" />
@@ -606,28 +649,50 @@ function SkillsSection({
                       (categoryOrder.get(a) ?? Number.MAX_SAFE_INTEGER) -
                         (categoryOrder.get(b) ?? Number.MAX_SAFE_INTEGER) || a.localeCompare(b),
                   )
-                  .map(([cat, list]) => (
-                    <div
-                      key={cat}
-                      className="rounded-[10px] border border-border bg-bg-card p-5 transition-colors hover:border-text-faint"
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <div className="font-mono text-[11px] uppercase tracking-wide text-text-muted">
-                          {categoryLabels.get(cat) ?? cat}
+                  .map(([cat, list], idx) => {
+                    const SKILL_ACCENTS = [
+                      'var(--accent-about)',
+                      'var(--accent-experience)',
+                      'var(--accent-education)',
+                      'var(--accent-services)',
+                      'var(--accent-products)',
+                      'var(--accent-blog)',
+                    ] as const;
+                    const accent = SKILL_ACCENTS[idx % SKILL_ACCENTS.length];
+                    return (
+                      <div
+                        key={cat}
+                        style={{ '--card-accent': accent } as React.CSSProperties}
+                        className="group/card relative rounded-[10px] border border-border bg-bg-card p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--card-accent)_18%,var(--border))]"
+                      >
+                        <div
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 rounded-[10px] opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
+                          style={{
+                            background:
+                              'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--card-accent) 7%, transparent), transparent 55%)',
+                          }}
+                        />
+                        <div className="relative">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <div className="font-mono text-[11px] uppercase tracking-wide text-text-muted">
+                              {categoryLabels.get(cat) ?? cat}
+                            </div>
+                            <div className="font-mono text-[11px] text-text-faint">{list.length}</div>
+                          </div>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {list.map((s) => (
+                              <SkillPill
+                                key={s.id}
+                                skill={s}
+                                categoryLabel={categoryLabels.get(s.category) ?? s.category}
+                              />
+                            ))}
+                          </div>
                         </div>
-                        <div className="font-mono text-[11px] text-text-faint">{list.length}</div>
                       </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {list.map((s) => (
-                          <SkillPill
-                            key={s.id}
-                            skill={s}
-                            categoryLabel={categoryLabels.get(s.category) ?? s.category}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
               </div>
             )}
           </>
@@ -663,10 +728,18 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
             {services.map((s) => (
               <div
                 key={s.id}
-                className="group flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card transition-colors hover:border-text-faint"
+                className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-services)_18%,var(--border))]"
                 style={{ borderTop: '2px solid var(--accent-services)' }}
               >
-                <Link href={`/services/${s.slug}`} className="block">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-services) 7%, transparent), transparent 55%)',
+                  }}
+                />
+                <Link href={`/services/${s.slug}`} className="relative block">
                   {s.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -680,7 +753,7 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
                     <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(108,142,224,0.18)] to-bg-raised" />
                   )}
                 </Link>
-                <div className="flex flex-1 flex-col p-6">
+                <div className="relative flex flex-1 flex-col p-6">
                   <Link href={`/services/${s.slug}`} className="block">
                     <h3 className="font-display text-[16.5px] leading-tight text-text">
                       {s.title}
@@ -742,8 +815,16 @@ function BlogSection({ latestPosts }: Pick<HomeSectionsProps, 'latestPosts'>) {
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className="flex w-[300px] shrink-0 flex-col rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
+              className="group relative flex w-[300px] shrink-0 flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
             >
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                style={{
+                  background:
+                    'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
+                }}
+              />
               {post.featured_image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -756,7 +837,7 @@ function BlogSection({ latestPosts }: Pick<HomeSectionsProps, 'latestPosts'>) {
               ) : (
                 <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
               )}
-              <div className="p-5">
+              <div className="relative p-5">
                 <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
                   {post.title}
                 </div>
