@@ -8,7 +8,7 @@ import { BulkToolbar } from '@/components/admin/bulk-toolbar';
 import { TablePagination } from '@/components/admin/table-pagination';
 import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditText } from '@/components/admin/quick-edit';
-import { Button } from '@/components/ui/button';
+import { DeleteButton } from '@/components/admin/delete-button';
 
 import {
   bulkSkillCategoriesAction,
@@ -143,11 +143,15 @@ export default async function SkillCategoriesAdminPage({
                     {counts.get(c.slug) ?? 0}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <form action={deleteSkillCategoryAction.bind(null, c.slug)}>
-                      <Button type="submit" variant="danger" size="sm" className="h-6 px-2 text-xs">
-                        Delete
-                      </Button>
-                    </form>
+                    <DeleteButton
+                      onDelete={deleteSkillCategoryAction.bind(null, c.slug)}
+                      itemName={c.label}
+                      blockedReason={
+                        (counts.get(c.slug) ?? 0) > 0
+                          ? `${counts.get(c.slug)} skill(s) still use this category. Move or delete them first.`
+                          : null
+                      }
+                    />
                   </td>
                 </tr>
               ))

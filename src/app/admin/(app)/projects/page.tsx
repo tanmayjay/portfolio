@@ -8,7 +8,7 @@ import { BulkToolbar } from '@/components/admin/bulk-toolbar';
 import { TablePagination } from '@/components/admin/table-pagination';
 import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditText, QuickToggle } from '@/components/admin/quick-edit';
-import { Button } from '@/components/ui/button';
+import { DeleteButton } from '@/components/admin/delete-button';
 
 import { bulkProjectsAction, deleteProjectAction, quickUpdateProjectAction } from './actions';
 
@@ -144,16 +144,10 @@ export default async function ProjectsAdminPage({
                       >
                         Edit
                       </Link>
-                      <form action={deleteProjectAction.bind(null, p.id)}>
-                        <Button
-                          type="submit"
-                          variant="danger"
-                          size="sm"
-                          className="h-6 px-2 text-xs"
-                        >
-                          Delete
-                        </Button>
-                      </form>
+                      <DeleteButton
+                        onDelete={deleteProjectAction.bind(null, p.id)}
+                        itemName={p.title}
+                      />
                     </div>
                   </td>
                 </tr>

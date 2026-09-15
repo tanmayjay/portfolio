@@ -8,7 +8,7 @@ import { BulkToolbar } from '@/components/admin/bulk-toolbar';
 import { TablePagination } from '@/components/admin/table-pagination';
 import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditText } from '@/components/admin/quick-edit';
-import { Button } from '@/components/ui/button';
+import { DeleteButton } from '@/components/admin/delete-button';
 
 import { bulkEducationAction, deleteEducationAction, quickUpdateEducationAction } from './actions';
 
@@ -127,16 +127,10 @@ export default async function EducationAdminPage({
                       >
                         Edit
                       </Link>
-                      <form action={deleteEducationAction.bind(null, e.id)}>
-                        <Button
-                          type="submit"
-                          variant="danger"
-                          size="sm"
-                          className="h-6 px-2 text-xs"
-                        >
-                          Delete
-                        </Button>
-                      </form>
+                      <DeleteButton
+                        onDelete={deleteEducationAction.bind(null, e.id)}
+                        itemName={e.institution}
+                      />
                     </div>
                   </td>
                 </tr>

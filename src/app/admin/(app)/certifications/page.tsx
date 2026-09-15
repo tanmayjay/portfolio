@@ -8,7 +8,7 @@ import { BulkToolbar } from '@/components/admin/bulk-toolbar';
 import { TablePagination } from '@/components/admin/table-pagination';
 import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditText } from '@/components/admin/quick-edit';
-import { Button } from '@/components/ui/button';
+import { DeleteButton } from '@/components/admin/delete-button';
 
 import {
   bulkCertificationsAction,
@@ -131,16 +131,10 @@ export default async function CertificationsAdminPage({
                       >
                         Edit
                       </Link>
-                      <form action={deleteCertificationAction.bind(null, c.id)}>
-                        <Button
-                          type="submit"
-                          variant="danger"
-                          size="sm"
-                          className="h-6 px-2 text-xs"
-                        >
-                          Delete
-                        </Button>
-                      </form>
+                      <DeleteButton
+                        onDelete={deleteCertificationAction.bind(null, c.id)}
+                        itemName={c.name}
+                      />
                     </div>
                   </td>
                 </tr>

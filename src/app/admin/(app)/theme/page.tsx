@@ -1,7 +1,7 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { AdminPageHeader } from '@/components/admin/page-header';
-import { Button } from '@/components/ui/button';
+import { DeleteButton } from '@/components/admin/delete-button';
 
 import {
   createNavigationAction,
@@ -47,11 +47,10 @@ export default async function ThemeAdminPage() {
                     {item.label}{' '}
                     <span className="font-mono text-xs text-text-faint">{item.href}</span>
                   </div>
-                  <form action={deleteNavigationAction.bind(null, item.id)}>
-                    <Button type="submit" variant="danger" size="sm" className="h-6 px-2 text-xs">
-                      Delete
-                    </Button>
-                  </form>
+                  <DeleteButton
+                    onDelete={deleteNavigationAction.bind(null, item.id)}
+                    itemName={item.label}
+                  />
                 </div>
                 <NavigationForm item={item} action={updateNavigationAction.bind(null, item.id)} />
               </div>

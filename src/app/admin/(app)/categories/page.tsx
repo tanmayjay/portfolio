@@ -8,7 +8,7 @@ import { BulkToolbar } from '@/components/admin/bulk-toolbar';
 import { TablePagination } from '@/components/admin/table-pagination';
 import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditText } from '@/components/admin/quick-edit';
-import { Button } from '@/components/ui/button';
+import { DeleteButton } from '@/components/admin/delete-button';
 
 import {
   bulkCategoriesAction,
@@ -150,16 +150,10 @@ export default async function CategoriesAdminPage({
                         >
                           Edit
                         </Link>
-                        <form action={deleteCategoryAction.bind(null, c.id)}>
-                          <Button
-                            type="submit"
-                            variant="danger"
-                            size="sm"
-                            className="h-6 px-2 text-xs"
-                          >
-                            Delete
-                          </Button>
-                        </form>
+                        <DeleteButton
+                          onDelete={deleteCategoryAction.bind(null, c.id)}
+                          itemName={c.name}
+                        />
                       </div>
                     </td>
                   </tr>
@@ -266,16 +260,10 @@ export default async function CategoriesAdminPage({
                         >
                           Edit
                         </Link>
-                        <form action={deleteTagAction.bind(null, t.id)}>
-                          <Button
-                            type="submit"
-                            variant="danger"
-                            size="sm"
-                            className="h-6 px-2 text-xs"
-                          >
-                            Delete
-                          </Button>
-                        </form>
+                        <DeleteButton
+                          onDelete={deleteTagAction.bind(null, t.id)}
+                          itemName={t.name}
+                        />
                       </div>
                     </td>
                   </tr>
