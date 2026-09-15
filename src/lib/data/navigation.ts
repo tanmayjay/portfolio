@@ -40,7 +40,7 @@ const FALLBACK_NAV: NavigationItem[] = [
   {
     id: 'fallback-qualifications',
     label: 'Qualifications',
-    href: '#qualifications',
+    href: '#education',
     item_type: 'anchor',
     display_order: 3,
     is_visible: true,

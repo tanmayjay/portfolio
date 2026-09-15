@@ -1,0 +1,648 @@
+import { Fragment } from 'react';
+import Link from 'next/link';
+
+import { Container } from '@/components/layout/container';
+import { SectionSeparator } from '@/components/layout/section-separator';
+import { AdminHint } from '@/components/admin/admin-hint';
+import { OrgLogo } from '@/components/public/org-logo';
+import type { Post } from '@/lib/data/posts';
+import type { getEducation } from '@/lib/data/education';
+import type { getExperiences } from '@/lib/data/experiences';
+import type { getProfile } from '@/lib/data/profile';
+import type { getProjects } from '@/lib/data/projects';
+import type { getServices } from '@/lib/data/services';
+import { groupSkillsByCategory, type getSkills } from '@/lib/data/skills';
+
+export type SectionKey =
+  'about' | 'experience' | 'projects' | 'education' | 'skills' | 'services' | 'blog';
+
+export const CANONICAL_ORDER: SectionKey[] = [
+  'about',
+  'experience',
+  'projects',
+  'education',
+  'skills',
+  'services',
+  'blog',
+];
+
+const SEPARATORS: Record<SectionKey, { command: string; label: string; accentVar: string }> = {
+  about: { command: 'cat about.md', label: 'ABOUT', accentVar: 'var(--accent-about)' },
+  experience: {
+    command: 'history --experience',
+    label: 'EXPERIENCE',
+    accentVar: 'var(--accent-experience)',
+  },
+  projects: { command: 'ls ./projects', label: 'PROJECTS', accentVar: 'var(--text-faint)' },
+  education: {
+    command: 'cat education.txt',
+    label: 'EDUCATION',
+    accentVar: 'var(--text-faint)',
+  },
+  skills: { command: 'ls ./skills', label: 'SKILLS', accentVar: 'var(--text-faint)' },
+  services: {
+    command: 'cat services.txt',
+    label: 'SERVICES',
+    accentVar: 'var(--accent-services)',
+  },
+  blog: { command: 'tail -n 3 ./blog', label: 'WRITING', accentVar: 'var(--accent-blog)' },
+};
+
+function navAnchor(href: string): SectionKey | null {
+  const h = href.trim().replace(/^\//, '');
+  if (!h.startsWith('#')) return null;
+  const anchor = h.slice(1).toLowerCase();
+  // Legacy menu href from before the education/skills split.
+  const key = anchor === 'qualifications' ? 'education' : anchor;
+  return (CANONICAL_ORDER as string[]).includes(key) ? (key as SectionKey) : null;
+}
+
+/**
+ * Homepage middle-section order follows the visible header navigation
+ * (`display_order`). Sections missing from the nav still render — appended
+ * in canonical order. Non-anchor nav items (routes, externals) are ignored.
+ */
+export function resolveSectionOrder(
+  navItems: { href: string; is_visible: boolean }[],
+): SectionKey[] {
+  const seen = new Set<SectionKey>();
+  const ordered: SectionKey[] = [];
+  for (const item of navItems) {
+    if (!item.is_visible) continue;
+    const key = navAnchor(item.href);
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      ordered.push(key);
+    }
+  }
+  for (const key of CANONICAL_ORDER) {
+    if (!seen.has(key)) ordered.push(key);
+  }
+  return ordered;
+}
+
+function formatPeriod(start: string | null, end: string | null, isCurrent?: boolean): string {
+  if (!start) return '';
+  const fmt = (d: string) =>
+    new Date(d).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+    });
+  if (isCurrent || !end) return `${fmt(start)} — Present`;
+  return `${fmt(start)} — ${fmt(end)}`;
+}
+
+/**
+ * Name that becomes an outbound link when its URL is provided,
+ * plain text otherwise. Used for company / team / product / institution.
+ */
+function LinkedName({ name, url }: { name: string; url?: string | null }) {
+  if (url) {
+    return (
+      <Link href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+        {name}
+      </Link>
+    );
+  }
+  return <>{name}</>;
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  languages: 'Languages',
+  frontend: 'Frontend',
+  backend: 'Backend',
+  frameworks: 'Frameworks',
+  databases: 'Databases',
+  devops: 'DevOps',
+  ai: 'AI',
+  tools: 'Tools',
+  other: 'Other',
+};
+
+function SkillIcon({ icon }: { icon: string | null; name: string }) {
+  if (!icon?.trim()) return null;
+  const v = icon.trim();
+  const isUrl =
+    /^https?:\/\//i.test(v) || v.startsWith('/') || /\.(png|jpe?g|svg|webp|avif)$/i.test(v);
+  if (isUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={v}
+        alt=""
+        className="h-3.5 w-3.5 shrink-0 rounded-[3px] object-contain"
+        loading="lazy"
+      />
+    );
+  }
+  return <span className="shrink-0 text-[12px] leading-none">{v.slice(0, 2)}</span>;
+}
+
+function SkillPill({
+  skill,
+  featured = false,
+}: {
+  skill: {
+    name: string;
+    category: string;
+    icon: string | null;
+    description?: string | null;
+    years_experience: number | null;
+  };
+  featured?: boolean;
+}) {
+  const hasMeta = !!(
+    skill.description?.trim() ||
+    skill.years_experience != null ||
+    skill.icon?.trim()
+  );
+  return (
+    <span className="group relative inline-flex">
+      <span
+        className={
+          featured
+            ? 'inline-flex items-center gap-1.5 rounded-[8px] border border-green/30 bg-green/[0.07] px-3.5 py-1.5 font-mono text-[13px] text-text'
+            : 'inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted'
+        }
+      >
+        <SkillIcon icon={skill.icon} name={skill.name} />
+        {skill.name}
+      </span>
+      {hasMeta && (
+        <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-[260px] -translate-x-1/2 rounded-lg border border-border bg-[#0e0e11] p-3 text-left shadow-xl group-hover:block group-focus-within:block">
+          <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-text-faint">
+            <SkillIcon icon={skill.icon} name={skill.name} />
+            {CATEGORY_LABELS[skill.category] ?? skill.category}
+            {skill.years_experience != null && (
+              <span className="ml-auto font-mono text-[11px] normal-case tracking-normal text-text-muted">
+                {skill.years_experience} {skill.years_experience === 1 ? 'year' : 'years'}
+              </span>
+            )}
+          </span>
+          <span className="mt-1 block font-display text-[13px] leading-tight text-text">
+            {skill.name}
+          </span>
+          {skill.description?.trim() ? (
+            <span className="mt-1 block text-[12px] leading-5 text-text-muted">
+              {skill.description.trim()}
+            </span>
+          ) : skill.years_experience != null ? (
+            <span className="mt-1 block text-[12px] text-text-faint">
+              No description added — use the admin to add one.
+            </span>
+          ) : null}
+          <span
+            className="absolute left-1/2 top-full h-2 w-2 -translate-x-1/2 -translate-y-1 rotate-45 border-b border-r border-border bg-[#0e0e11]"
+            aria-hidden
+          />
+        </span>
+      )}
+    </span>
+  );
+}
+
+type HomeSectionsProps = {
+  profile: Awaited<ReturnType<typeof getProfile>>;
+  experiences: Awaited<ReturnType<typeof getExperiences>>;
+  education: Awaited<ReturnType<typeof getEducation>>;
+  skills: Awaited<ReturnType<typeof getSkills>>;
+  projects: Awaited<ReturnType<typeof getProjects>>;
+  services: Awaited<ReturnType<typeof getServices>>;
+  latestPosts: Post[];
+  order: SectionKey[];
+};
+
+function AboutSection({
+  profile,
+  skills,
+  hasGroupedSkills,
+}: Pick<HomeSectionsProps, 'profile' | 'skills'> & { hasGroupedSkills: boolean }) {
+  return (
+    <section id="about" className="py-[88px]">
+      <Container>
+        <div className="text-[13px] text-[var(--accent-about)]">About</div>
+        <div className="mt-2 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+          <div>
+            <h2 className="text-[28px] leading-tight">
+              Backend-leaning, but I ship the whole stack.
+            </h2>
+            <p className="mt-4 max-w-[520px] text-text-muted leading-7">
+              {profile?.bio ??
+                'Currently Senior Software Engineer at Awesome Motive (OptinMonster & WPForms). Previously Tech Lead for WP ERP — an HRM, CRM & Accounting ERP powering 10k+ businesses.'}
+            </p>
+            {profile?.location && (
+              <p className="mt-3 text-[13px] text-text-faint">{profile.location}</p>
+            )}
+          </div>
+          {hasGroupedSkills && (
+            <div>
+              <p className="text-[12.5px] text-text-faint">Core stack</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {skills
+                  .filter((s) => s.is_featured)
+                  .slice(0, 12)
+                  .map((skill) => (
+                    <span
+                      key={skill.id}
+                      className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
+                    >
+                      {skill.name}
+                    </span>
+                  ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function ExperienceSection({ experiences }: Pick<HomeSectionsProps, 'experiences'>) {
+  if (experiences.length === 0) return null;
+  return (
+    <section id="experience" className="py-[88px]">
+      <Container>
+        <div className="text-[13px] text-[var(--accent-experience)]">Experience</div>
+        <h2 className="mt-2 text-[28px]">Where I&apos;ve worked</h2>
+        <div className="mt-10 relative pl-6">
+          <div
+            className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border"
+            aria-hidden
+          />
+          {experiences.map((exp) => (
+            <div key={exp.id} className="relative pb-9 last:pb-0">
+              <div
+                className="absolute -left-6 top-[5px] h-[9px] w-[9px] rounded-full bg-[var(--accent-experience)]"
+                aria-hidden
+              />
+              <div className="flex flex-wrap items-baseline justify-between gap-4">
+                <h3 className="font-display text-[17px] text-text">{exp.position}</h3>
+                <span className="font-mono text-[12.5px] text-text-faint whitespace-nowrap">
+                  {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
+                </span>
+              </div>
+              <div className="mt-1 flex items-center gap-2.5 text-[13.5px] text-[var(--accent-experience)]">
+                <OrgLogo src={exp.company_logo_url} name={exp.company} variant="company" />
+                <span>
+                  <LinkedName name={exp.company} url={exp.company_url} />
+                  {exp.team_name && (
+                    <>
+                      {' · '}
+                      <LinkedName name={exp.team_name} url={exp.team_url} />
+                    </>
+                  )}
+                  {exp.product_name && (
+                    <>
+                      {' · '}
+                      <LinkedName name={exp.product_name} url={exp.product_url} />
+                    </>
+                  )}
+                  {exp.employment_type && (
+                    <span className="text-text-faint"> · {exp.employment_type}</span>
+                  )}
+                  {exp.location && <span className="text-text-faint"> · {exp.location}</span>}
+                </span>
+              </div>
+              {exp.summary && (
+                <p className="mt-2.5 max-w-[640px] text-[14px] leading-6 text-text-muted">
+                  {exp.summary}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
+  return (
+    <section id="projects" className="py-[88px]">
+      <Container>
+        <div className="text-[13px] text-text-faint">Projects</div>
+        <h2 className="mt-2 text-[28px]">Selected work</h2>
+        {projects.length > 0 ? (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((p) => (
+              <Link
+                key={p.id}
+                href={`/projects/${p.slug}`}
+                className="group rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
+              >
+                {p.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={p.image_url}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[140px] w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
+                )}
+                <div className="p-5">
+                  <div className="font-display text-[16px] text-text group-hover:text-white transition-colors">
+                    {p.title}
+                  </div>
+                  {p.short_description && (
+                    <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">
+                      {p.short_description}
+                    </div>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-mono text-text-faint">
+                    {p.github_url && <span>GitHub →</span>}
+                    {p.live_url && <span>Live →</span>}
+                    {(p as unknown as { project_url?: string | null }).project_url && (
+                      <span>Link →</span>
+                    )}
+                  </div>
+                  {(p as unknown as { associated_with?: string | null }).associated_with && (
+                    <div className="mt-2 text-xs text-text-faint">
+                      via {(p as unknown as { associated_with?: string }).associated_with}
+                    </div>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <AdminHint text="Projects will appear here once added." href="/admin/projects" />
+        )}
+      </Container>
+    </section>
+  );
+}
+
+function EducationSection({ education }: Pick<HomeSectionsProps, 'education'>) {
+  return (
+    <section id="education" className="py-[88px]">
+      <Container>
+        <div className="text-[13px] text-text-faint">Qualifications</div>
+        <h2 className="mt-2 text-[28px]">Education</h2>
+        {education.length > 0 ? (
+          <div className="relative mt-8 max-w-[760px] pl-6">
+            <div
+              className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border"
+              aria-hidden
+            />
+            {education.map((edu) => (
+              <div key={edu.id} className="relative pb-8 last:pb-0">
+                <div
+                  className="absolute -left-6 top-[7px] h-[9px] w-[9px] rounded-full bg-text-faint"
+                  aria-hidden
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="flex items-center gap-2.5 font-display text-[16px] text-text">
+                    <OrgLogo src={edu.logo_url} name={edu.institution} variant="institution" />
+                    <LinkedName name={edu.institution} url={edu.institution_url} />
+                  </h3>
+                  <span className="whitespace-nowrap font-mono text-[12px] text-text-faint">
+                    {formatPeriod(edu.start_date, edu.end_date)}
+                  </span>
+                </div>
+                <div className="mt-1 text-[13.5px] text-text-muted">
+                  {edu.degree}
+                  {edu.field ? ` · ${edu.field}` : ''}
+                  {edu.location && <span className="text-text-faint"> · {edu.location}</span>}
+                </div>
+                {edu.description && (
+                  <p className="mt-2 max-w-[640px] text-[13px] leading-6 text-text-muted">
+                    {edu.description}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <AdminHint text="Education will appear here once added." href="/admin/education" />
+        )}
+      </Container>
+    </section>
+  );
+}
+
+function SkillsSection({
+  hasGroupedSkills,
+  featuredSkills,
+  restGroupedSkills,
+}: {
+  hasGroupedSkills: boolean;
+  featuredSkills: Awaited<ReturnType<typeof getSkills>>;
+  restGroupedSkills: Record<string, Awaited<ReturnType<typeof getSkills>>>;
+}) {
+  return (
+    <section id="skills" className="py-[88px]">
+      <Container>
+        <div className="text-[13px] text-text-faint">Skills</div>
+        <h2 className="mt-2 text-[28px]">Toolbox</h2>
+        {hasGroupedSkills ? (
+          <>
+            {featuredSkills.length > 0 && (
+              <div className="mt-6">
+                <div className="font-mono text-[11px] uppercase tracking-wide text-text-faint">
+                  Go-to stack
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {featuredSkills.map((s) => (
+                    <SkillPill key={s.id} skill={s} featured />
+                  ))}
+                </div>
+              </div>
+            )}
+            {Object.keys(restGroupedSkills).length > 0 && (
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {Object.entries(restGroupedSkills)
+                  .sort(([a], [b]) => a.localeCompare(b))
+                  .map(([cat, list]) => (
+                    <div
+                      key={cat}
+                      className="rounded-[10px] border border-border bg-bg-card p-5 transition-colors hover:border-text-faint"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <div className="font-mono text-[11px] uppercase tracking-wide text-text-muted">
+                          {CATEGORY_LABELS[cat] ?? cat}
+                        </div>
+                        <div className="font-mono text-[11px] text-text-faint">{list.length}</div>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {list.map((s) => (
+                          <SkillPill key={s.id} skill={s} />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <AdminHint text="Skills will appear here once added." href="/admin/skills" />
+        )}
+      </Container>
+    </section>
+  );
+}
+
+function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
+  return (
+    <section id="services" className="py-[88px]">
+      <Container>
+        <div className="text-[13px] text-[var(--accent-services)]">Services</div>
+        <h2 className="mt-2 text-[28px]">How I can help</h2>
+        {services.length > 0 ? (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((s) => (
+              <Link
+                key={s.id}
+                href={`/services/${s.slug}`}
+                className="group overflow-hidden rounded-[10px] border border-border bg-bg-card transition-colors hover:border-text-faint"
+                style={{ borderTop: '2px solid var(--accent-services)' }}
+              >
+                {s.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={s.image_url}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[160px] w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(108,142,224,0.18)] to-bg-raised" />
+                )}
+                <div className="p-6">
+                  <h3 className="font-display text-[16.5px] text-text group-hover:text-white transition-colors">
+                    {s.title}
+                  </h3>
+                  {s.description && (
+                    <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-[13.5px] leading-6 text-text-muted">
+                      {s.description}
+                    </p>
+                  )}
+                  <span className="mt-4 inline-flex text-[13px] text-[var(--accent-services)] group-hover:underline">
+                    View details →
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <AdminHint text="Services will appear here once added." href="/admin/services" />
+        )}
+      </Container>
+    </section>
+  );
+}
+
+function BlogSection({ latestPosts }: Pick<HomeSectionsProps, 'latestPosts'>) {
+  if (latestPosts.length === 0) return null;
+  return (
+    <section id="blog" className="py-[88px]">
+      <Container>
+        <div className="flex items-baseline justify-between">
+          <div>
+            <div className="text-[13px] text-[var(--accent-blog)]">Writing</div>
+            <h2 className="mt-2 text-[28px]">From the blog</h2>
+          </div>
+          <Link href="/blog" className="text-sm text-text-muted hover:text-text">
+            View all →
+          </Link>
+        </div>
+        <div className="mt-8 flex gap-4 overflow-x-auto pb-2">
+          {latestPosts.map((post: Post) => (
+            <Link
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+              className="flex w-[300px] shrink-0 flex-col rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
+            >
+              {post.featured_image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={post.featured_image_url}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[140px] w-full object-cover"
+                />
+              ) : (
+                <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
+              )}
+              <div className="p-5">
+                <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
+                  {post.title}
+                </div>
+                {post.excerpt && (
+                  <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
+                    {post.excerpt}
+                  </div>
+                )}
+                {post.published_at && (
+                  <div className="mt-3 font-mono text-[11.5px] text-text-faint">
+                    {new Date(post.published_at).toLocaleDateString('en-US', {
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </div>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export function HomeSections(props: HomeSectionsProps) {
+  const { skills, latestPosts, order } = props;
+  const groupedSkills = groupSkillsByCategory(skills);
+  const hasGroupedSkills = Object.keys(groupedSkills).length > 0;
+  const featuredSkills = skills.filter((s) => s.is_featured).slice(0, 12);
+  const restGroupedSkills: typeof groupedSkills = Object.fromEntries(
+    Object.entries(groupedSkills)
+      .map(([cat, list]) => [cat, list.filter((s) => !s.is_featured)] as const)
+      .filter(([, list]) => list.length > 0),
+  );
+
+  const bodies: Record<SectionKey, React.ReactNode> = {
+    about: (
+      <AboutSection profile={props.profile} skills={skills} hasGroupedSkills={hasGroupedSkills} />
+    ),
+    experience: <ExperienceSection experiences={props.experiences} />,
+    projects: <ProjectsSection projects={props.projects} />,
+    education: <EducationSection education={props.education} />,
+    skills: (
+      <SkillsSection
+        hasGroupedSkills={hasGroupedSkills}
+        featuredSkills={featuredSkills}
+        restGroupedSkills={restGroupedSkills}
+      />
+    ),
+    services: <ServicesSection services={props.services} />,
+    blog: <BlogSection latestPosts={latestPosts} />,
+  };
+
+  // Blog renders nothing without posts — drop it (and its number) entirely.
+  const visible = order.filter((key) => (key === 'blog' ? latestPosts.length > 0 : true));
+
+  return (
+    <>
+      {visible.map((key, i) => {
+        const sep = SEPARATORS[key];
+        const num = String(i + 1).padStart(2, '0');
+        return (
+          <Fragment key={key}>
+            <SectionSeparator
+              command={sep.command}
+              label={`${num} — ${sep.label}`}
+              accentVar={sep.accentVar}
+            />
+            {bodies[key]}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
