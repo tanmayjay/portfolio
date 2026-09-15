@@ -8,6 +8,7 @@ export const profileSchema = z.object({
   display_name: z.string().trim().max(120).optional().or(z.literal('')),
   headline: z.string().trim().max(200).optional().or(z.literal('')),
   bio: z.string().trim().max(5000).optional().or(z.literal('')),
+  about_heading: z.string().trim().max(200).optional().or(z.literal('')),
   short_bio: z.string().trim().max(500).optional().or(z.literal('')),
   email: z.string().trim().email().max(255).optional().or(z.literal('')),
   phone: z.string().trim().max(50).optional().or(z.literal('')),

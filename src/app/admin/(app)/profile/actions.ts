@@ -18,6 +18,7 @@ const FIELDS = [
   'display_name',
   'headline',
   'bio',
+  'about_heading',
   'short_bio',
   'email',
   'phone',
@@ -54,6 +55,7 @@ export async function updateProfileAction(prevState: { error: string | null }, f
     display_name: toNull(d.display_name),
     headline: toNull(d.headline),
     bio: toNull(d.bio),
+    about_heading: toNull(d.about_heading),
     short_bio: toNull(d.short_bio),
     email: toNull(d.email),
     phone: toNull(d.phone),
@@ -80,7 +82,10 @@ export async function updateProfileAction(prevState: { error: string | null }, f
   for (let attempt = 0; attempt < 4; attempt++) {
     let error: { message: string } | null = null;
     if (existing) {
-      const res = await supabase.from('profiles').update(payload as never).eq('id', existing.id);
+      const res = await supabase
+        .from('profiles')
+        .update(payload as never)
+        .eq('id', existing.id);
       error = res.error as { message: string } | null;
     } else {
       const res = await supabase.from('profiles').insert(payload as never);

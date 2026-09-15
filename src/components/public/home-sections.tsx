@@ -233,7 +233,7 @@ function AboutSection({
         <div className="mt-2 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
           <div>
             <h2 className="text-[28px] leading-tight">
-              Backend-leaning, but I ship the whole stack.
+              {profile?.about_heading?.trim() || 'Backend-leaning, but I ship the whole stack.'}
             </h2>
             <p className="mt-4 max-w-[520px] text-text-muted leading-7">
               {profile?.bio ??
@@ -447,11 +447,11 @@ function EducationSection({
 
 function SkillsSection({
   hasGroupedSkills,
-  featuredSkills,
+  goToSkills,
   restGroupedSkills,
 }: {
   hasGroupedSkills: boolean;
-  featuredSkills: Awaited<ReturnType<typeof getSkills>>;
+  goToSkills: Awaited<ReturnType<typeof getSkills>>;
   restGroupedSkills: Record<string, Awaited<ReturnType<typeof getSkills>>>;
 }) {
   return (
@@ -461,13 +461,13 @@ function SkillsSection({
         <h2 className="mt-2 text-[28px]">Toolbox</h2>
         {hasGroupedSkills ? (
           <>
-            {featuredSkills.length > 0 && (
+            {goToSkills.length > 0 && (
               <div className="mt-6">
                 <div className="font-mono text-[11px] uppercase tracking-wide text-text-faint">
                   Go-to stack
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {featuredSkills.map((s) => (
+                  {goToSkills.map((s) => (
                     <SkillPill key={s.id} skill={s} featured />
                   ))}
                 </div>
@@ -624,7 +624,22 @@ export function HomeSections(props: HomeSectionsProps) {
   const { skills, latestPosts, order } = props;
   const groupedSkills = groupSkillsByCategory(skills);
   const hasGroupedSkills = Object.keys(groupedSkills).length > 0;
-  const featuredSkills = skills.filter((s) => s.is_featured).slice(0, 12);
+  // Go-to stack: most-used non-featured skills across attached entries,
+  // so it never duplicates the featured Core stack in About.
+  const usageCounts = new Map<string, number>();
+  for (const byId of Object.values(props.entitySkills)) {
+    for (const list of byId.values()) {
+      for (const s of list) usageCounts.set(s.id, (usageCounts.get(s.id) ?? 0) + 1);
+    }
+  }
+  const goToSkills = skills
+    .filter((s) => !s.is_featured)
+    .sort(
+      (a, b) =>
+        (usageCounts.get(b.id) ?? 0) - (usageCounts.get(a.id) ?? 0) ||
+        (a.display_order ?? 0) - (b.display_order ?? 0),
+    )
+    .slice(0, 12);
   const restGroupedSkills: typeof groupedSkills = Object.fromEntries(
     Object.entries(groupedSkills)
       .map(([cat, list]) => [cat, list.filter((s) => !s.is_featured)] as const)
@@ -648,7 +663,7 @@ export function HomeSections(props: HomeSectionsProps) {
     skills: (
       <SkillsSection
         hasGroupedSkills={hasGroupedSkills}
-        featuredSkills={featuredSkills}
+        goToSkills={goToSkills}
         restGroupedSkills={restGroupedSkills}
       />
     ),

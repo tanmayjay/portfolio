@@ -206,6 +206,20 @@ export function ProfileForm({
             </div>
             <div className="mt-4">
               <Field
+                id="about_heading"
+                label="About heading"
+                hint="Homepage About section title. Empty falls back to the default."
+              >
+                <Input
+                  id="about_heading"
+                  name="about_heading"
+                  defaultValue={getDefault('about_heading')}
+                  placeholder="Backend-leaning, but I ship the whole stack."
+                />
+              </Field>
+            </div>
+            <div className="mt-4">
+              <Field
                 id="bio"
                 label="Bio"
                 hint="Shown on the homepage About section. Markdown is not rendered here."

@@ -573,6 +573,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          about_heading: string | null;
           bio: string | null;
           created_at: string;
           devto_url: string | null;
@@ -602,6 +603,7 @@ export type Database = {
           youtube_url: string | null;
         };
         Insert: {
+          about_heading?: string | null;
           bio?: string | null;
           created_at?: string;
           devto_url?: string | null;
@@ -631,6 +633,7 @@ export type Database = {
           youtube_url?: string | null;
         };
         Update: {
+          about_heading?: string | null;
           bio?: string | null;
           created_at?: string;
           devto_url?: string | null;
