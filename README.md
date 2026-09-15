@@ -21,15 +21,15 @@
 
 ## Tech Stack
 
-| Layer | Choice |
-|-------|--------|
-| App | Next.js 16.3.5 (App Router) + React 19.2.8 + TypeScript (strict) + Tailwind 4 |
+| Layer               | Choice                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| App                 | Next.js 16.3.5 (App Router) + React 19.2.8 + TypeScript (strict) + Tailwind 4                                                         |
 | DB / Auth / Storage | Supabase (Postgres + Auth email/password + Storage buckets: `avatars`, `project-images`, `blog-images`, `company-logos`, `documents`) |
-| Hosting | Vercel (preview + production), Hostinger domain |
-| Blog rendering | `react-markdown`, `remark-gfm`, `rehype-sanitize`, `embla-carousel-react` |
-| Validation | `zod` |
-| Icons | `lucide-react` |
-| Deployment | GitHub → Vercel (push to `main` → auto-deploy) |
+| Hosting             | Vercel (preview + production), Hostinger domain                                                                                       |
+| Blog rendering      | `react-markdown`, `remark-gfm`, `rehype-sanitize`, `embla-carousel-react`                                                             |
+| Validation          | `zod`                                                                                                                                 |
+| Icons               | `lucide-react`                                                                                                                        |
+| Deployment          | GitHub → Vercel (push to `main` → auto-deploy)                                                                                        |
 
 Architecture:
 
@@ -48,10 +48,10 @@ Public pages are **Server Components + ISR**; admin pages are **dynamic/private*
 Dark base with section accents from `prd/design_concept.html:9`:
 
 ```css
---bg:#121214 --bg-raised:#17171a --bg-card:#1b1b1e --border:#232326
---text:#f4f2ec --text-dim:#e5e3dd --text-muted:#a9a7a0 --text-faint:#6f6d68
---green:#3ecf76 (CTAs only, validated)  --green-ink:#0d1a12
---about:#7d9c8a --experience:#e0a458 --services:#6c8ee0 --products:#c97fd1 --blog:#5fb8c9
+--bg: #121214 --bg-raised: #17171a --bg-card: #1b1b1e --border: #232326 --text: #f4f2ec
+  --text-dim: #e5e3dd --text-muted: #a9a7a0 --text-faint: #6f6d68 --green: #3ecf76
+  (CTAs only, validated) --green-ink: #0d1a12 --about: #7d9c8a --experience: #e0a458
+  --services: #6c8ee0 --products: #c97fd1 --blog: #5fb8c9;
 ```
 
 Fonts: `Fraunces` (headings) + `Inter` (body) + `JetBrains Mono` (meta/terminal).  
@@ -121,13 +121,13 @@ GITHUB_USERNAME=tanmayjay
 
 ## Scripts
 
-| Command | Purpose |
-|---------|---------|
-| `npm run dev` | Dev server (Turbopack) |
-| `npm run build` | Production build |
-| `npm run start` | Serve production build |
-| `npm run lint` | ESLint (`eslint.config.mjs:1`) |
-| `npx tsc --noEmit` | Typecheck (strict, no `any`) |
+| Command            | Purpose                        |
+| ------------------ | ------------------------------ |
+| `npm run dev`      | Dev server (Turbopack)         |
+| `npm run build`    | Production build               |
+| `npm run start`    | Serve production build         |
+| `npm run lint`     | ESLint (`eslint.config.mjs:1`) |
+| `npx tsc --noEmit` | Typecheck (strict, no `any`)   |
 
 CI (`.github/workflows/ci.yml`) runs `lint → typecheck → test → build` on PRs; PRs should not merge if checks fail.
 

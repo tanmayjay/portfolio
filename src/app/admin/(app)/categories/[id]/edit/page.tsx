@@ -15,7 +15,9 @@ export default async function EditCategoryPage({ params }: { params: Promise<{ i
   if (!data) notFound();
   return (
     <div>
-      <Link href="/admin/categories" className="text-sm text-text-faint hover:text-text">← Categories</Link>
+      <Link href="/admin/categories" className="text-sm text-text-faint hover:text-text">
+        ← Categories
+      </Link>
       <h1 className="mt-2 font-display text-xl text-text">Edit category</h1>
       <CategoryForm category={data} action={updateCategoryAction.bind(null, id)} />
     </div>

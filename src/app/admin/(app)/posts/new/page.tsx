@@ -12,9 +12,17 @@ export default async function NewPostPage() {
   const [categories, tags] = await Promise.all([getCategories(), getTags()]);
   return (
     <div>
-      <Link href="/admin/posts" className="text-sm text-text-faint hover:text-text">← Posts</Link>
+      <Link href="/admin/posts" className="text-sm text-text-faint hover:text-text">
+        ← Posts
+      </Link>
       <h1 className="mt-2 font-display text-xl text-text">New post</h1>
-      <PostForm categories={categories} tags={tags} initialCategoryIds={[]} initialTagIds={[]} action={createPostAction} />
+      <PostForm
+        categories={categories}
+        tags={tags}
+        initialCategoryIds={[]}
+        initialTagIds={[]}
+        action={createPostAction}
+      />
     </div>
   );
 }

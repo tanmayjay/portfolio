@@ -21,7 +21,9 @@ export function Section({
     <section
       id={id}
       className={cn('border-b border-border py-[88px]', className)}
-      style={eyebrowColor ? ({ '--section-accent': eyebrowColor } as React.CSSProperties) : undefined}
+      style={
+        eyebrowColor ? ({ '--section-accent': eyebrowColor } as React.CSSProperties) : undefined
+      }
     >
       <Container>
         {eyebrow && (

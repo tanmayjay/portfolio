@@ -7,14 +7,14 @@
 
 ## 1. Prerequisites
 
-| Tool | Version | Check |
-|------|---------|-------|
-| Node.js | LTS ≥ 20 (22 recommended) | `node -v` |
-| npm | 10+ (bundled with Node) | `npm -v` |
-| Git | any recent | `git --version` |
-| Supabase account | — | https://supabase.com |
-| Vercel account (deploy) | — | https://vercel.com |
-| Supabase CLI (optional, for local DB) | latest | `supabase --version` |
+| Tool                                  | Version                   | Check                |
+| ------------------------------------- | ------------------------- | -------------------- |
+| Node.js                               | LTS ≥ 20 (22 recommended) | `node -v`            |
+| npm                                   | 10+ (bundled with Node)   | `npm -v`             |
+| Git                                   | any recent                | `git --version`      |
+| Supabase account                      | —                         | https://supabase.com |
+| Vercel account (deploy)               | —                         | https://vercel.com   |
+| Supabase CLI (optional, for local DB) | latest                    | `supabase --version` |
 
 Install Supabase CLI (optional but recommended for migrations):
 
@@ -163,14 +163,14 @@ npm run dev
 
 Routes to smoke-test:
 
-| Route | Expect |
-|-------|--------|
-| `/` | Hero (terminal typing + quote rotator from `prd/design_concept.html:692`), about, experience timeline, services, products, blog slider |
-| `/blog` | Listing with filter pills (`prd/design_concept.html:148`) |
-| `/blog/[slug]` | Markdown post, reading progress, related posts |
-| `/cv` | Server-rendered + Download PDF |
-| `/admin/login` | Email/password → Supabase Auth |
-| `/admin` | Dashboard stats + recently updated |
+| Route          | Expect                                                                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | Hero (terminal typing + quote rotator from `prd/design_concept.html:692`), about, experience timeline, services, products, blog slider |
+| `/blog`        | Listing with filter pills (`prd/design_concept.html:148`)                                                                              |
+| `/blog/[slug]` | Markdown post, reading progress, related posts                                                                                         |
+| `/cv`          | Server-rendered + Download PDF                                                                                                         |
+| `/admin/login` | Email/password → Supabase Auth                                                                                                         |
+| `/admin`       | Dashboard stats + recently updated                                                                                                     |
 
 `middleware.ts` protects `/admin/*` and refreshes sessions (`src/lib/supabase/middleware.ts:1`). Every admin Server Action must also call `requireAdmin()` (`src/lib/auth/require-admin.ts:1`).
 
@@ -205,10 +205,10 @@ Pattern per `prd/technical_implementation_plan.md:815`:
 // Server Component
 import { createServerClient } from '@/lib/supabase/server';
 const supabase = await createServerClient();
-const { data } = await supabase.from('posts').select('*').eq('status','published');
+const { data } = await supabase.from('posts').select('*').eq('status', 'published');
 
 // Server Action
-'use server';
+('use server');
 import { requireAdmin } from '@/lib/auth/require-admin';
 export async function publishPost(id: string) {
   await requireAdmin();
@@ -232,17 +232,17 @@ Predictable paths: `blog/{post-id}/featured.webp`, `projects/{project-id}/cover.
 
 ## 10. Troubleshooting
 
-| Symptom | Fix |
-|---------|-----|
-| `Missing NEXT_PUBLIC_SUPABASE_URL` | `.env.local` not loaded — restart `npm run dev` after editing |
-| `Auth session missing` on `/admin` | Check `src/middleware.ts` + cookie handling in `src/lib/supabase/middleware.ts`; confirm Supabase Auth user exists and sign-ups disabled |
-| `relation does not exist` | Migrations not applied — run `supabase db push` or re-apply via SQL Editor |
-| `new row violates RLS` | RLS too strict — verify policies in `002_rls_policies.sql`; anon should only read published/visible; writes via service-role/Server Actions |
-| `403 Storage` | Bucket is private — use server-side signed URL or make bucket public for that asset |
-| Draft appears on `/blog` | Query must filter `status='published'`; add index `posts(status,published_at)` |
-| `cta_green` accepts any color | Enforce green-hue validator in `src/lib/utils/colors.ts:1` and server-side check |
-| Port 3000 in use | `PORT=3001 npm run dev` or `lsof -i :3000` |
-| Types out of date after schema change | Re-run `supabase gen types typescript` → `src/types/database.ts` |
+| Symptom                               | Fix                                                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Missing NEXT_PUBLIC_SUPABASE_URL`    | `.env.local` not loaded — restart `npm run dev` after editing                                                                               |
+| `Auth session missing` on `/admin`    | Check `src/middleware.ts` + cookie handling in `src/lib/supabase/middleware.ts`; confirm Supabase Auth user exists and sign-ups disabled    |
+| `relation does not exist`             | Migrations not applied — run `supabase db push` or re-apply via SQL Editor                                                                  |
+| `new row violates RLS`                | RLS too strict — verify policies in `002_rls_policies.sql`; anon should only read published/visible; writes via service-role/Server Actions |
+| `403 Storage`                         | Bucket is private — use server-side signed URL or make bucket public for that asset                                                         |
+| Draft appears on `/blog`              | Query must filter `status='published'`; add index `posts(status,published_at)`                                                              |
+| `cta_green` accepts any color         | Enforce green-hue validator in `src/lib/utils/colors.ts:1` and server-side check                                                            |
+| Port 3000 in use                      | `PORT=3001 npm run dev` or `lsof -i :3000`                                                                                                  |
+| Types out of date after schema change | Re-run `supabase gen types typescript` → `src/types/database.ts`                                                                            |
 
 ---
 

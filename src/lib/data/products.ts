@@ -20,7 +20,11 @@ export async function getProducts(): Promise<Product[]> {
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
     const supabase = createStaticClient();
-    const { data, error } = await supabase.from('products').select('*').eq('slug', slug).maybeSingle();
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle();
     if (error || !data) return null;
     return data;
   } catch {

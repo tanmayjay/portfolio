@@ -18,7 +18,10 @@ export function ReadingProgress() {
 
   return (
     <div className="pointer-events-none fixed left-0 top-0 z-50 h-[2px] w-full">
-      <div className="h-full bg-green transition-[width] duration-100" style={{ width: `${progress}%` }} />
+      <div
+        className="h-full bg-green transition-[width] duration-100"
+        style={{ width: `${progress}%` }}
+      />
     </div>
   );
 }

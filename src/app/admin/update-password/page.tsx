@@ -16,12 +16,8 @@ export default async function UpdatePasswordPage() {
           <AuthBrand siteName={siteName} />
         </div>
         <div className="rounded-xl border border-border bg-bg-card p-8 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)]">
-          <div className="font-display text-[22px] text-text">
-            Set new password
-          </div>
-          <p className="mt-1 text-[13.5px] text-text-muted">
-            Minimum 8 characters.
-          </p>
+          <div className="font-display text-[22px] text-text">Set new password</div>
+          <p className="mt-1 text-[13.5px] text-text-muted">Minimum 8 characters.</p>
           <UpdatePasswordForm />
         </div>
       </div>

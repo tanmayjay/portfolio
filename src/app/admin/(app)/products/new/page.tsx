@@ -9,7 +9,9 @@ export default async function NewProductPage() {
   await requireAdmin();
   return (
     <div>
-      <Link href="/admin/products" className="text-sm text-text-faint hover:text-text">← Products</Link>
+      <Link href="/admin/products" className="text-sm text-text-faint hover:text-text">
+        ← Products
+      </Link>
       <h1 className="mt-2 font-display text-xl text-text">New product</h1>
       <ProductForm action={createProductAction} />
     </div>

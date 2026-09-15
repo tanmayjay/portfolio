@@ -25,16 +25,13 @@ export function SectionSeparator({ command, label, accentVar }: Props) {
     const el = ref.current;
     if (!el) return;
 
-    const io = new IntersectionObserver(
-      ([entry]) => setHighlight(entry.isIntersecting),
-      {
-        threshold: 0,
-        // Only the bottom ~15% of the viewport counts.
-        // Triggers when separator is near the bottom edge as its
-        // section scrolls out of view, and clears when it leaves.
-        rootMargin: '-85% 0px 0px 0px',
-      },
-    );
+    const io = new IntersectionObserver(([entry]) => setHighlight(entry.isIntersecting), {
+      threshold: 0,
+      // Only the bottom ~15% of the viewport counts.
+      // Triggers when separator is near the bottom edge as its
+      // section scrolls out of view, and clears when it leaves.
+      rootMargin: '-85% 0px 0px 0px',
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -60,13 +57,19 @@ export function SectionSeparator({ command, label, accentVar }: Props) {
             <span className="text-border">·</span>
             <span
               className="text-[11px] tracking-widest transition-colors duration-500"
-              style={{ color: highlight ? 'var(--sep-accent, var(--green))' : 'var(--sep-accent, var(--text-faint))' }}
+              style={{
+                color: highlight
+                  ? 'var(--sep-accent, var(--green))'
+                  : 'var(--sep-accent, var(--text-faint))',
+              }}
             >
               {label}
             </span>
           </>
         )}
-        <span className={`ml-1 inline-block h-3 w-px transition-colors duration-500 ${highlight ? 'bg-green' : 'bg-text-faint/40'}`} />
+        <span
+          className={`ml-1 inline-block h-3 w-px transition-colors duration-500 ${highlight ? 'bg-green' : 'bg-text-faint/40'}`}
+        />
       </span>
       <div
         className={`h-px flex-1 bg-gradient-to-l from-transparent via-border to-border transition-all duration-500 ${highlight ? 'opacity-80 via-green/40' : 'opacity-60'}`}

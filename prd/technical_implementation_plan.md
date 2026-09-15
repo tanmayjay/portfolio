@@ -8,7 +8,7 @@ Supabase PostgreSQL/Auth/Storage + Vercel + GitHub
 **Target:** Production-ready personal portfolio, blog, and private admin
 CMS
 
-------------------------------------------------------------------------
+---
 
 # 1. Technical Decisions
 
@@ -64,7 +64,7 @@ Use Supabase Storage initially.
 
 Buckets:
 
-``` text
+```text
 avatars
 project-images
 blog-images
@@ -86,7 +86,7 @@ GitHub is the source of truth.
 
 Deployment flow:
 
-``` text
+```text
 Local
   ↓
 Git
@@ -98,13 +98,13 @@ Vercel Preview
 Production
 ```
 
-------------------------------------------------------------------------
+---
 
 # 2. Repository Structure
 
 Recommended structure:
 
-``` text
+```text
 portfolio/
 ├── .github/
 │   └── workflows/
@@ -226,7 +226,7 @@ Keep domain logic out of page components.
 A page should orchestrate data retrieval and rendering; reusable
 business/data logic belongs under `features/` and `lib/`.
 
-------------------------------------------------------------------------
+---
 
 # 3. Dependency Plan
 
@@ -234,7 +234,7 @@ Initial dependencies should be kept intentionally small.
 
 Core:
 
-``` text
+```text
 next
 react
 react-dom
@@ -244,20 +244,20 @@ tailwindcss
 
 Supabase:
 
-``` text
+```text
 @supabase/ssr
 @supabase/supabase-js
 ```
 
 Validation:
 
-``` text
+```text
 zod
 ```
 
 Blog rendering:
 
-``` text
+```text
 react-markdown
 remark-gfm
 rehype-sanitize
@@ -267,7 +267,7 @@ embla-carousel-react
 
 Potential UI primitives:
 
-``` text
+```text
 lucide-react
 ```
 
@@ -278,7 +278,7 @@ CRUD screens.
 For the editor, start with Markdown rather than immediately introducing
 a heavy rich-text editor.
 
-------------------------------------------------------------------------
+---
 
 # 4. Database Implementation
 
@@ -288,7 +288,7 @@ Never create production schema manually without recording it.
 
 Use Supabase migrations:
 
-``` text
+```text
 supabase/migrations/
     001_initial_schema.sql
     002_rls_policies.sql
@@ -304,7 +304,7 @@ Use UUID primary keys.
 
 Recommended:
 
-``` sql
+```sql
 id uuid primary key default gen_random_uuid()
 ```
 
@@ -312,14 +312,14 @@ id uuid primary key default gen_random_uuid()
 
 Use:
 
-``` sql
+```sql
 created_at timestamptz not null default now()
 updated_at timestamptz not null default now()
 ```
 
 Add an update trigger where appropriate.
 
-------------------------------------------------------------------------
+---
 
 # 5. Refined Database Schema
 
@@ -329,7 +329,7 @@ The PRD schema should be slightly refined before implementation.
 
 One-row logical singleton.
 
-``` text
+```text
 id
 name
 headline
@@ -352,7 +352,7 @@ Add a constraint or application rule so only one profile record exists.
 
 ## experiences
 
-``` text
+```text
 id
 company
 position
@@ -378,7 +378,7 @@ Validation:
 
 ## education
 
-``` text
+```text
 id
 institution
 degree
@@ -395,7 +395,7 @@ updated_at
 
 ## skills
 
-``` text
+```text
 id
 name
 category
@@ -412,7 +412,7 @@ need management.
 
 ## projects
 
-``` text
+```text
 id
 title
 slug
@@ -434,7 +434,7 @@ Add a unique index on `slug`.
 
 ## services
 
-``` text
+```text
 id
 title
 slug
@@ -453,7 +453,7 @@ Unique `slug`.
 
 ## products
 
-``` text
+```text
 id
 title
 slug
@@ -475,7 +475,7 @@ lightweight rather than blog-like.
 
 ## posts
 
-``` text
+```text
 id
 title
 slug
@@ -494,14 +494,14 @@ updated_at
 
 Add:
 
-``` text
+```text
 unique(slug)
 check(status)
 ```
 
 Use a constrained status:
 
-``` text
+```text
 draft
 published
 archived
@@ -509,7 +509,7 @@ archived
 
 ## categories
 
-``` text
+```text
 id
 name
 slug
@@ -522,7 +522,7 @@ Unique slug.
 
 ## tags
 
-``` text
+```text
 id
 name
 slug
@@ -534,33 +534,33 @@ Unique slug.
 
 ## post_categories
 
-``` text
+```text
 post_id
 category_id
 ```
 
 Composite primary key:
 
-``` text
+```text
 (post_id, category_id)
 ```
 
 ## post_tags
 
-``` text
+```text
 post_id
 tag_id
 ```
 
 Composite primary key:
 
-``` text
+```text
 (post_id, tag_id)
 ```
 
 ## certifications
 
-``` text
+```text
 id
 name
 issuer
@@ -576,7 +576,7 @@ updated_at
 
 ## contact_messages
 
-``` text
+```text
 id
 name
 email
@@ -588,7 +588,7 @@ created_at
 
 Status:
 
-``` text
+```text
 new
 read
 replied
@@ -599,7 +599,7 @@ archived
 
 Singleton configuration record:
 
-``` text
+```text
 id
 site_name
 site_description
@@ -612,7 +612,7 @@ updated_at
 
 ## navigation_items
 
-``` text
+```text
 id
 label
 href
@@ -630,7 +630,7 @@ updated_at
 
 Singleton design-token record:
 
-``` text
+```text
 id
 bg_base
 accent_about
@@ -647,7 +647,7 @@ green range.
 
 Map the values to CSS custom properties:
 
-``` css
+```css
 --bg-base
 --accent-about
 --accent-experience
@@ -661,7 +661,7 @@ Do not construct dynamic Tailwind classes from database colors.
 
 ## cv_settings
 
-``` text
+```text
 id
 title
 subtitle
@@ -675,13 +675,13 @@ updated_at
 
 The public CV is `/cv`, server-rendered and crawlable.
 
-------------------------------------------------------------------------
+---
 
 # 6. Indexing Strategy
 
 Initial indexes:
 
-``` text
+```text
 posts.slug
 posts.status
 posts.published_at
@@ -720,7 +720,7 @@ navigation_items.is_visible
 
 For blog listing:
 
-``` sql
+```sql
 where status = 'published'
 order by published_at desc
 ```
@@ -730,7 +730,7 @@ later warrants it.
 
 Do not prematurely optimize.
 
-------------------------------------------------------------------------
+---
 
 # 7. Row Level Security
 
@@ -762,7 +762,7 @@ Public users can read:
 
 Public users should have:
 
-``` text
+```text
 NO direct INSERT
 NO direct UPDATE
 NO direct DELETE
@@ -777,7 +777,7 @@ contact-message operations.
 
 Preferred implementation:
 
-``` text
+```text
 Public form
    ↓
 Next.js Server Action
@@ -806,13 +806,13 @@ later support more than one role.
 Create an authorization abstraction now, even if it initially returns
 one admin role.
 
-------------------------------------------------------------------------
+---
 
 # 8. Authentication Architecture
 
 ## Login
 
-``` text
+```text
 /admin/login
       ↓
 Supabase Auth
@@ -833,7 +833,7 @@ boundary.
 
 Every sensitive Server Action should verify:
 
-``` text
+```text
 authenticated
 +
 authorized
@@ -849,13 +849,13 @@ Use Supabase’s password-reset flow.
 
 No public signup page.
 
-------------------------------------------------------------------------
+---
 
 # 9. Authorization Abstraction
 
 Create:
 
-``` text
+```text
 src/lib/auth/
     get-current-user.ts
     require-auth.ts
@@ -864,7 +864,7 @@ src/lib/auth/
 
 Conceptually:
 
-``` text
+```text
 requireAdmin()
     ↓
 Get authenticated user
@@ -879,7 +879,7 @@ All admin mutations should call this before modifying data.
 This prevents security logic from being duplicated throughout the
 application.
 
-------------------------------------------------------------------------
+---
 
 # 10. Data Access Layer
 
@@ -889,7 +889,7 @@ Create domain-level functions.
 
 Example:
 
-``` text
+```text
 src/features/posts/
     queries.ts
     mutations.ts
@@ -899,7 +899,7 @@ src/features/posts/
 
 Queries:
 
-``` text
+```text
 getPublishedPosts()
 getPublishedPostBySlug()
 getAdminPosts()
@@ -908,7 +908,7 @@ getPostById()
 
 Mutations:
 
-``` text
+```text
 createPost()
 updatePost()
 publishPost()
@@ -919,13 +919,13 @@ deletePost()
 
 The same pattern applies to projects, experience, skills, etc.
 
-------------------------------------------------------------------------
+---
 
 # 11. Server Actions vs Route Handlers
 
 Use **Server Actions** for admin mutations where practical:
 
-``` text
+```text
 createPost()
 updatePost()
 deletePost()
@@ -936,7 +936,7 @@ Use Route Handlers only when an HTTP endpoint is genuinely useful.
 
 Examples where Route Handlers may make sense:
 
-``` text
+```text
 /api/contact
 /api/revalidate
 ```
@@ -946,7 +946,7 @@ Do not create REST endpoints simply because a database exists.
 For a single Next.js application, Server Actions keep the architecture
 simpler.
 
-------------------------------------------------------------------------
+---
 
 # 12. Public Data Fetching
 
@@ -954,7 +954,7 @@ Public pages should primarily use Server Components.
 
 Example:
 
-``` text
+```text
 Blog page
    ↓
 Server Component
@@ -976,7 +976,7 @@ Benefits:
 - Better security.
 - Simpler code.
 
-------------------------------------------------------------------------
+---
 
 # 13. Caching and Revalidation
 
@@ -995,7 +995,7 @@ Admin pages should use dynamic/private rendering.
 
 After a mutation:
 
-``` text
+```text
 Admin publishes post
        ↓
 Database update
@@ -1009,7 +1009,7 @@ Public page reflects change
 The exact cache APIs should be selected according to the current Next.js
 version during implementation.
 
-------------------------------------------------------------------------
+---
 
 # 14. Blog Implementation
 
@@ -1017,13 +1017,13 @@ version during implementation.
 
 Store Markdown in the database:
 
-``` text
+```text
 posts.content
 ```
 
 Example:
 
-``` markdown
+```markdown
 # Building My First AI Tool
 
 This is the introduction.
@@ -1039,7 +1039,7 @@ This is the introduction.
 
 Render with:
 
-``` text
+```text
 react-markdown
 remark-gfm
 rehype-sanitize
@@ -1055,7 +1055,7 @@ Automatically generate a slug from title.
 
 Example:
 
-``` text
+```text
 Building AI Tools in 2026
         ↓
 building-ai-tools-in-2026
@@ -1076,20 +1076,20 @@ Admin should be able to preview draft content.
 
 Preferred approach:
 
-``` text
+```text
 /admin/posts/[id]/preview
 ```
 
 The preview route must be protected and must never expose drafts through
 public routes.
 
-------------------------------------------------------------------------
+---
 
 # 15. Admin UI Architecture
 
 Use a persistent admin shell:
 
-``` text
+```text
 AdminLayout
 ├── Sidebar
 ├── Header
@@ -1098,7 +1098,7 @@ AdminLayout
 
 Sidebar:
 
-``` text
+```text
 Dashboard
 Profile
 Experience
@@ -1122,7 +1122,7 @@ Logout
 
 Use reusable CRUD components:
 
-``` text
+```text
 DataTable
 Form
 ConfirmDialog
@@ -1138,13 +1138,13 @@ Toast
 
 Avoid building each CRUD page from scratch.
 
-------------------------------------------------------------------------
+---
 
 # 16. CRUD Page Pattern
 
 Every admin collection should follow:
 
-``` text
+```text
 List
   ↓
 Create
@@ -1156,7 +1156,7 @@ Delete
 
 Example:
 
-``` text
+```text
 /admin/projects
 
 [New Project]
@@ -1175,7 +1175,7 @@ Forms should use schema validation.
 
 Recommended:
 
-``` text
+```text
 Zod schema
    ↓
 Client validation
@@ -1185,13 +1185,13 @@ Server validation
 
 Never rely solely on client-side validation.
 
-------------------------------------------------------------------------
+---
 
 # 17. Image Upload Architecture
 
 Recommended flow:
 
-``` text
+```text
 Admin selects image
        ↓
 Client validates type/size
@@ -1209,7 +1209,7 @@ Do not store image binaries inside PostgreSQL.
 
 Store:
 
-``` text
+```text
 storage_path
 ```
 
@@ -1217,7 +1217,7 @@ or the appropriate URL reference.
 
 Use predictable storage paths:
 
-``` text
+```text
 blog/{post-id}/featured.webp
 projects/{project-id}/cover.webp
 profile/avatar.webp
@@ -1226,13 +1226,13 @@ companies/{experience-id}/logo.webp
 
 Avoid orphaned files by deleting/replacing old files when appropriate.
 
-------------------------------------------------------------------------
+---
 
 # 18. Contact Form
 
 Flow:
 
-``` text
+```text
 Visitor
   ↓
 Contact form
@@ -1253,7 +1253,7 @@ Do not expose a database INSERT endpoint directly to anonymous browsers.
 Future email notification can be added without changing the public form
 contract.
 
-------------------------------------------------------------------------
+---
 
 # 19. SEO Implementation
 
@@ -1261,7 +1261,7 @@ Create a shared SEO utility.
 
 Example concept:
 
-``` text
+```text
 src/lib/seo/
     metadata.ts
     structured-data.ts
@@ -1279,7 +1279,7 @@ Each page should define:
 
 Blog pages should generate:
 
-``` text
+```text
 Article
 ```
 
@@ -1287,7 +1287,7 @@ structured data.
 
 Add:
 
-``` text
+```text
 src/app/sitemap.ts
 src/app/robots.ts
 ```
@@ -1300,13 +1300,13 @@ Sitemap should include:
 
 Never include:
 
-``` text
+```text
 /admin
 draft posts
 private pages
 ```
 
-------------------------------------------------------------------------
+---
 
 # 20. Design System
 
@@ -1328,7 +1328,7 @@ Before building pages, establish basic design tokens:
 
 Build shared components first:
 
-``` text
+```text
 Button
 Input
 Textarea
@@ -1343,7 +1343,7 @@ Skeleton
 
 Runtime theme tokens:
 
-``` css
+```css
 :root {
   --bg-base: #0d1117;
   --accent-about: #58a6ff;
@@ -1364,7 +1364,7 @@ The CTA green must be locked or validated to an allowed green range.
 Do not spend excessive time on animation before core functionality
 works.
 
-------------------------------------------------------------------------
+---
 
 # 21. Performance Strategy
 
@@ -1383,7 +1383,7 @@ Rules:
 
 Target from PRD:
 
-``` text
+```text
 Performance       90+
 SEO               95+
 Accessibility     90+
@@ -1393,7 +1393,7 @@ Best Practices    95+
 These are targets, not reasons to block useful functionality during
 early development.
 
-------------------------------------------------------------------------
+---
 
 # 22. Testing Strategy
 
@@ -1422,7 +1422,7 @@ Test:
 
 Critical flows:
 
-``` text
+```text
 Admin login
 Create project
 Edit project
@@ -1442,20 +1442,20 @@ Change message status
 Use Playwright for end-to-end tests if the project needs automated
 browser coverage.
 
-------------------------------------------------------------------------
+---
 
 # 23. Development Environments
 
 Minimum:
 
-``` text
+```text
 Development
 Production
 ```
 
 Recommended:
 
-``` text
+```text
 Local
 Preview
 Production
@@ -1466,13 +1466,13 @@ projects once the application becomes established.
 
 Do not experiment directly against production.
 
-------------------------------------------------------------------------
+---
 
 # 24. Environment Variables
 
 `.env.local`:
 
-``` text
+```text
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
@@ -1488,13 +1488,13 @@ Rules:
 - Never expose secrets in client components.
 - Configure production values in Vercel.
 
-------------------------------------------------------------------------
+---
 
 # 25. Git Workflow
 
 Recommended:
 
-``` text
+```text
 main
   ↓
 production
@@ -1502,7 +1502,7 @@ production
 
 For features:
 
-``` text
+```text
 feature/admin-projects
 feature/blog-editor
 feature/contact-form
@@ -1510,7 +1510,7 @@ feature/contact-form
 
 Workflow:
 
-``` text
+```text
 Create branch
     ↓
 Implement
@@ -1532,7 +1532,7 @@ Production
 
 Commit style should be consistent:
 
-``` text
+```text
 feat: add project management
 feat: add blog publishing
 fix: prevent draft posts from public queries
@@ -1540,13 +1540,13 @@ refactor: extract post data access
 docs: update setup instructions
 ```
 
-------------------------------------------------------------------------
+---
 
 # 26. CI Checks
 
 GitHub CI should eventually run:
 
-``` text
+```text
 npm install
 npm run lint
 npm run typecheck
@@ -1556,7 +1556,7 @@ npm run build
 
 A pull request should not merge if required checks fail.
 
-------------------------------------------------------------------------
+---
 
 # 27. Implementation Sequence
 
@@ -1576,7 +1576,7 @@ Tasks:
 
 **Exit criteria:** Basic Next.js application is live on a Vercel URL.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 1 — Foundation
 
@@ -1595,7 +1595,7 @@ Tasks:
 **Exit criteria:** Application foundation is stable and ready for
 feature development.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 2 — Database
 
@@ -1613,7 +1613,7 @@ Tasks:
 **Exit criteria:** Database schema can be recreated from migrations and
 seeded locally/development.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 3 — Authentication
 
@@ -1631,7 +1631,7 @@ Tasks:
 **Exit criteria:** Unauthenticated users cannot access admin
 functionality.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 4 — Public Portfolio
 
@@ -1649,7 +1649,7 @@ Implement in this order:
 
 **Exit criteria:** Complete portfolio is usable without the blog.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 5 — Admin Portfolio CMS
 
@@ -1669,7 +1669,7 @@ Implement:
 
 Each should have:
 
-``` text
+```text
 List
 Create
 Edit
@@ -1683,7 +1683,7 @@ Empty state
 **Exit criteria:** Portfolio content can be managed without touching
 code.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 6 — Blog
 
@@ -1708,7 +1708,7 @@ Implement:
 
 **Exit criteria:** Complete end-to-end blog publishing workflow works.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 7 — Media
 
@@ -1725,7 +1725,7 @@ Implement:
 **Exit criteria:** Admin can manage required media without external
 manual uploads.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 8 — Contact Management
 
@@ -1740,7 +1740,7 @@ Implement:
 
 **Exit criteria:** Contact flow works securely end-to-end.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 9 — Production Hardening
 
@@ -1763,13 +1763,13 @@ Tasks:
 
 **Exit criteria:** Application is production-ready.
 
-------------------------------------------------------------------------
+---
 
 ## Milestone 10 — Custom Domain
 
 After production is stable:
 
-``` text
+```text
 Hostinger domain
        ↓
 Vercel custom domain
@@ -1781,14 +1781,14 @@ HTTPS
 
 Verify:
 
-``` text
+```text
 https://yourdomain.com
 https://www.yourdomain.com
 ```
 
 Choose one canonical domain and redirect the other.
 
-------------------------------------------------------------------------
+---
 
 # 28. Suggested First Sprint
 
@@ -1796,7 +1796,7 @@ Do not start by implementing every PRD requirement.
 
 Sprint 1 should be:
 
-``` text
+```text
 [ ] Create GitHub repo
 [ ] Create Next.js project
 [ ] Configure TypeScript
@@ -1815,7 +1815,7 @@ Goal:
 
 Sprint 2:
 
-``` text
+```text
 [ ] Create Supabase project
 [ ] Create initial schema
 [ ] Configure Supabase SSR
@@ -1825,7 +1825,7 @@ Sprint 2:
 
 Sprint 3:
 
-``` text
+```text
 [ ] Supabase Auth
 [ ] Admin login
 [ ] Protected admin layout
@@ -1834,7 +1834,7 @@ Sprint 3:
 
 Sprint 4:
 
-``` text
+```text
 [ ] Project CRUD
 [ ] Experience CRUD
 [ ] Profile CRUD
@@ -1842,7 +1842,7 @@ Sprint 4:
 
 Sprint 5:
 
-``` text
+```text
 [ ] Blog
 [ ] Markdown editor
 [ ] Draft/publish workflow
@@ -1851,7 +1851,7 @@ Sprint 5:
 
 Then media, contact, SEO/performance hardening, and domain.
 
-------------------------------------------------------------------------
+---
 
 # 29. Definition of Technical Completion
 
@@ -1884,7 +1884,7 @@ The implementation is technically complete when:
 - Mobile layout is usable.
 - Lighthouse targets are reasonably achieved.
 
-------------------------------------------------------------------------
+---
 
 # 30. Architectural Principles
 
@@ -1919,7 +1919,7 @@ Avoid a giant `utils.ts` or giant server-action file.
 
 Start with:
 
-``` text
+```text
 Next.js
 +
 Supabase
@@ -1929,13 +1929,13 @@ Vercel
 
 Add other infrastructure only when needed.
 
-------------------------------------------------------------------------
+---
 
 # 31. Future-Proofing
 
 The architecture should allow future additions without major rewrites:
 
-``` text
+```text
 Current
 Next.js
 Supabase
@@ -1957,11 +1957,11 @@ The most important future-proofing decision is keeping domain logic
 separated from UI and keeping database access behind feature-level
 functions.
 
-------------------------------------------------------------------------
+---
 
 # 32. Final Technical Stack
 
-``` text
+```text
 Language
 └── TypeScript
 
@@ -2010,7 +2010,7 @@ Infrastructure cost target
 
 # 33. Recommended Build Order in One View
 
-``` text
+```text
                     ┌──────────────────────┐
                     │ 1. Accounts          │
                     │ GitHub/Vercel/       │

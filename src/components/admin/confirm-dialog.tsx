@@ -43,7 +43,13 @@ export function ConfirmDialog({
           <Button variant="ghost" size="sm" onClick={() => setOpen(false)} disabled={pending}>
             Cancel
           </Button>
-          <Button variant="primary" size="sm" onClick={handleConfirm} disabled={pending} className="bg-red-600 hover:bg-red-700 text-white">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={handleConfirm}
+            disabled={pending}
+            className="bg-red-600 hover:bg-red-700 text-white"
+          >
             {pending ? 'Deleting…' : confirmLabel}
           </Button>
         </div>

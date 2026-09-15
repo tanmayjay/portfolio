@@ -2,7 +2,7 @@
 
 **Software Engineer — WordPress, WooCommerce & Full-Stack (PHP / JavaScript)**
 
-Dhaka, Bangladesh  •  \+8801635163278  •  jktanmay@gmail.com  •  linkedin.com/in/ijtanmay  •  github.com/tanmayjay
+Dhaka, Bangladesh • \+8801635163278 • jktanmay@gmail.com • linkedin.com/in/ijtanmay • github.com/tanmayjay
 
 **PROFESSIONAL SUMMARY**
 
@@ -12,47 +12,47 @@ Software engineer with over 6 years of experience building scalable PHP and Java
 
 **Full Stack Developer — OptinMonster (Awesome Motive, Inc.)**
 
-*Remote – West Palm Beach, FL, USA  |  Apr 2023 – Aug 2026*
+_Remote – West Palm Beach, FL, USA | Apr 2023 – Aug 2026_
 
-•  Architect and release core features end-to-end across the OptinMonster WordPress/WooCommerce platform (1M+ active users), spanning custom PHP REST endpoints, WooCommerce hooks, and React-based Gutenberg admin UI.
+• Architect and release core features end-to-end across the OptinMonster WordPress/WooCommerce platform (1M+ active users), spanning custom PHP REST endpoints, WooCommerce hooks, and React-based Gutenberg admin UI.
 
-•  Co-led the end-to-end rebuild of optinmonster.com on a Gutenberg-based Full Site Editing (FSE) WordPress theme, developing a supporting core plugin and backend architecture to power the company's main marketing site.
+• Co-led the end-to-end rebuild of optinmonster.com on a Gutenberg-based Full Site Editing (FSE) WordPress theme, developing a supporting core plugin and backend architecture to power the company's main marketing site.
 
-•  Architected and built AI Campaigns and Brand Magic features, allowing the product to scan user sites for branding elements (colors, fonts, identity) and dynamically generate on-brand campaign assets.
+• Architected and built AI Campaigns and Brand Magic features, allowing the product to scan user sites for branding elements (colors, fonts, identity) and dynamically generate on-brand campaign assets.
 
-•  Engineered the Multiple Campaign Views feature utilizing React and WordPress REST API, eliminating legacy limits to enable unlimited views per campaign.
+• Engineered the Multiple Campaign Views feature utilizing React and WordPress REST API, eliminating legacy limits to enable unlimited views per campaign.
 
-•  Led the migration of the Account Dashboard and Campaign Analytics to Vue 3 (TypeScript, Vite, Pinia), implementing performant CSV exports for 20,000+ data rows.
+• Led the migration of the Account Dashboard and Campaign Analytics to Vue 3 (TypeScript, Vite, Pinia), implementing performant CSV exports for 20,000+ data rows.
 
-•  Developed high-performance multi-condition filtering and sorting mechanisms optimized for accounts managing 5,000+ active campaigns.
+• Developed high-performance multi-condition filtering and sorting mechanisms optimized for accounts managing 5,000+ active campaigns.
 
-•  Maintained third-party payment integrations and automated CI/CD workflows using GitHub Actions, Playwright E2E tests, and staging automation to ensure high-frequency release stability.
+• Maintained third-party payment integrations and automated CI/CD workflows using GitHub Actions, Playwright E2E tests, and staging automation to ensure high-frequency release stability.
 
-•  Actively conduct code reviews, mentor peers, and collaborate asynchronously with a global engineering team.
+• Actively conduct code reviews, mentor peers, and collaborate asynchronously with a global engineering team.
 
 **Software Engineer — Dokan Multivendor Marketplace (weDevs)**
 
-*Dhaka, Bangladesh  |  Jul 2021 – Mar 2023*
+_Dhaka, Bangladesh | Jul 2021 – Mar 2023_
 
-•  Served as lead developer for the Dokan Stripe Express integration, building custom checkout flows and backend payment processing via Stripe Connect for marketplace vendors.
+• Served as lead developer for the Dokan Stripe Express integration, building custom checkout flows and backend payment processing via Stripe Connect for marketplace vendors.
 
-•  Maintained core features for Dokan Multivendor Marketplace, ensuring backward compatibility across diverse WordPress and WooCommerce engine versions.
+• Maintained core features for Dokan Multivendor Marketplace, ensuring backward compatibility across diverse WordPress and WooCommerce engine versions.
 
-•  Developed custom REST API endpoints, hooks, and filters tailored to complex marketplace and vendor management workflows.
+• Developed custom REST API endpoints, hooks, and filters tailored to complex marketplace and vendor management workflows.
 
 **Software Engineer & Team Lead — WP ERP (weDevs)**
 
-*Dhaka, Bangladesh  |  Jan 2021 – Jun 2021*
+_Dhaka, Bangladesh | Jan 2021 – Jun 2021_
 
-•  Promoted to Team Lead of the Accounting module; directed sprint planning, code quality, release schedules, and developer tasks.
+• Promoted to Team Lead of the Accounting module; directed sprint planning, code quality, release schedules, and developer tasks.
 
-•  Designed core modules using object-oriented PHP, REST endpoints, and automated test coverage via PHPUnit for critical financial calculations.
+• Designed core modules using object-oriented PHP, REST endpoints, and automated test coverage via PHPUnit for critical financial calculations.
 
 **Junior Software Engineer — WP ERP (weDevs)**
 
-*Dhaka, Bangladesh  |  Jun 2020 – Dec 2020*
+_Dhaka, Bangladesh | Jun 2020 – Dec 2020_
 
-•  Contributed to core CRM, HRM, and Accounting backend feature development and REST endpoint integrations, earning rapid promotion to Team Lead within 7 months.
+• Contributed to core CRM, HRM, and Accounting backend feature development and REST endpoint integrations, earning rapid promotion to Team Lead within 7 months.
 
 **TECHNICAL SKILLS**
 
@@ -70,6 +70,6 @@ Software engineer with over 6 years of experience building scalable PHP and Java
 
 **B.Sc. in Computer Science & Engineering**
 
-East West University  |  Dhaka, Bangladesh  •  2016 – 2019
+East West University | Dhaka, Bangladesh • 2016 – 2019
 
-•  Medha Lalon Scholarship recipient
+• Medha Lalon Scholarship recipient

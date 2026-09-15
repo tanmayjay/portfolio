@@ -23,11 +23,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const { createStaticClient } = await import('@/lib/supabase/static');
   const supabase = createStaticClient();
-    const { data: product } = await supabase
-      .from('products')
-      .select('title, slug, description, image_url')
-      .eq('slug', slug)
-      .maybeSingle();
+  const { data: product } = await supabase
+    .from('products')
+    .select('title, slug, description, image_url')
+    .eq('slug', slug)
+    .maybeSingle();
   if (!product) return { title: 'Product not found' };
   return {
     title: product.title,

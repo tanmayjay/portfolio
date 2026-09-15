@@ -15,9 +15,13 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!data) notFound();
   return (
     <div>
-      <Link href="/admin/products" className="text-sm text-text-faint hover:text-text">← Products</Link>
+      <Link href="/admin/products" className="text-sm text-text-faint hover:text-text">
+        ← Products
+      </Link>
       <h1 className="mt-2 font-display text-xl text-text">Edit product</h1>
-      <p className="mt-1 text-sm text-text-muted">{data.title} · {data.slug}</p>
+      <p className="mt-1 text-sm text-text-muted">
+        {data.title} · {data.slug}
+      </p>
       <ProductForm product={data} action={updateProductAction.bind(null, id)} />
     </div>
   );

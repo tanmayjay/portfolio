@@ -15,7 +15,9 @@ export default async function EditTagPage({ params }: { params: Promise<{ id: st
   if (!data) notFound();
   return (
     <div>
-      <Link href="/admin/categories" className="text-sm text-text-faint hover:text-text">← Tags</Link>
+      <Link href="/admin/categories" className="text-sm text-text-faint hover:text-text">
+        ← Tags
+      </Link>
       <h1 className="mt-2 font-display text-xl text-text">Edit tag</h1>
       <TagForm tag={data} action={updateTagAction.bind(null, id)} />
     </div>

@@ -23,7 +23,11 @@ function extFromMime(mime: string): string {
  * Server-only: upload after requireAdmin + validation.
  * Returns storage path (bucket/path) and public/signed URL handling.
  */
-export async function uploadToBucket(bucket: Bucket, pathPrefix: string, file: File): Promise<{ path: string; publicUrl: string | null }> {
+export async function uploadToBucket(
+  bucket: Bucket,
+  pathPrefix: string,
+  file: File,
+): Promise<{ path: string; publicUrl: string | null }> {
   await requireAdmin();
   const err = validateFile(bucket, file);
   if (err) throw new Error(err);

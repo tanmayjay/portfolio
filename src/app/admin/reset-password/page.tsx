@@ -21,9 +21,7 @@ export default async function ResetPasswordPage() {
           <AuthBrand siteName={siteName} />
         </div>
         <div className="rounded-xl border border-border bg-bg-card p-8 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)]">
-          <div className="font-display text-[22px] text-text">
-            Reset password
-          </div>
+          <div className="font-display text-[22px] text-text">Reset password</div>
           <p className="mt-1 text-[13.5px] text-text-muted">
             Enter your admin email and we will send a sign-in link.
           </p>

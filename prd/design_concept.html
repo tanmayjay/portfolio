@@ -1,768 +1,2127 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Portfolio — Concept D, full mockup</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#121214; --bg-raised:#17171a; --bg-card:#1b1b1e; --border:#232326;
-    --text:#f4f2ec; --text-dim:#e5e3dd; --text-muted:#a9a7a0; --text-faint:#6f6d68;
-    --green:#3ecf76; --green-ink:#0d1a12;
-    --about:#7d9c8a; --experience:#e0a458; --services:#6c8ee0; --products:#c97fd1; --blog:#5fb8c9;
-  }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html{ scroll-behavior:smooth; }
-  body{ background:var(--bg); color:var(--text-dim); font-family:Inter,sans-serif; font-size:15px; line-height:1.6; }
-  a{ color:inherit; }
-  h1,h2,h3,h4{ font-family:'Fraunces',serif; color:var(--text); font-weight:600; }
-  .wrap{ max-width:1100px; margin:0 auto; padding:0 40px; }
-  .eyebrow{ font-size:13px; margin-bottom:10px; }
-  section{ padding:88px 0; border-bottom:1px solid var(--border); }
+  <head>
+    <meta charset="UTF-8" />
+    <title>Portfolio — Concept D, full mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #121214;
+        --bg-raised: #17171a;
+        --bg-card: #1b1b1e;
+        --border: #232326;
+        --text: #f4f2ec;
+        --text-dim: #e5e3dd;
+        --text-muted: #a9a7a0;
+        --text-faint: #6f6d68;
+        --green: #3ecf76;
+        --green-ink: #0d1a12;
+        --about: #7d9c8a;
+        --experience: #e0a458;
+        --services: #6c8ee0;
+        --products: #c97fd1;
+        --blog: #5fb8c9;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text-dim);
+        font-family: Inter, sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+      a {
+        color: inherit;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: 'Fraunces', serif;
+        color: var(--text);
+        font-weight: 600;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 40px;
+      }
+      .eyebrow {
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+      section {
+        padding: 88px 0;
+        border-bottom: 1px solid var(--border);
+      }
 
-  /* ---- switcher (mockup navigation only, not part of the real site) ---- */
-  .switcher{ position:sticky; top:0; z-index:100; background:#0a0a0b; border-bottom:1px solid var(--border); display:flex; gap:0; font-family:'JetBrains Mono',monospace; font-size:12px; }
-  .switcher button{ background:none; border:none; color:var(--text-faint); padding:12px 18px; cursor:pointer; border-right:1px solid var(--border); }
-  .switcher button.active{ color:var(--green); background:var(--bg-raised); }
-  .page{ display:none; }
-  .page.active{ display:block; }
+      /* ---- switcher (mockup navigation only, not part of the real site) ---- */
+      .switcher {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: #0a0a0b;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 0;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+      }
+      .switcher button {
+        background: none;
+        border: none;
+        color: var(--text-faint);
+        padding: 12px 18px;
+        cursor: pointer;
+        border-right: 1px solid var(--border);
+      }
+      .switcher button.active {
+        color: var(--green);
+        background: var(--bg-raised);
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
 
-  /* ---- site nav ---- */
-  .nav{ display:flex; align-items:center; padding:26px 40px; max-width:1100px; margin:0 auto; }
-  .nav .mark{ font-family:'Fraunces',serif; font-size:19px; line-height:1; color:var(--text); display:flex; align-items:center; }
-  .nav .menu{ display:flex; align-items:center; gap:28px; margin-left:auto; font-size:13.5px; line-height:1; }
-  .nav .menu a{ color:var(--text-muted); text-decoration:none; display:inline-flex; align-items:center; }
-  .nav .menu a:hover{ color:var(--text); }
-  .nav .menu a.cv-link{ color:var(--text-dim); border:1px solid var(--border); padding:9px 18px; border-radius:100px; font-size:13.5px; }
+      /* ---- site nav ---- */
+      .nav {
+        display: flex;
+        align-items: center;
+        padding: 26px 40px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .nav .mark {
+        font-family: 'Fraunces', serif;
+        font-size: 19px;
+        line-height: 1;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+      }
+      .nav .menu {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        margin-left: auto;
+        font-size: 13.5px;
+        line-height: 1;
+      }
+      .nav .menu a {
+        color: var(--text-muted);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+      }
+      .nav .menu a:hover {
+        color: var(--text);
+      }
+      .nav .menu a.cv-link {
+        color: var(--text-dim);
+        border: 1px solid var(--border);
+        padding: 9px 18px;
+        border-radius: 100px;
+        font-size: 13.5px;
+      }
 
-  /* ---- buttons ---- */
-  .btn-primary{ background:var(--green); color:var(--green-ink); font-weight:600; font-size:14px; line-height:1; padding:13px 24px; border-radius:100px; border:none; display:inline-flex; align-items:center; cursor:pointer; }
-  .btn-ghost{ border:1px solid var(--border); color:var(--text-dim); font-size:14px; line-height:1; padding:12px 22px; border-radius:100px; display:inline-flex; align-items:center; text-decoration:none; }
+      /* ---- buttons ---- */
+      .btn-primary {
+        background: var(--green);
+        color: var(--green-ink);
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 1;
+        padding: 13px 24px;
+        border-radius: 100px;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+      }
+      .btn-ghost {
+        border: 1px solid var(--border);
+        color: var(--text-dim);
+        font-size: 14px;
+        line-height: 1;
+        padding: 12px 22px;
+        border-radius: 100px;
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+      }
 
-  /* ================= HOME ================= */
-  .hero{ position:relative; overflow:hidden; height:560px; border-bottom:1px solid var(--border); }
-  .hero-photo{ position:absolute; top:0; right:0; width:56%; height:560px;
-    background:
-      radial-gradient(circle at 50% 28%, rgba(255,255,255,.05) 0%, transparent 45%),
-      linear-gradient(135deg,#4a5a68 0%,#2c3742 45%,var(--bg) 100%);
-    -webkit-mask-image:linear-gradient(to left, black 40%, transparent 92%);
-            mask-image:linear-gradient(to left, black 40%, transparent 92%); z-index:0; }
-  .hero-photo::after{ content:''; position:absolute; inset:0; background:radial-gradient(circle at 68% 28%, rgba(62,207,118,.10), transparent 55%); mix-blend-mode:screen; }
-  .hero-silo{ position:absolute; right:9%; bottom:0; width:230px; height:437px; z-index:1; }
-  .hero-silo .head{ position:absolute; left:50%; top:0; transform:translateX(-50%); width:104px; height:104px; border-radius:50%; background:linear-gradient(160deg,#5a6d80 0%,#2c3742 100%); }
-  .hero-silo .shoulders{ position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:230px; height:76%; border-radius:50% 50% 0 0/34% 34% 0 0; background:linear-gradient(160deg,#4e6070 0%,#232b33 100%); }
-  .photo-note{ position:absolute; right:9%; bottom:-2px; transform:translateY(100%); margin-top:10px; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-faint); border:1px dashed var(--border); padding:6px 10px; border-radius:6px; background:rgba(0,0,0,.3); white-space:nowrap; z-index:3; }
-  .hero-body{ position:relative; z-index:2; padding:60px 40px 96px; max-width:1100px; margin:0 auto; }
-  .hero-inner{ max-width:560px; }
-  .hero-inner .role{ color:var(--about); font-size:14px; margin-bottom:18px; }
-  .hero-inner h1{ font-size:48px; line-height:1.15; }
-  .hero-inner p{ color:var(--text-muted); font-size:15.5px; margin-top:18px; max-width:460px; }
-  .hero-actions{ margin-top:30px; display:flex; gap:14px; align-items:center; }
-  .hero-socials{ display:flex; gap:16px; margin-top:28px; }
-  .hero-socials a{ color:var(--text-faint); display:inline-flex; transition:color .2s ease, transform .2s ease; }
-  .hero-socials a:hover{ color:var(--green); transform:translateY(-2px); }
-  .hero-socials svg{ width:19px; height:19px; }
+      /* ================= HOME ================= */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        height: 560px;
+        border-bottom: 1px solid var(--border);
+      }
+      .hero-photo {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 56%;
+        height: 560px;
+        background:
+          radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
+          linear-gradient(135deg, #4a5a68 0%, #2c3742 45%, var(--bg) 100%);
+        -webkit-mask-image: linear-gradient(to left, black 40%, transparent 92%);
+        mask-image: linear-gradient(to left, black 40%, transparent 92%);
+        z-index: 0;
+      }
+      .hero-photo::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 68% 28%, rgba(62, 207, 118, 0.1), transparent 55%);
+        mix-blend-mode: screen;
+      }
+      .hero-silo {
+        position: absolute;
+        right: 9%;
+        bottom: 0;
+        width: 230px;
+        height: 437px;
+        z-index: 1;
+      }
+      .hero-silo .head {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+        width: 104px;
+        height: 104px;
+        border-radius: 50%;
+        background: linear-gradient(160deg, #5a6d80 0%, #2c3742 100%);
+      }
+      .hero-silo .shoulders {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        width: 230px;
+        height: 76%;
+        border-radius: 50% 50% 0 0/34% 34% 0 0;
+        background: linear-gradient(160deg, #4e6070 0%, #232b33 100%);
+      }
+      .photo-note {
+        position: absolute;
+        right: 9%;
+        bottom: -2px;
+        transform: translateY(100%);
+        margin-top: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        color: var(--text-faint);
+        border: 1px dashed var(--border);
+        padding: 6px 10px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.3);
+        white-space: nowrap;
+        z-index: 3;
+      }
+      .hero-body {
+        position: relative;
+        z-index: 2;
+        padding: 60px 40px 96px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .hero-inner {
+        max-width: 560px;
+      }
+      .hero-inner .role {
+        color: var(--about);
+        font-size: 14px;
+        margin-bottom: 18px;
+      }
+      .hero-inner h1 {
+        font-size: 48px;
+        line-height: 1.15;
+      }
+      .hero-inner p {
+        color: var(--text-muted);
+        font-size: 15.5px;
+        margin-top: 18px;
+        max-width: 460px;
+      }
+      .hero-actions {
+        margin-top: 30px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .hero-socials {
+        display: flex;
+        gap: 16px;
+        margin-top: 28px;
+      }
+      .hero-socials a {
+        color: var(--text-faint);
+        display: inline-flex;
+        transition:
+          color 0.2s ease,
+          transform 0.2s ease;
+      }
+      .hero-socials a:hover {
+        color: var(--green);
+        transform: translateY(-2px);
+      }
+      .hero-socials svg {
+        width: 19px;
+        height: 19px;
+      }
 
-  /* ---- terminal intro ---- */
-  .terminal{ font-family:'JetBrains Mono',monospace; font-size:13.5px; margin-bottom:22px; min-height:44px; }
-  .term-row{ color:var(--green); }
-  .term-prompt{ color:var(--text-faint); margin-right:8px; }
-  .term-cmd{ color:var(--green); }
-  .term-cursor{ display:inline-block; color:var(--green); margin-left:2px; animation:blink 1s step-end infinite; }
-  .term-out{ color:var(--text-muted); margin-top:8px; }
-  @keyframes blink{ 50%{ opacity:0; } }
+      /* ---- terminal intro ---- */
+      .terminal {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13.5px;
+        margin-bottom: 22px;
+        min-height: 44px;
+      }
+      .term-row {
+        color: var(--green);
+      }
+      .term-prompt {
+        color: var(--text-faint);
+        margin-right: 8px;
+      }
+      .term-cmd {
+        color: var(--green);
+      }
+      .term-cursor {
+        display: inline-block;
+        color: var(--green);
+        margin-left: 2px;
+        animation: blink 1s step-end infinite;
+      }
+      .term-out {
+        color: var(--text-muted);
+        margin-top: 8px;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
 
-  /* ---- headline quote fade ---- */
-  #heroQuote{ transition:opacity .5s ease, transform .5s ease; }
-  #heroQuote.swap{ opacity:0; transform:translateY(6px); }
+      /* ---- headline quote fade ---- */
+      #heroQuote {
+        transition:
+          opacity 0.5s ease,
+          transform 0.5s ease;
+      }
+      #heroQuote.swap {
+        opacity: 0;
+        transform: translateY(6px);
+      }
 
-  /* ---- scroll reveal ---- */
-  [data-reveal]{ opacity:0; transform:translateY(22px); transition:opacity .6s ease, transform .6s ease; }
-  [data-reveal].revealed{ opacity:1; transform:translateY(0); }
-  .hero-socials{ opacity:0; animation:fadeIn .6s ease 2s forwards; }
-  @keyframes fadeIn{ to{ opacity:1; } }
-  @media (prefers-reduced-motion: reduce){
-    [data-reveal]{ opacity:1; transform:none; transition:none; }
-    #heroQuote{ transition:none; }
-    .term-cursor{ animation:none; }
-    .hero-socials{ opacity:1; animation:none; }
-  }
+      /* ---- scroll reveal ---- */
+      [data-reveal] {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+      [data-reveal].revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .hero-socials {
+        opacity: 0;
+        animation: fadeIn 0.6s ease 2s forwards;
+      }
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-reveal] {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+        #heroQuote {
+          transition: none;
+        }
+        .term-cursor {
+          animation: none;
+        }
+        .hero-socials {
+          opacity: 1;
+          animation: none;
+        }
+      }
 
-  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:36px; }
-  .section-head h2{ font-size:28px; }
-  .section-head .view-all{ font-size:13.5px; color:var(--text-muted); text-decoration:none; }
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 36px;
+      }
+      .section-head h2 {
+        font-size: 28px;
+      }
+      .section-head .view-all {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        text-decoration: none;
+      }
 
-  #about .eyebrow{ color:var(--about); }
-  .about-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:56px; align-items:start; }
-  .about-grid p{ color:var(--text-muted); margin-bottom:14px; max-width:520px; }
-  .skill-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-  .skill-tags span{ font-family:'JetBrains Mono',monospace; font-size:12px; padding:6px 11px; background:var(--bg-raised); border:1px solid var(--border); border-radius:6px; color:var(--text-muted); }
+      #about .eyebrow {
+        color: var(--about);
+      }
+      .about-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 56px;
+        align-items: start;
+      }
+      .about-grid p {
+        color: var(--text-muted);
+        margin-bottom: 14px;
+        max-width: 520px;
+      }
+      .skill-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .skill-tags span {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        padding: 6px 11px;
+        background: var(--bg-raised);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text-muted);
+      }
 
-  #experience .eyebrow{ color:var(--experience); }
-  .timeline{ position:relative; padding-left:26px; }
-  .timeline::before{ content:''; position:absolute; left:5px; top:6px; bottom:6px; width:1px; background:var(--border); }
-  .t-item{ position:relative; padding-bottom:36px; }
-  .t-item:last-child{ padding-bottom:0; }
-  .t-item::before{ content:''; position:absolute; left:-26px; top:5px; width:9px; height:9px; border-radius:50%; background:var(--experience); }
-  .t-item .role-line{ display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
-  .t-item h4{ font-size:17px; }
-  .t-item .period{ font-size:12.5px; color:var(--text-faint); font-family:'JetBrains Mono',monospace; white-space:nowrap; }
-  .t-item .company{ color:var(--experience); font-size:13.5px; margin-top:2px; }
-  .t-item p{ color:var(--text-muted); font-size:14px; margin-top:10px; max-width:640px; }
+      #experience .eyebrow {
+        color: var(--experience);
+      }
+      .timeline {
+        position: relative;
+        padding-left: 26px;
+      }
+      .timeline::before {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 6px;
+        bottom: 6px;
+        width: 1px;
+        background: var(--border);
+      }
+      .t-item {
+        position: relative;
+        padding-bottom: 36px;
+      }
+      .t-item:last-child {
+        padding-bottom: 0;
+      }
+      .t-item::before {
+        content: '';
+        position: absolute;
+        left: -26px;
+        top: 5px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--experience);
+      }
+      .t-item .role-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .t-item h4 {
+        font-size: 17px;
+      }
+      .t-item .period {
+        font-size: 12.5px;
+        color: var(--text-faint);
+        font-family: 'JetBrains Mono', monospace;
+        white-space: nowrap;
+      }
+      .t-item .company {
+        color: var(--experience);
+        font-size: 13.5px;
+        margin-top: 2px;
+      }
+      .t-item p {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin-top: 10px;
+        max-width: 640px;
+      }
 
-  #services .eyebrow{ color:var(--services); }
-  .card-grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-  .service-card{ background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:26px; border-top:2px solid var(--services); }
-  .service-card h4{ font-size:16.5px; margin-bottom:8px; }
-  .service-card p{ color:var(--text-muted); font-size:13.5px; }
+      #services .eyebrow {
+        color: var(--services);
+      }
+      .card-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .service-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 26px;
+        border-top: 2px solid var(--services);
+      }
+      .service-card h4 {
+        font-size: 16.5px;
+        margin-bottom: 8px;
+      }
+      .service-card p {
+        color: var(--text-muted);
+        font-size: 13.5px;
+      }
 
-  #products .eyebrow{ color:var(--products); }
-  .card-grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-  .product-card{ background:var(--bg-card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
-  .product-thumb{ height:150px; background:linear-gradient(135deg, rgba(201,127,209,.18), var(--bg-raised)); }
-  .product-body{ padding:22px 24px; }
-  .product-body .status{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--products); margin-bottom:8px; }
-  .product-body h4{ font-size:16px; margin-bottom:6px; }
-  .product-body p{ color:var(--text-muted); font-size:13.5px; }
+      #products .eyebrow {
+        color: var(--products);
+      }
+      .card-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .product-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .product-thumb {
+        height: 150px;
+        background: linear-gradient(135deg, rgba(201, 127, 209, 0.18), var(--bg-raised));
+      }
+      .product-body {
+        padding: 22px 24px;
+      }
+      .product-body .status {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        color: var(--products);
+        margin-bottom: 8px;
+      }
+      .product-body h4 {
+        font-size: 16px;
+        margin-bottom: 6px;
+      }
+      .product-body p {
+        color: var(--text-muted);
+        font-size: 13.5px;
+      }
 
-  #blog .eyebrow{ color:var(--blog); }
-  .slider{ display:flex; gap:18px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
-  .slider::-webkit-scrollbar{ display:none; }
-  .post-card{ flex:0 0 300px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
-  .post-thumb{ height:140px; background:linear-gradient(135deg, rgba(95,184,201,.18), var(--bg-raised)); }
-  .post-body{ padding:20px 22px; }
-  .post-body .cat{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--blog); margin-bottom:8px; }
-  .post-body h4{ font-size:15.5px; line-height:1.4; margin-bottom:8px; }
-  .post-body .meta{ font-size:11.5px; color:var(--text-faint); }
+      #blog .eyebrow {
+        color: var(--blog);
+      }
+      .slider {
+        display: flex;
+        gap: 18px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        scrollbar-width: none;
+      }
+      .slider::-webkit-scrollbar {
+        display: none;
+      }
+      .post-card {
+        flex: 0 0 300px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .post-thumb {
+        height: 140px;
+        background: linear-gradient(135deg, rgba(95, 184, 201, 0.18), var(--bg-raised));
+      }
+      .post-body {
+        padding: 20px 22px;
+      }
+      .post-body .cat {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        color: var(--blog);
+        margin-bottom: 8px;
+      }
+      .post-body h4 {
+        font-size: 15.5px;
+        line-height: 1.4;
+        margin-bottom: 8px;
+      }
+      .post-body .meta {
+        font-size: 11.5px;
+        color: var(--text-faint);
+      }
 
-  .cta-band{ background:var(--bg-raised); text-align:center; padding:80px 40px; border-bottom:1px solid var(--border); }
-  .cta-band h2{ font-size:30px; max-width:520px; margin:0 auto 16px; }
-  .cta-band p{ color:var(--text-muted); margin-bottom:28px; }
+      .cta-band {
+        background: var(--bg-raised);
+        text-align: center;
+        padding: 80px 40px;
+        border-bottom: 1px solid var(--border);
+      }
+      .cta-band h2 {
+        font-size: 30px;
+        max-width: 520px;
+        margin: 0 auto 16px;
+      }
+      .cta-band p {
+        color: var(--text-muted);
+        margin-bottom: 28px;
+      }
 
-  footer{ padding:48px 40px; display:flex; justify-content:space-between; align-items:center; max-width:1100px; margin:0 auto; font-size:13px; color:var(--text-faint); }
-  footer .socials{ display:flex; gap:18px; }
+      footer {
+        padding: 48px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1100px;
+        margin: 0 auto;
+        font-size: 13px;
+        color: var(--text-faint);
+      }
+      footer .socials {
+        display: flex;
+        gap: 18px;
+      }
 
-  /* ================= BLOG LISTING ================= */
-  .page-header{ padding:64px 0 44px; border-bottom:1px solid var(--border); }
-  .page-header .eyebrow{ color:var(--blog); }
-  .page-header h1{ font-size:38px; }
-  .filters{ display:flex; gap:10px; margin-top:26px; flex-wrap:wrap; }
-  .filters span{ font-size:12.5px; padding:7px 14px; border:1px solid var(--border); border-radius:100px; color:var(--text-muted); }
-  .filters span.active{ color:var(--bg); background:var(--blog); border-color:var(--blog); }
-  .blog-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; padding:56px 0; }
-  .blog-grid .post-card{ flex:none; }
-  .pagination{ display:flex; justify-content:center; gap:8px; padding-bottom:60px; font-family:'JetBrains Mono',monospace; font-size:13px; }
-  .pagination span{ width:34px; height:34px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:6px; color:var(--text-muted); }
-  .pagination span.active{ color:var(--bg); background:var(--blog); border-color:var(--blog); }
+      /* ================= BLOG LISTING ================= */
+      .page-header {
+        padding: 64px 0 44px;
+        border-bottom: 1px solid var(--border);
+      }
+      .page-header .eyebrow {
+        color: var(--blog);
+      }
+      .page-header h1 {
+        font-size: 38px;
+      }
+      .filters {
+        display: flex;
+        gap: 10px;
+        margin-top: 26px;
+        flex-wrap: wrap;
+      }
+      .filters span {
+        font-size: 12.5px;
+        padding: 7px 14px;
+        border: 1px solid var(--border);
+        border-radius: 100px;
+        color: var(--text-muted);
+      }
+      .filters span.active {
+        color: var(--bg);
+        background: var(--blog);
+        border-color: var(--blog);
+      }
+      .blog-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        padding: 56px 0;
+      }
+      .blog-grid .post-card {
+        flex: none;
+      }
+      .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        padding-bottom: 60px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+      }
+      .pagination span {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text-muted);
+      }
+      .pagination span.active {
+        color: var(--bg);
+        background: var(--blog);
+        border-color: var(--blog);
+      }
 
-  /* ================= SINGLE POST ================= */
-  .breadcrumb{ padding:28px 0 0; font-size:12.5px; color:var(--text-faint); }
-  .breadcrumb a{ text-decoration:none; color:var(--text-faint); }
-  .post-header{ padding:26px 0 40px; max-width:720px; }
-  .post-header .cat{ color:var(--blog); font-size:13px; margin-bottom:14px; }
-  .post-header h1{ font-size:36px; line-height:1.25; }
-  .post-header .meta{ margin-top:18px; color:var(--text-faint); font-size:13px; display:flex; gap:14px; }
-  .post-hero-img{ height:340px; border-radius:12px; background:linear-gradient(135deg, rgba(95,184,201,.16), var(--bg-raised)); margin-bottom:48px; }
-  .article{ max-width:680px; margin:0 auto; }
-  .article p{ color:var(--text-dim); margin-bottom:20px; font-size:15.5px; }
-  .article h3{ font-size:22px; margin:36px 0 14px; }
-  .article code.block{ display:block; background:var(--bg-raised); border:1px solid var(--border); border-radius:8px; padding:18px 20px; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text-muted); margin-bottom:22px; overflow-x:auto; white-space:pre; }
-  .author-card{ max-width:680px; margin:48px auto 0; display:flex; gap:16px; align-items:center; padding:22px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; }
-  .author-avatar{ width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#3c4854,#252d35); flex-shrink:0; }
-  .author-card .name{ font-size:14px; color:var(--text); }
-  .author-card .role{ font-size:12.5px; color:var(--text-faint); }
-  .related{ padding:64px 0 80px; max-width:1100px; margin:0 auto; }
+      /* ================= SINGLE POST ================= */
+      .breadcrumb {
+        padding: 28px 0 0;
+        font-size: 12.5px;
+        color: var(--text-faint);
+      }
+      .breadcrumb a {
+        text-decoration: none;
+        color: var(--text-faint);
+      }
+      .post-header {
+        padding: 26px 0 40px;
+        max-width: 720px;
+      }
+      .post-header .cat {
+        color: var(--blog);
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+      .post-header h1 {
+        font-size: 36px;
+        line-height: 1.25;
+      }
+      .post-header .meta {
+        margin-top: 18px;
+        color: var(--text-faint);
+        font-size: 13px;
+        display: flex;
+        gap: 14px;
+      }
+      .post-hero-img {
+        height: 340px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(95, 184, 201, 0.16), var(--bg-raised));
+        margin-bottom: 48px;
+      }
+      .article {
+        max-width: 680px;
+        margin: 0 auto;
+      }
+      .article p {
+        color: var(--text-dim);
+        margin-bottom: 20px;
+        font-size: 15.5px;
+      }
+      .article h3 {
+        font-size: 22px;
+        margin: 36px 0 14px;
+      }
+      .article code.block {
+        display: block;
+        background: var(--bg-raised);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 18px 20px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-bottom: 22px;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .author-card {
+        max-width: 680px;
+        margin: 48px auto 0;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        padding: 22px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .author-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3c4854, #252d35);
+        flex-shrink: 0;
+      }
+      .author-card .name {
+        font-size: 14px;
+        color: var(--text);
+      }
+      .author-card .role {
+        font-size: 12.5px;
+        color: var(--text-faint);
+      }
+      .related {
+        padding: 64px 0 80px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
 
-  /* ================= CV PAGE ================= */
-  .cv-header{ padding:70px 0 40px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px; border-bottom:1px solid var(--border); }
-  .cv-header h1{ font-size:36px; }
-  .cv-header .role{ color:var(--about); margin-top:10px; font-size:14.5px; }
-  .cv-actions{ display:flex; gap:12px; }
-  .cv-body{ max-width:760px; margin:0 auto; padding:56px 0; }
-  .cv-block{ margin-bottom:44px; }
-  .cv-block h3{ font-size:13px; text-transform:none; color:var(--text-faint); letter-spacing:.02em; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-  .cv-role{ margin-bottom:22px; }
-  .cv-role .line{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
-  .cv-role h4{ font-size:16px; }
-  .cv-role .period{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint); }
-  .cv-role .company{ color:var(--experience); font-size:13px; margin-top:2px; }
-  .cv-role p{ color:var(--text-muted); font-size:13.5px; margin-top:8px; }
+      /* ================= CV PAGE ================= */
+      .cv-header {
+        padding: 70px 0 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      .cv-header h1 {
+        font-size: 36px;
+      }
+      .cv-header .role {
+        color: var(--about);
+        margin-top: 10px;
+        font-size: 14.5px;
+      }
+      .cv-actions {
+        display: flex;
+        gap: 12px;
+      }
+      .cv-body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 56px 0;
+      }
+      .cv-block {
+        margin-bottom: 44px;
+      }
+      .cv-block h3 {
+        font-size: 13px;
+        text-transform: none;
+        color: var(--text-faint);
+        letter-spacing: 0.02em;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+      }
+      .cv-role {
+        margin-bottom: 22px;
+      }
+      .cv-role .line {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .cv-role h4 {
+        font-size: 16px;
+      }
+      .cv-role .period {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--text-faint);
+      }
+      .cv-role .company {
+        color: var(--experience);
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      .cv-role p {
+        color: var(--text-muted);
+        font-size: 13.5px;
+        margin-top: 8px;
+      }
 
-  /* ================= ADMIN PANEL ================= */
-  .admin{ display:flex; min-height:640px; font-size:13.5px; }
-  .admin-sidebar{ width:220px; flex-shrink:0; background:#0d0d0f; border-right:1px solid var(--border); padding:22px 0; }
-  .admin-mark{ font-family:'Fraunces',serif; font-size:17px; color:var(--text); padding:0 22px 22px; border-bottom:1px solid var(--border); margin-bottom:14px; }
-  .admin-nav-group{ padding:0 12px; margin-bottom:18px; }
-  .admin-nav-label{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-faint); padding:6px 10px 6px; letter-spacing:.03em; }
-  .admin-nav a{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px; color:var(--text-muted); text-decoration:none; font-size:13px; cursor:pointer; }
-  .admin-nav a:hover{ background:var(--bg-raised); color:var(--text-dim); }
-  .admin-nav a.active{ background:rgba(62,207,118,.10); color:var(--green); }
-  .admin-nav a .dot{ width:6px; height:6px; border-radius:50%; background:var(--text-faint); }
-  .admin-nav a.active .dot{ background:var(--green); }
-  .admin-main{ flex:1; min-width:0; }
-  .admin-topbar{ display:flex; align-items:center; padding:18px 30px; border-bottom:1px solid var(--border); gap:16px; }
-  .admin-topbar h2{ font-size:18px; }
-  .admin-topbar .env{ margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); border:1px solid var(--border); padding:5px 10px; border-radius:6px; }
-  .admin-avatar{ width:30px; height:30px; border-radius:50%; background:linear-gradient(160deg,#5a6d80,#2c3742); }
-  .admin-content{ padding:28px 30px 50px; }
-  .admin-subtabs{ display:flex; gap:8px; margin-bottom:26px; }
-  .admin-subtabs button{ background:var(--bg-raised); border:1px solid var(--border); color:var(--text-muted); font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:7px 14px; border-radius:6px; cursor:pointer; }
-  .admin-subtabs button.active{ color:var(--green); border-color:var(--green); background:rgba(62,207,118,.08); }
-  .admin-view{ display:none; }
-  .admin-view.active{ display:block; }
-  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px; }
-  .stat-card{ background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
-  .stat-card .num{ font-family:'Fraunces',serif; font-size:26px; color:var(--text); }
-  .stat-card .label{ font-size:12px; color:var(--text-faint); margin-top:4px; }
-  .admin-panel{ background:var(--bg-card); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:24px; }
-  .admin-panel-head{ display:flex; align-items:center; padding:16px 20px; border-bottom:1px solid var(--border); }
-  .admin-panel-head h3{ font-size:14.5px; color:var(--text); }
-  .admin-panel-head .new-btn{ margin-left:auto; background:var(--green); color:var(--green-ink); font-size:12px; font-weight:600; padding:7px 14px; border-radius:6px; border:none; cursor:pointer; }
-  table.admin-table{ width:100%; border-collapse:collapse; }
-  .admin-table th{ text-align:left; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-faint); font-weight:400; padding:10px 20px; border-bottom:1px solid var(--border); }
-  .admin-table td{ padding:13px 20px; border-bottom:1px solid var(--border); color:var(--text-dim); font-size:13px; }
-  .admin-table tr:last-child td{ border-bottom:none; }
-  .status-pill{ font-size:10.5px; font-family:'JetBrains Mono',monospace; padding:3px 9px; border-radius:100px; }
-  .status-pill.published{ background:rgba(62,207,118,.12); color:var(--green); }
-  .status-pill.draft{ background:rgba(224,164,88,.14); color:var(--experience); }
-  .row-actions{ display:flex; gap:14px; font-size:12px; color:var(--text-faint); }
-  .row-actions a{ text-decoration:none; }
-  .row-actions a:hover{ color:var(--text); }
-  .theme-grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-  .theme-row{ display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--border); }
-  .theme-row:last-child{ border-bottom:none; }
-  .theme-row .name{ font-size:13px; color:var(--text-dim); }
-  .swatch-input{ display:flex; align-items:center; gap:10px; }
-  .swatch-dot{ width:18px; height:18px; border-radius:5px; border:1px solid var(--border); }
-  .swatch-input span{ font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); }
-  .menu-item-row{ display:flex; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--border); }
-  .menu-item-row:last-child{ border-bottom:none; }
-  .drag-handle{ color:var(--text-faint); font-size:14px; cursor:grab; }
-  .menu-item-row .label-input{ background:var(--bg-raised); border:1px solid var(--border); border-radius:6px; padding:7px 10px; color:var(--text-dim); font-size:12.5px; width:140px; }
-  .toggle{ width:34px; height:19px; border-radius:100px; background:var(--border); position:relative; margin-left:auto; cursor:pointer; }
-  .toggle.on{ background:var(--green); }
-  .toggle::after{ content:''; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:#fff; transition:left .15s ease; }
-  .toggle.on::after{ left:17px; }
-  .field-group{ margin-bottom:18px; }
-  .field-group label{ display:block; font-size:12px; color:var(--text-faint); margin-bottom:6px; }
-  .field-group input, .field-group textarea{ width:100%; background:var(--bg-raised); border:1px solid var(--border); border-radius:6px; padding:10px 12px; color:var(--text-dim); font-size:13px; font-family:Inter; }
+      /* ================= ADMIN PANEL ================= */
+      .admin {
+        display: flex;
+        min-height: 640px;
+        font-size: 13.5px;
+      }
+      .admin-sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        background: #0d0d0f;
+        border-right: 1px solid var(--border);
+        padding: 22px 0;
+      }
+      .admin-mark {
+        font-family: 'Fraunces', serif;
+        font-size: 17px;
+        color: var(--text);
+        padding: 0 22px 22px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 14px;
+      }
+      .admin-nav-group {
+        padding: 0 12px;
+        margin-bottom: 18px;
+      }
+      .admin-nav-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        color: var(--text-faint);
+        padding: 6px 10px 6px;
+        letter-spacing: 0.03em;
+      }
+      .admin-nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .admin-nav a:hover {
+        background: var(--bg-raised);
+        color: var(--text-dim);
+      }
+      .admin-nav a.active {
+        background: rgba(62, 207, 118, 0.1);
+        color: var(--green);
+      }
+      .admin-nav a .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--text-faint);
+      }
+      .admin-nav a.active .dot {
+        background: var(--green);
+      }
+      .admin-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .admin-topbar {
+        display: flex;
+        align-items: center;
+        padding: 18px 30px;
+        border-bottom: 1px solid var(--border);
+        gap: 16px;
+      }
+      .admin-topbar h2 {
+        font-size: 18px;
+      }
+      .admin-topbar .env {
+        margin-left: auto;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: var(--text-faint);
+        border: 1px solid var(--border);
+        padding: 5px 10px;
+        border-radius: 6px;
+      }
+      .admin-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: linear-gradient(160deg, #5a6d80, #2c3742);
+      }
+      .admin-content {
+        padding: 28px 30px 50px;
+      }
+      .admin-subtabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 26px;
+      }
+      .admin-subtabs button {
+        background: var(--bg-raised);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .admin-subtabs button.active {
+        color: var(--green);
+        border-color: var(--green);
+        background: rgba(62, 207, 118, 0.08);
+      }
+      .admin-view {
+        display: none;
+      }
+      .admin-view.active {
+        display: block;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 32px;
+      }
+      .stat-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px 20px;
+      }
+      .stat-card .num {
+        font-family: 'Fraunces', serif;
+        font-size: 26px;
+        color: var(--text);
+      }
+      .stat-card .label {
+        font-size: 12px;
+        color: var(--text-faint);
+        margin-top: 4px;
+      }
+      .admin-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 24px;
+      }
+      .admin-panel-head {
+        display: flex;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .admin-panel-head h3 {
+        font-size: 14.5px;
+        color: var(--text);
+      }
+      .admin-panel-head .new-btn {
+        margin-left: auto;
+        background: var(--green);
+        color: var(--green-ink);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+      }
+      table.admin-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .admin-table th {
+        text-align: left;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        color: var(--text-faint);
+        font-weight: 400;
+        padding: 10px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .admin-table td {
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-dim);
+        font-size: 13px;
+      }
+      .admin-table tr:last-child td {
+        border-bottom: none;
+      }
+      .status-pill {
+        font-size: 10.5px;
+        font-family: 'JetBrains Mono', monospace;
+        padding: 3px 9px;
+        border-radius: 100px;
+      }
+      .status-pill.published {
+        background: rgba(62, 207, 118, 0.12);
+        color: var(--green);
+      }
+      .status-pill.draft {
+        background: rgba(224, 164, 88, 0.14);
+        color: var(--experience);
+      }
+      .row-actions {
+        display: flex;
+        gap: 14px;
+        font-size: 12px;
+        color: var(--text-faint);
+      }
+      .row-actions a {
+        text-decoration: none;
+      }
+      .row-actions a:hover {
+        color: var(--text);
+      }
+      .theme-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .theme-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .theme-row:last-child {
+        border-bottom: none;
+      }
+      .theme-row .name {
+        font-size: 13px;
+        color: var(--text-dim);
+      }
+      .swatch-input {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .swatch-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+      }
+      .swatch-input span {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        color: var(--text-faint);
+      }
+      .menu-item-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .menu-item-row:last-child {
+        border-bottom: none;
+      }
+      .drag-handle {
+        color: var(--text-faint);
+        font-size: 14px;
+        cursor: grab;
+      }
+      .menu-item-row .label-input {
+        background: var(--bg-raised);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 7px 10px;
+        color: var(--text-dim);
+        font-size: 12.5px;
+        width: 140px;
+      }
+      .toggle {
+        width: 34px;
+        height: 19px;
+        border-radius: 100px;
+        background: var(--border);
+        position: relative;
+        margin-left: auto;
+        cursor: pointer;
+      }
+      .toggle.on {
+        background: var(--green);
+      }
+      .toggle::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #fff;
+        transition: left 0.15s ease;
+      }
+      .toggle.on::after {
+        left: 17px;
+      }
+      .field-group {
+        margin-bottom: 18px;
+      }
+      .field-group label {
+        display: block;
+        font-size: 12px;
+        color: var(--text-faint);
+        margin-bottom: 6px;
+      }
+      .field-group input,
+      .field-group textarea {
+        width: 100%;
+        background: var(--bg-raised);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px 12px;
+        color: var(--text-dim);
+        font-size: 13px;
+        font-family: Inter;
+      }
 
-  @media (max-width:860px){
-    .about-grid, .card-grid-3, .card-grid-2, .blog-grid{ grid-template-columns:1fr; }
-    .hero-photo, .hero-silo{ display:none; }
-    .hero-inner{ max-width:100%; }
-    .admin{ flex-direction:column; }
-    .admin-sidebar{ width:100%; }
-    .stat-grid{ grid-template-columns:1fr 1fr; }
-  }
-</style>
-</head>
-<body>
-
-<div class="switcher">
-  <button class="active" onclick="showPage('home', this)">Home (single page)</button>
-  <button onclick="showPage('blog', this)">Blog listing</button>
-  <button onclick="showPage('post', this)">Single post</button>
-  <button onclick="showPage('cv', this)">CV page</button>
-  <button onclick="showPage('admin', this)">Admin panel</button>
-</div>
-
-<!-- ================= HOME ================= -->
-<div class="page active" id="page-home">
-  <nav class="nav">
-    <div class="mark">Alex Rivera</div>
-    <div class="menu">
-      <a href="#about">About</a>
-      <a href="#experience">Experience</a>
-      <a href="#services">Services</a>
-      <a href="#products">Products</a>
-      <a href="#blog">Blog</a>
-      <a class="cv-link" href="#">CV</a>
+      @media (max-width: 860px) {
+        .about-grid,
+        .card-grid-3,
+        .card-grid-2,
+        .blog-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero-photo,
+        .hero-silo {
+          display: none;
+        }
+        .hero-inner {
+          max-width: 100%;
+        }
+        .admin {
+          flex-direction: column;
+        }
+        .admin-sidebar {
+          width: 100%;
+        }
+        .stat-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="switcher">
+      <button class="active" onclick="showPage('home', this)">Home (single page)</button>
+      <button onclick="showPage('blog', this)">Blog listing</button>
+      <button onclick="showPage('post', this)">Single post</button>
+      <button onclick="showPage('cv', this)">CV page</button>
+      <button onclick="showPage('admin', this)">Admin panel</button>
     </div>
-  </nav>
 
-  <div class="hero">
-    <div class="hero-photo"></div>
-    <div class="hero-silo"><div class="head"></div><div class="shoulders"></div></div>
-    <div class="photo-note">photo placeholder — swap for real portrait</div>
-    <div class="hero-body">
-      <div class="hero-inner">
-        <div class="terminal">
-          <div class="term-row"><span class="term-prompt">alex@dev:~$</span><span id="termCmd" class="term-cmd"></span><span class="term-cursor">▌</span></div>
-          <div id="termOut" class="term-out"></div>
+    <!-- ================= HOME ================= -->
+    <div class="page active" id="page-home">
+      <nav class="nav">
+        <div class="mark">Alex Rivera</div>
+        <div class="menu">
+          <a href="#about">About</a>
+          <a href="#experience">Experience</a>
+          <a href="#services">Services</a>
+          <a href="#products">Products</a>
+          <a href="#blog">Blog</a>
+          <a class="cv-link" href="#">CV</a>
         </div>
-        <h1 id="heroQuote">I build the systems nobody notices until they break.</h1>
-        <p>Eight years in distributed systems, payments infra, and developer tooling. These days I write mostly about the tradeoffs I got wrong first.</p>
-        <div class="hero-actions">
-          <div class="btn-primary">View my work</div>
-          <a class="btn-ghost" href="#blog">Read the blog</a>
+      </nav>
+
+      <div class="hero">
+        <div class="hero-photo"></div>
+        <div class="hero-silo">
+          <div class="head"></div>
+          <div class="shoulders"></div>
         </div>
-        <div class="hero-socials">
-          <a href="#" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.1-.5 2V21"/></svg></a>
-          <a href="#" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
-          <a href="#" aria-label="X" title="X"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/></svg></a>
-          <a href="#" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 9h3V5.5h-3c-2.2 0-4 1.8-4 4V12H7v3.5h3V21h3.5v-5.5H16l.5-3.5h-3V9.6c0-.4.3-.6.5-.6Z"/></svg></a>
-          <a href="#" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" stroke="none"/></svg></a>
+        <div class="photo-note">photo placeholder — swap for real portrait</div>
+        <div class="hero-body">
+          <div class="hero-inner">
+            <div class="terminal">
+              <div class="term-row">
+                <span class="term-prompt">alex@dev:~$</span
+                ><span id="termCmd" class="term-cmd"></span><span class="term-cursor">▌</span>
+              </div>
+              <div id="termOut" class="term-out"></div>
+            </div>
+            <h1 id="heroQuote">I build the systems nobody notices until they break.</h1>
+            <p>
+              Eight years in distributed systems, payments infra, and developer tooling. These days
+              I write mostly about the tradeoffs I got wrong first.
+            </p>
+            <div class="hero-actions">
+              <div class="btn-primary">View my work</div>
+              <a class="btn-ghost" href="#blog">Read the blog</a>
+            </div>
+            <div class="hero-socials">
+              <a href="#" aria-label="GitHub" title="GitHub"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path
+                    d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.1-.5 2V21"
+                  /></svg
+              ></a>
+              <a href="#" aria-label="LinkedIn" title="LinkedIn"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
+                  />
+                  <rect width="4" height="12" x="2" y="9" />
+                  <circle cx="4" cy="4" r="2" /></svg
+              ></a>
+              <a href="#" aria-label="X" title="X"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="square"
+                >
+                  <path d="M4.5 4.5l15 15M19.5 4.5l-15 15" /></svg
+              ></a>
+              <a href="#" aria-label="Facebook" title="Facebook"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path
+                    d="M14 9h3V5.5h-3c-2.2 0-4 1.8-4 4V12H7v3.5h3V21h3.5v-5.5H16l.5-3.5h-3V9.6c0-.4.3-.6.5-.6Z"
+                  /></svg
+              ></a>
+              <a href="#" aria-label="Instagram" title="Instagram"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+                  <circle cx="12" cy="12" r="3.6" />
+                  <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" stroke="none" /></svg
+              ></a>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <section id="about" data-reveal>
-    <div class="wrap">
-      <div class="eyebrow">About</div>
-      <div class="about-grid">
-        <div>
-          <h2 style="margin-bottom:18px;">Backend-leaning, but I ship the whole stack when a project needs it.</h2>
-          <p>I'm currently a Staff Engineer at Vector Systems, where I lead platform work on event-driven infrastructure handling 40M requests a day. Before that I spent three years at Northbeam building payments pipelines, and two at Redline Labs cutting my teeth on internal tooling.</p>
-          <p>Outside of the day job I write about production incidents, system design tradeoffs, and the small decisions that end up mattering more than the big ones.</p>
+      <section id="about" data-reveal>
+        <div class="wrap">
+          <div class="eyebrow">About</div>
+          <div class="about-grid">
+            <div>
+              <h2 style="margin-bottom: 18px">
+                Backend-leaning, but I ship the whole stack when a project needs it.
+              </h2>
+              <p>
+                I'm currently a Staff Engineer at Vector Systems, where I lead platform work on
+                event-driven infrastructure handling 40M requests a day. Before that I spent three
+                years at Northbeam building payments pipelines, and two at Redline Labs cutting my
+                teeth on internal tooling.
+              </p>
+              <p>
+                Outside of the day job I write about production incidents, system design tradeoffs,
+                and the small decisions that end up mattering more than the big ones.
+              </p>
+            </div>
+            <div>
+              <p style="color: var(--text-faint); font-size: 12.5px; margin-bottom: 10px">
+                Core stack
+              </p>
+              <div class="skill-tags">
+                <span>Go</span><span>TypeScript</span><span>PostgreSQL</span><span>Kafka</span
+                ><span>Kubernetes</span><span>Next.js</span><span>Redis</span><span>Terraform</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div>
-          <p style="color:var(--text-faint); font-size:12.5px; margin-bottom:10px;">Core stack</p>
-          <div class="skill-tags">
-            <span>Go</span><span>TypeScript</span><span>PostgreSQL</span><span>Kafka</span><span>Kubernetes</span><span>Next.js</span><span>Redis</span><span>Terraform</span>
+      </section>
+
+      <section id="experience" data-reveal>
+        <div class="wrap">
+          <div class="eyebrow">Experience</div>
+          <h2 style="margin-bottom: 40px">Where I've worked</h2>
+          <div class="timeline">
+            <div class="t-item" data-reveal>
+              <div class="role-line">
+                <h4>Staff Engineer</h4>
+                <span class="period">2022 — Present</span>
+              </div>
+              <div class="company">Vector Systems</div>
+              <p>
+                Leading the platform team's migration from a monolith to event-driven services, and
+                mentoring engineers through their first on-call rotations.
+              </p>
+            </div>
+            <div class="t-item" data-reveal>
+              <div class="role-line">
+                <h4>Senior Engineer</h4>
+                <span class="period">2019 — 2022</span>
+              </div>
+              <div class="company">Northbeam</div>
+              <p>
+                Built and scaled the core payments pipeline from zero to handling $40M/month in
+                processed volume.
+              </p>
+            </div>
+            <div class="t-item" data-reveal>
+              <div class="role-line">
+                <h4>Software Engineer</h4>
+                <span class="period">2017 — 2019</span>
+              </div>
+              <div class="company">Redline Labs</div>
+              <p>
+                Owned internal developer tooling, including the deploy pipeline and an internal
+                service catalog still in use today.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="services" data-reveal>
+        <div class="wrap">
+          <div class="eyebrow">Services</div>
+          <h2 style="margin-bottom: 36px">How I can help</h2>
+          <div class="card-grid-3">
+            <div class="service-card" data-reveal>
+              <h4>Architecture review</h4>
+              <p>
+                A focused audit of your system's scaling bottlenecks, with a prioritized list of
+                what to fix first.
+              </p>
+            </div>
+            <div class="service-card" data-reveal>
+              <h4>Systems consulting</h4>
+              <p>
+                Fixed-scope engagements for teams designing a new service from scratch or migrating
+                off a monolith.
+              </p>
+            </div>
+            <div class="service-card" data-reveal>
+              <h4>Technical advising</h4>
+              <p>
+                Ongoing advisory for early-stage teams that need a senior backend perspective
+                without a full-time hire.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="products" data-reveal>
+        <div class="wrap">
+          <div class="eyebrow">Products</div>
+          <h2 style="margin-bottom: 36px">Things I've built</h2>
+          <div class="card-grid-2">
+            <div class="product-card" data-reveal>
+              <div class="product-thumb"></div>
+              <div class="product-body">
+                <div class="status">LIVE</div>
+                <h4>Queuebox</h4>
+                <p>
+                  A lightweight job-queue dashboard for small teams running Kafka or Redis-backed
+                  workers.
+                </p>
+              </div>
+            </div>
+            <div class="product-card" data-reveal>
+              <div class="product-thumb"></div>
+              <div class="product-body">
+                <div class="status">IN BETA</div>
+                <h4>Schemahook</h4>
+                <p>
+                  Catches breaking Postgres schema changes before they hit production, wired into
+                  CI.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="blog" data-reveal>
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Writing</div>
+              <h2>From the blog</h2>
+            </div>
+            <a
+              class="view-all"
+              href="#"
+              onclick="
+                showPage('blog', document.querySelectorAll('.switcher button')[1]);
+                return false;
+              "
+              >View all posts →</a
+            >
+          </div>
+          <div class="slider">
+            <div class="post-card">
+              <div class="post-thumb"></div>
+              <div class="post-body">
+                <div class="cat">Infrastructure</div>
+                <h4>What breaks first at 10x traffic</h4>
+                <div class="meta">Sep 2026 · 6 min read</div>
+              </div>
+            </div>
+            <div class="post-card">
+              <div class="post-thumb"></div>
+              <div class="post-body">
+                <div class="cat">Postgres</div>
+                <h4>Why we moved off cron for scheduled jobs</h4>
+                <div class="meta">Aug 2026 · 8 min read</div>
+              </div>
+            </div>
+            <div class="post-card">
+              <div class="post-thumb"></div>
+              <div class="post-body">
+                <div class="cat">Career</div>
+                <h4>Three years of on-call, what I'd tell myself</h4>
+                <div class="meta">Jul 2026 · 5 min read</div>
+              </div>
+            </div>
+            <div class="post-card">
+              <div class="post-thumb"></div>
+              <div class="post-body">
+                <div class="cat">Go</div>
+                <h4>Backpressure patterns in Go workers</h4>
+                <div class="meta">Jun 2026 · 7 min read</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cta-band" data-reveal>
+        <h2>Have something worth building?</h2>
+        <p>I take on a small number of consulting engagements each quarter.</p>
+        <div class="btn-primary">Get in touch</div>
+      </div>
+
+      <footer>
+        <div>© 2026 Alex Rivera</div>
+        <div class="socials"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a></div>
+      </footer>
+    </div>
+
+    <!-- ================= BLOG LISTING ================= -->
+    <div class="page" id="page-blog">
+      <nav class="nav">
+        <div class="mark">Alex Rivera</div>
+        <div class="menu">
+          <a>About</a><a>Experience</a><a>Services</a><a>Products</a
+          ><a style="color: var(--text)">Blog</a><a class="cv-link" href="#">CV</a>
+        </div>
+      </nav>
+      <div class="wrap">
+        <div class="page-header">
+          <div class="eyebrow" style="color: var(--blog)">Writing</div>
+          <h1>Notes from production</h1>
+          <div class="filters">
+            <span class="active">All</span><span>Infrastructure</span><span>Postgres</span
+            ><span>Go</span><span>Career</span>
+          </div>
+        </div>
+        <div class="blog-grid">
+          <div class="post-card">
+            <div class="post-thumb"></div>
+            <div class="post-body">
+              <div class="cat">Infrastructure</div>
+              <h4>What breaks first at 10x traffic</h4>
+              <div class="meta">Sep 2026 · 6 min read</div>
+            </div>
+          </div>
+          <div class="post-card">
+            <div class="post-thumb"></div>
+            <div class="post-body">
+              <div class="cat">Postgres</div>
+              <h4>Why we moved off cron for scheduled jobs</h4>
+              <div class="meta">Aug 2026 · 8 min read</div>
+            </div>
+          </div>
+          <div class="post-card">
+            <div class="post-thumb"></div>
+            <div class="post-body">
+              <div class="cat">Career</div>
+              <h4>Three years of on-call, what I'd tell myself</h4>
+              <div class="meta">Jul 2026 · 5 min read</div>
+            </div>
+          </div>
+          <div class="post-card">
+            <div class="post-thumb"></div>
+            <div class="post-body">
+              <div class="cat">Go</div>
+              <h4>Backpressure patterns in Go workers</h4>
+              <div class="meta">Jun 2026 · 7 min read</div>
+            </div>
+          </div>
+          <div class="post-card">
+            <div class="post-thumb"></div>
+            <div class="post-body">
+              <div class="cat">Infrastructure</div>
+              <h4>A postmortem on our worst outage</h4>
+              <div class="meta">May 2026 · 9 min read</div>
+            </div>
+          </div>
+          <div class="post-card">
+            <div class="post-thumb"></div>
+            <div class="post-body">
+              <div class="cat">Postgres</div>
+              <h4>Indexing strategies that actually helped</h4>
+              <div class="meta">Apr 2026 · 6 min read</div>
+            </div>
+          </div>
+        </div>
+        <div class="pagination">
+          <span class="active">1</span><span>2</span><span>3</span><span>→</span>
+        </div>
+      </div>
+      <footer>
+        <div>© 2026 Alex Rivera</div>
+        <div class="socials"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a></div>
+      </footer>
+    </div>
+
+    <!-- ================= SINGLE POST ================= -->
+    <div class="page" id="page-post">
+      <nav class="nav">
+        <div class="mark">Alex Rivera</div>
+        <div class="menu">
+          <a>About</a><a>Experience</a><a>Services</a><a>Products</a
+          ><a style="color: var(--text)">Blog</a><a class="cv-link" href="#">CV</a>
+        </div>
+      </nav>
+      <div class="wrap">
+        <div class="breadcrumb">
+          <a href="#">Home</a> /
+          <a
+            href="#"
+            onclick="
+              showPage('blog', document.querySelectorAll('.switcher button')[1]);
+              return false;
+            "
+            >Blog</a
+          >
+          / What breaks first at 10x traffic
+        </div>
+        <div class="post-header">
+          <div class="cat">Infrastructure</div>
+          <h1>What breaks first at 10x traffic</h1>
+          <div class="meta">
+            <span>Sep 4, 2026</span><span>·</span><span>6 min read</span><span>·</span
+            ><span>Alex Rivera</span>
+          </div>
+        </div>
+        <div class="post-hero-img"></div>
+        <div class="article">
+          <p>
+            Every system has a load level where its comfortable assumptions stop holding. For us,
+            that number was roughly 10x our steady-state traffic — and the things that broke first
+            weren't the things we'd spent the most time hardening.
+          </p>
+          <h3>The connection pool was the first casualty</h3>
+          <p>
+            We'd sized our Postgres connection pool for average load, not burst load, and under a
+            traffic spike the pool exhausted in under ninety seconds. The fix wasn't a bigger pool —
+            it was PgBouncer in transaction mode sitting in front of it.
+          </p>
+          <code class="block"
+            >max_client_conn = 2000 default_pool_size = 40 pool_mode = transaction</code
+          >
+          <p>
+            The second failure was subtler: our retry logic, well-intentioned as it was, turned a
+            partial outage into a full one by synchronizing retries across thousands of clients at
+            once.
+          </p>
+          <h3>What we changed</h3>
+          <p>
+            Exponential backoff with jitter on every client, a circuit breaker in front of the
+            payments service, and a load test that actually simulates bursty traffic instead of a
+            steady ramp.
+          </p>
+        </div>
+        <div class="author-card">
+          <div class="author-avatar"></div>
+          <div>
+            <div class="name">Alex Rivera</div>
+            <div class="role">Staff Engineer, Vector Systems</div>
+          </div>
+        </div>
+        <div class="related">
+          <div class="eyebrow" style="color: var(--blog)">Related</div>
+          <h2 style="margin-bottom: 28px">More on infrastructure</h2>
+          <div class="card-grid-3">
+            <div class="post-card" style="flex: none">
+              <div class="post-thumb"></div>
+              <div class="post-body">
+                <div class="cat">Postgres</div>
+                <h4>Indexing strategies that actually helped</h4>
+                <div class="meta">Apr 2026 · 6 min read</div>
+              </div>
+            </div>
+            <div class="post-card" style="flex: none">
+              <div class="post-thumb"></div>
+              <div class="post-body">
+                <div class="cat">Infrastructure</div>
+                <h4>A postmortem on our worst outage</h4>
+                <div class="meta">May 2026 · 9 min read</div>
+              </div>
+            </div>
+            <div class="post-card" style="flex: none">
+              <div class="post-thumb"></div>
+              <div class="post-body">
+                <div class="cat">Go</div>
+                <h4>Backpressure patterns in Go workers</h4>
+                <div class="meta">Jun 2026 · 7 min read</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <div>© 2026 Alex Rivera</div>
+        <div class="socials"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a></div>
+      </footer>
+    </div>
+
+    <!-- ================= CV PAGE ================= -->
+    <div class="page" id="page-cv">
+      <nav class="nav">
+        <div class="mark">Alex Rivera</div>
+        <div class="menu">
+          <a>About</a><a>Experience</a><a>Services</a><a>Products</a><a>Blog</a
+          ><a
+            class="cv-link"
+            style="
+              color: var(--green-ink);
+              background: var(--green);
+              border-color: var(--green);
+              font-weight: 600;
+            "
+            href="#"
+            >CV</a
+          >
+        </div>
+      </nav>
+      <div class="wrap">
+        <div class="cv-header">
+          <div>
+            <h1>Alex Rivera</h1>
+            <div class="role">Senior Software Engineer — Backend & Infrastructure</div>
+          </div>
+          <div class="cv-actions">
+            <button class="btn-primary">Download PDF</button>
+            <a class="btn-ghost" href="#">Print</a>
+          </div>
+        </div>
+        <div class="cv-body">
+          <div class="cv-block">
+            <h3>Experience</h3>
+            <div class="cv-role">
+              <div class="line">
+                <h4>Staff Engineer — Vector Systems</h4>
+                <span class="period">2022 — Present</span>
+              </div>
+              <p>
+                Leading platform migration to event-driven infrastructure serving 40M requests/day.
+                Mentoring engineers through on-call rotations.
+              </p>
+            </div>
+            <div class="cv-role">
+              <div class="line">
+                <h4>Senior Engineer — Northbeam</h4>
+                <span class="period">2019 — 2022</span>
+              </div>
+              <p>
+                Built and scaled the core payments pipeline from zero to $40M/month in processed
+                volume.
+              </p>
+            </div>
+            <div class="cv-role">
+              <div class="line">
+                <h4>Software Engineer — Redline Labs</h4>
+                <span class="period">2017 — 2019</span>
+              </div>
+              <p>
+                Owned internal developer tooling including the deploy pipeline and service catalog.
+              </p>
+            </div>
+          </div>
+          <div class="cv-block">
+            <h3>Skills</h3>
+            <div class="skill-tags">
+              <span>Go</span><span>TypeScript</span><span>PostgreSQL</span><span>Kafka</span
+              ><span>Kubernetes</span><span>Next.js</span><span>Redis</span><span>Terraform</span>
+            </div>
+          </div>
+          <div class="cv-block">
+            <h3>Education</h3>
+            <div class="cv-role">
+              <div class="line">
+                <h4>B.S. Computer Science</h4>
+                <span class="period">2013 — 2017</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <div>© 2026 Alex Rivera</div>
+        <div class="socials"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a></div>
+      </footer>
+    </div>
+
+    <!-- ================= ADMIN PANEL ================= -->
+    <div class="page" id="page-admin">
+      <div class="admin">
+        <div class="admin-sidebar">
+          <div class="admin-mark">Admin</div>
+          <div class="admin-nav-group">
+            <div class="admin-nav-label">Overview</div>
+            <div class="admin-nav">
+              <a class="active" onclick="adminShow('dashboard', this)"
+                ><span class="dot"></span>Dashboard</a
+              >
+            </div>
+          </div>
+          <div class="admin-nav-group">
+            <div class="admin-nav-label">Portfolio content</div>
+            <div class="admin-nav">
+              <a><span class="dot"></span>Profile</a>
+              <a><span class="dot"></span>Experience</a>
+              <a><span class="dot"></span>Education</a>
+              <a><span class="dot"></span>Skills</a>
+              <a><span class="dot"></span>Projects</a>
+              <a><span class="dot"></span>Services</a>
+              <a><span class="dot"></span>Products</a>
+            </div>
+          </div>
+          <div class="admin-nav-group">
+            <div class="admin-nav-label">Blog</div>
+            <div class="admin-nav">
+              <a onclick="adminShow('posts', this)"><span class="dot"></span>Posts</a>
+              <a><span class="dot"></span>Categories &amp; tags</a>
+            </div>
+          </div>
+          <div class="admin-nav-group">
+            <div class="admin-nav-label">Site</div>
+            <div class="admin-nav">
+              <a onclick="adminShow('theme', this)"><span class="dot"></span>Theme &amp; menu</a>
+              <a><span class="dot"></span>Header &amp; footer</a>
+              <a><span class="dot"></span>Media library</a>
+              <a><span class="dot"></span>Messages</a>
+              <a><span class="dot"></span>Settings</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-main">
+          <div class="admin-topbar">
+            <h2 id="adminTitle">Dashboard</h2>
+            <div class="env">production</div>
+            <div class="admin-avatar"></div>
+          </div>
+          <div class="admin-content">
+            <!-- Dashboard -->
+            <div class="admin-view active" id="admin-dashboard">
+              <div class="stat-grid">
+                <div class="stat-card">
+                  <div class="num">24</div>
+                  <div class="label">Published posts</div>
+                </div>
+                <div class="stat-card">
+                  <div class="num">3</div>
+                  <div class="label">Drafts</div>
+                </div>
+                <div class="stat-card">
+                  <div class="num">12</div>
+                  <div class="label">Projects</div>
+                </div>
+                <div class="stat-card">
+                  <div class="num">7</div>
+                  <div class="label">New messages</div>
+                </div>
+              </div>
+              <div class="admin-panel">
+                <div class="admin-panel-head"><h3>Recently updated</h3></div>
+                <table class="admin-table">
+                  <tr>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Updated</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                  <tr>
+                    <td>What breaks first at 10x traffic</td>
+                    <td>Post</td>
+                    <td>2 days ago</td>
+                    <td><span class="status-pill published">Published</span></td>
+                    <td class="row-actions"><a>Edit</a></td>
+                  </tr>
+                  <tr>
+                    <td>Schemahook</td>
+                    <td>Product</td>
+                    <td>4 days ago</td>
+                    <td><span class="status-pill published">Published</span></td>
+                    <td class="row-actions"><a>Edit</a></td>
+                  </tr>
+                  <tr>
+                    <td>Indexing strategies that actually helped</td>
+                    <td>Post</td>
+                    <td>1 week ago</td>
+                    <td><span class="status-pill draft">Draft</span></td>
+                    <td class="row-actions"><a>Edit</a></td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- Posts -->
+            <div class="admin-view" id="admin-posts">
+              <div class="admin-panel">
+                <div class="admin-panel-head">
+                  <h3>Blog posts</h3>
+                  <button class="new-btn">+ New post</button>
+                </div>
+                <table class="admin-table">
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Published</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                  <tr>
+                    <td>What breaks first at 10x traffic</td>
+                    <td>Infrastructure</td>
+                    <td>Sep 4, 2026</td>
+                    <td><span class="status-pill published">Published</span></td>
+                    <td class="row-actions"><a>Edit</a><a>Preview</a></td>
+                  </tr>
+                  <tr>
+                    <td>Why we moved off cron for scheduled jobs</td>
+                    <td>Postgres</td>
+                    <td>Aug 12, 2026</td>
+                    <td><span class="status-pill published">Published</span></td>
+                    <td class="row-actions"><a>Edit</a><a>Preview</a></td>
+                  </tr>
+                  <tr>
+                    <td>Indexing strategies that actually helped</td>
+                    <td>Postgres</td>
+                    <td>—</td>
+                    <td><span class="status-pill draft">Draft</span></td>
+                    <td class="row-actions"><a>Edit</a><a>Preview</a></td>
+                  </tr>
+                  <tr>
+                    <td>Backpressure patterns in Go workers</td>
+                    <td>Go</td>
+                    <td>Jun 20, 2026</td>
+                    <td><span class="status-pill published">Published</span></td>
+                    <td class="row-actions"><a>Edit</a><a>Preview</a></td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- Theme & menu -->
+            <div class="admin-view" id="admin-theme">
+              <div class="admin-subtabs" style="margin-bottom: 22px">
+                <button class="active">Section colors</button>
+                <button>Navigation menu</button>
+                <button>Header &amp; footer</button>
+              </div>
+              <div class="admin-panel">
+                <div class="admin-panel-head"><h3>Section accent colors</h3></div>
+                <div class="theme-row">
+                  <div class="name">About</div>
+                  <div class="swatch-input">
+                    <span>#7d9c8a</span>
+                    <div class="swatch-dot" style="background: #7d9c8a"></div>
+                  </div>
+                </div>
+                <div class="theme-row">
+                  <div class="name">Experience</div>
+                  <div class="swatch-input">
+                    <span>#e0a458</span>
+                    <div class="swatch-dot" style="background: #e0a458"></div>
+                  </div>
+                </div>
+                <div class="theme-row">
+                  <div class="name">Services</div>
+                  <div class="swatch-input">
+                    <span>#6c8ee0</span>
+                    <div class="swatch-dot" style="background: #6c8ee0"></div>
+                  </div>
+                </div>
+                <div class="theme-row">
+                  <div class="name">Products</div>
+                  <div class="swatch-input">
+                    <span>#c97fd1</span>
+                    <div class="swatch-dot" style="background: #c97fd1"></div>
+                  </div>
+                </div>
+                <div class="theme-row">
+                  <div class="name">Blog</div>
+                  <div class="swatch-input">
+                    <span>#5fb8c9</span>
+                    <div class="swatch-dot" style="background: #5fb8c9"></div>
+                  </div>
+                </div>
+                <div class="theme-row">
+                  <div class="name">CTA (locked to green range)</div>
+                  <div class="swatch-input">
+                    <span>#3ecf76</span>
+                    <div class="swatch-dot" style="background: #3ecf76"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-panel">
+                <div class="admin-panel-head">
+                  <h3>Navigation menu</h3>
+                  <button class="new-btn">+ Add item</button>
+                </div>
+                <div class="menu-item-row">
+                  <span class="drag-handle">⠿</span><input class="label-input" value="About" /><span
+                    style="color: var(--text-faint); font-size: 12px"
+                    >#about</span
+                  >
+                  <div class="toggle on"></div>
+                </div>
+                <div class="menu-item-row">
+                  <span class="drag-handle">⠿</span
+                  ><input class="label-input" value="Experience" /><span
+                    style="color: var(--text-faint); font-size: 12px"
+                    >#experience</span
+                  >
+                  <div class="toggle on"></div>
+                </div>
+                <div class="menu-item-row">
+                  <span class="drag-handle">⠿</span
+                  ><input class="label-input" value="Services" /><span
+                    style="color: var(--text-faint); font-size: 12px"
+                    >#services</span
+                  >
+                  <div class="toggle on"></div>
+                </div>
+                <div class="menu-item-row">
+                  <span class="drag-handle">⠿</span
+                  ><input class="label-input" value="Products" /><span
+                    style="color: var(--text-faint); font-size: 12px"
+                    >#products</span
+                  >
+                  <div class="toggle on"></div>
+                </div>
+                <div class="menu-item-row">
+                  <span class="drag-handle">⠿</span><input class="label-input" value="Blog" /><span
+                    style="color: var(--text-faint); font-size: 12px"
+                    >/blog</span
+                  >
+                  <div class="toggle on"></div>
+                </div>
+                <div class="menu-item-row">
+                  <span class="drag-handle">⠿</span><input class="label-input" value="CV" /><span
+                    style="color: var(--text-faint); font-size: 12px"
+                    >/cv</span
+                  >
+                  <div class="toggle on"></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <section id="experience" data-reveal>
-    <div class="wrap">
-      <div class="eyebrow">Experience</div>
-      <h2 style="margin-bottom:40px;">Where I've worked</h2>
-      <div class="timeline">
-        <div class="t-item" data-reveal>
-          <div class="role-line"><h4>Staff Engineer</h4><span class="period">2022 — Present</span></div>
-          <div class="company">Vector Systems</div>
-          <p>Leading the platform team's migration from a monolith to event-driven services, and mentoring engineers through their first on-call rotations.</p>
-        </div>
-        <div class="t-item" data-reveal>
-          <div class="role-line"><h4>Senior Engineer</h4><span class="period">2019 — 2022</span></div>
-          <div class="company">Northbeam</div>
-          <p>Built and scaled the core payments pipeline from zero to handling $40M/month in processed volume.</p>
-        </div>
-        <div class="t-item" data-reveal>
-          <div class="role-line"><h4>Software Engineer</h4><span class="period">2017 — 2019</span></div>
-          <div class="company">Redline Labs</div>
-          <p>Owned internal developer tooling, including the deploy pipeline and an internal service catalog still in use today.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="services" data-reveal>
-    <div class="wrap">
-      <div class="eyebrow">Services</div>
-      <h2 style="margin-bottom:36px;">How I can help</h2>
-      <div class="card-grid-3">
-        <div class="service-card" data-reveal>
-          <h4>Architecture review</h4>
-          <p>A focused audit of your system's scaling bottlenecks, with a prioritized list of what to fix first.</p>
-        </div>
-        <div class="service-card" data-reveal>
-          <h4>Systems consulting</h4>
-          <p>Fixed-scope engagements for teams designing a new service from scratch or migrating off a monolith.</p>
-        </div>
-        <div class="service-card" data-reveal>
-          <h4>Technical advising</h4>
-          <p>Ongoing advisory for early-stage teams that need a senior backend perspective without a full-time hire.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="products" data-reveal>
-    <div class="wrap">
-      <div class="eyebrow">Products</div>
-      <h2 style="margin-bottom:36px;">Things I've built</h2>
-      <div class="card-grid-2">
-        <div class="product-card" data-reveal>
-          <div class="product-thumb"></div>
-          <div class="product-body">
-            <div class="status">LIVE</div>
-            <h4>Queuebox</h4>
-            <p>A lightweight job-queue dashboard for small teams running Kafka or Redis-backed workers.</p>
-          </div>
-        </div>
-        <div class="product-card" data-reveal>
-          <div class="product-thumb"></div>
-          <div class="product-body">
-            <div class="status">IN BETA</div>
-            <h4>Schemahook</h4>
-            <p>Catches breaking Postgres schema changes before they hit production, wired into CI.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="blog" data-reveal>
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <div class="eyebrow">Writing</div>
-          <h2>From the blog</h2>
-        </div>
-        <a class="view-all" href="#" onclick="showPage('blog', document.querySelectorAll('.switcher button')[1]); return false;">View all posts →</a>
-      </div>
-      <div class="slider">
-        <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Infrastructure</div><h4>What breaks first at 10x traffic</h4><div class="meta">Sep 2026 · 6 min read</div></div></div>
-        <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Postgres</div><h4>Why we moved off cron for scheduled jobs</h4><div class="meta">Aug 2026 · 8 min read</div></div></div>
-        <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Career</div><h4>Three years of on-call, what I'd tell myself</h4><div class="meta">Jul 2026 · 5 min read</div></div></div>
-        <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Go</div><h4>Backpressure patterns in Go workers</h4><div class="meta">Jun 2026 · 7 min read</div></div></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cta-band" data-reveal>
-    <h2>Have something worth building?</h2>
-    <p>I take on a small number of consulting engagements each quarter.</p>
-    <div class="btn-primary">Get in touch</div>
-  </div>
-
-  <footer>
-    <div>© 2026 Alex Rivera</div>
-    <div class="socials"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a></div>
-  </footer>
-</div>
-
-<!-- ================= BLOG LISTING ================= -->
-<div class="page" id="page-blog">
-  <nav class="nav">
-    <div class="mark">Alex Rivera</div>
-    <div class="menu"><a>About</a><a>Experience</a><a>Services</a><a>Products</a><a style="color:var(--text)">Blog</a><a class="cv-link" href="#">CV</a></div>
-  </nav>
-  <div class="wrap">
-    <div class="page-header">
-      <div class="eyebrow" style="color:var(--blog)">Writing</div>
-      <h1>Notes from production</h1>
-      <div class="filters">
-        <span class="active">All</span><span>Infrastructure</span><span>Postgres</span><span>Go</span><span>Career</span>
-      </div>
-    </div>
-    <div class="blog-grid">
-      <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Infrastructure</div><h4>What breaks first at 10x traffic</h4><div class="meta">Sep 2026 · 6 min read</div></div></div>
-      <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Postgres</div><h4>Why we moved off cron for scheduled jobs</h4><div class="meta">Aug 2026 · 8 min read</div></div></div>
-      <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Career</div><h4>Three years of on-call, what I'd tell myself</h4><div class="meta">Jul 2026 · 5 min read</div></div></div>
-      <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Go</div><h4>Backpressure patterns in Go workers</h4><div class="meta">Jun 2026 · 7 min read</div></div></div>
-      <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Infrastructure</div><h4>A postmortem on our worst outage</h4><div class="meta">May 2026 · 9 min read</div></div></div>
-      <div class="post-card"><div class="post-thumb"></div><div class="post-body"><div class="cat">Postgres</div><h4>Indexing strategies that actually helped</h4><div class="meta">Apr 2026 · 6 min read</div></div></div>
-    </div>
-    <div class="pagination"><span class="active">1</span><span>2</span><span>3</span><span>→</span></div>
-  </div>
-  <footer><div>© 2026 Alex Rivera</div><div class="socials"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a></div></footer>
-</div>
-
-<!-- ================= SINGLE POST ================= -->
-<div class="page" id="page-post">
-  <nav class="nav">
-    <div class="mark">Alex Rivera</div>
-    <div class="menu"><a>About</a><a>Experience</a><a>Services</a><a>Products</a><a style="color:var(--text)">Blog</a><a class="cv-link" href="#">CV</a></div>
-  </nav>
-  <div class="wrap">
-    <div class="breadcrumb"><a href="#">Home</a> / <a href="#" onclick="showPage('blog', document.querySelectorAll('.switcher button')[1]); return false;">Blog</a> / What breaks first at 10x traffic</div>
-    <div class="post-header">
-      <div class="cat">Infrastructure</div>
-      <h1>What breaks first at 10x traffic</h1>
-      <div class="meta"><span>Sep 4, 2026</span><span>·</span><span>6 min read</span><span>·</span><span>Alex Rivera</span></div>
-    </div>
-    <div class="post-hero-img"></div>
-    <div class="article">
-      <p>Every system has a load level where its comfortable assumptions stop holding. For us, that number was roughly 10x our steady-state traffic — and the things that broke first weren't the things we'd spent the most time hardening.</p>
-      <h3>The connection pool was the first casualty</h3>
-      <p>We'd sized our Postgres connection pool for average load, not burst load, and under a traffic spike the pool exhausted in under ninety seconds. The fix wasn't a bigger pool — it was PgBouncer in transaction mode sitting in front of it.</p>
-      <code class="block">max_client_conn = 2000
-default_pool_size = 40
-pool_mode = transaction</code>
-      <p>The second failure was subtler: our retry logic, well-intentioned as it was, turned a partial outage into a full one by synchronizing retries across thousands of clients at once.</p>
-      <h3>What we changed</h3>
-      <p>Exponential backoff with jitter on every client, a circuit breaker in front of the payments service, and a load test that actually simulates bursty traffic instead of a steady ramp.</p>
-    </div>
-    <div class="author-card">
-      <div class="author-avatar"></div>
-      <div>
-        <div class="name">Alex Rivera</div>
-        <div class="role">Staff Engineer, Vector Systems</div>
-      </div>
-    </div>
-    <div class="related">
-      <div class="eyebrow" style="color:var(--blog)">Related</div>
-      <h2 style="margin-bottom:28px;">More on infrastructure</h2>
-      <div class="card-grid-3">
-        <div class="post-card" style="flex:none"><div class="post-thumb"></div><div class="post-body"><div class="cat">Postgres</div><h4>Indexing strategies that actually helped</h4><div class="meta">Apr 2026 · 6 min read</div></div></div>
-        <div class="post-card" style="flex:none"><div class="post-thumb"></div><div class="post-body"><div class="cat">Infrastructure</div><h4>A postmortem on our worst outage</h4><div class="meta">May 2026 · 9 min read</div></div></div>
-        <div class="post-card" style="flex:none"><div class="post-thumb"></div><div class="post-body"><div class="cat">Go</div><h4>Backpressure patterns in Go workers</h4><div class="meta">Jun 2026 · 7 min read</div></div></div>
-      </div>
-    </div>
-  </div>
-  <footer><div>© 2026 Alex Rivera</div><div class="socials"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a></div></footer>
-</div>
-
-<!-- ================= CV PAGE ================= -->
-<div class="page" id="page-cv">
-  <nav class="nav">
-    <div class="mark">Alex Rivera</div>
-    <div class="menu"><a>About</a><a>Experience</a><a>Services</a><a>Products</a><a>Blog</a><a class="cv-link" style="color:var(--green-ink); background:var(--green); border-color:var(--green); font-weight:600;" href="#">CV</a></div>
-  </nav>
-  <div class="wrap">
-    <div class="cv-header">
-      <div>
-        <h1>Alex Rivera</h1>
-        <div class="role">Senior Software Engineer — Backend & Infrastructure</div>
-      </div>
-      <div class="cv-actions">
-        <button class="btn-primary">Download PDF</button>
-        <a class="btn-ghost" href="#">Print</a>
-      </div>
-    </div>
-    <div class="cv-body">
-      <div class="cv-block">
-        <h3>Experience</h3>
-        <div class="cv-role">
-          <div class="line"><h4>Staff Engineer — Vector Systems</h4><span class="period">2022 — Present</span></div>
-          <p>Leading platform migration to event-driven infrastructure serving 40M requests/day. Mentoring engineers through on-call rotations.</p>
-        </div>
-        <div class="cv-role">
-          <div class="line"><h4>Senior Engineer — Northbeam</h4><span class="period">2019 — 2022</span></div>
-          <p>Built and scaled the core payments pipeline from zero to $40M/month in processed volume.</p>
-        </div>
-        <div class="cv-role">
-          <div class="line"><h4>Software Engineer — Redline Labs</h4><span class="period">2017 — 2019</span></div>
-          <p>Owned internal developer tooling including the deploy pipeline and service catalog.</p>
-        </div>
-      </div>
-      <div class="cv-block">
-        <h3>Skills</h3>
-        <div class="skill-tags">
-          <span>Go</span><span>TypeScript</span><span>PostgreSQL</span><span>Kafka</span><span>Kubernetes</span><span>Next.js</span><span>Redis</span><span>Terraform</span>
-        </div>
-      </div>
-      <div class="cv-block">
-        <h3>Education</h3>
-        <div class="cv-role">
-          <div class="line"><h4>B.S. Computer Science</h4><span class="period">2013 — 2017</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <footer><div>© 2026 Alex Rivera</div><div class="socials"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a></div></footer>
-</div>
-
-<!-- ================= ADMIN PANEL ================= -->
-<div class="page" id="page-admin">
-  <div class="admin">
-    <div class="admin-sidebar">
-      <div class="admin-mark">Admin</div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Overview</div>
-        <div class="admin-nav">
-          <a class="active" onclick="adminShow('dashboard', this)"><span class="dot"></span>Dashboard</a>
-        </div>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Portfolio content</div>
-        <div class="admin-nav">
-          <a><span class="dot"></span>Profile</a>
-          <a><span class="dot"></span>Experience</a>
-          <a><span class="dot"></span>Education</a>
-          <a><span class="dot"></span>Skills</a>
-          <a><span class="dot"></span>Projects</a>
-          <a><span class="dot"></span>Services</a>
-          <a><span class="dot"></span>Products</a>
-        </div>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Blog</div>
-        <div class="admin-nav">
-          <a onclick="adminShow('posts', this)"><span class="dot"></span>Posts</a>
-          <a><span class="dot"></span>Categories &amp; tags</a>
-        </div>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Site</div>
-        <div class="admin-nav">
-          <a onclick="adminShow('theme', this)"><span class="dot"></span>Theme &amp; menu</a>
-          <a><span class="dot"></span>Header &amp; footer</a>
-          <a><span class="dot"></span>Media library</a>
-          <a><span class="dot"></span>Messages</a>
-          <a><span class="dot"></span>Settings</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="admin-main">
-      <div class="admin-topbar">
-        <h2 id="adminTitle">Dashboard</h2>
-        <div class="env">production</div>
-        <div class="admin-avatar"></div>
-      </div>
-      <div class="admin-content">
-
-        <!-- Dashboard -->
-        <div class="admin-view active" id="admin-dashboard">
-          <div class="stat-grid">
-            <div class="stat-card"><div class="num">24</div><div class="label">Published posts</div></div>
-            <div class="stat-card"><div class="num">3</div><div class="label">Drafts</div></div>
-            <div class="stat-card"><div class="num">12</div><div class="label">Projects</div></div>
-            <div class="stat-card"><div class="num">7</div><div class="label">New messages</div></div>
-          </div>
-          <div class="admin-panel">
-            <div class="admin-panel-head"><h3>Recently updated</h3></div>
-            <table class="admin-table">
-              <tr><th>Item</th><th>Type</th><th>Updated</th><th>Status</th><th></th></tr>
-              <tr><td>What breaks first at 10x traffic</td><td>Post</td><td>2 days ago</td><td><span class="status-pill published">Published</span></td><td class="row-actions"><a>Edit</a></td></tr>
-              <tr><td>Schemahook</td><td>Product</td><td>4 days ago</td><td><span class="status-pill published">Published</span></td><td class="row-actions"><a>Edit</a></td></tr>
-              <tr><td>Indexing strategies that actually helped</td><td>Post</td><td>1 week ago</td><td><span class="status-pill draft">Draft</span></td><td class="row-actions"><a>Edit</a></td></tr>
-            </table>
-          </div>
-        </div>
-
-        <!-- Posts -->
-        <div class="admin-view" id="admin-posts">
-          <div class="admin-panel">
-            <div class="admin-panel-head"><h3>Blog posts</h3><button class="new-btn">+ New post</button></div>
-            <table class="admin-table">
-              <tr><th>Title</th><th>Category</th><th>Published</th><th>Status</th><th></th></tr>
-              <tr><td>What breaks first at 10x traffic</td><td>Infrastructure</td><td>Sep 4, 2026</td><td><span class="status-pill published">Published</span></td><td class="row-actions"><a>Edit</a><a>Preview</a></td></tr>
-              <tr><td>Why we moved off cron for scheduled jobs</td><td>Postgres</td><td>Aug 12, 2026</td><td><span class="status-pill published">Published</span></td><td class="row-actions"><a>Edit</a><a>Preview</a></td></tr>
-              <tr><td>Indexing strategies that actually helped</td><td>Postgres</td><td>—</td><td><span class="status-pill draft">Draft</span></td><td class="row-actions"><a>Edit</a><a>Preview</a></td></tr>
-              <tr><td>Backpressure patterns in Go workers</td><td>Go</td><td>Jun 20, 2026</td><td><span class="status-pill published">Published</span></td><td class="row-actions"><a>Edit</a><a>Preview</a></td></tr>
-            </table>
-          </div>
-        </div>
-
-        <!-- Theme & menu -->
-        <div class="admin-view" id="admin-theme">
-          <div class="admin-subtabs" style="margin-bottom:22px;">
-            <button class="active">Section colors</button>
-            <button>Navigation menu</button>
-            <button>Header &amp; footer</button>
-          </div>
-          <div class="admin-panel">
-            <div class="admin-panel-head"><h3>Section accent colors</h3></div>
-            <div class="theme-row"><div class="name">About</div><div class="swatch-input"><span>#7d9c8a</span><div class="swatch-dot" style="background:#7d9c8a"></div></div></div>
-            <div class="theme-row"><div class="name">Experience</div><div class="swatch-input"><span>#e0a458</span><div class="swatch-dot" style="background:#e0a458"></div></div></div>
-            <div class="theme-row"><div class="name">Services</div><div class="swatch-input"><span>#6c8ee0</span><div class="swatch-dot" style="background:#6c8ee0"></div></div></div>
-            <div class="theme-row"><div class="name">Products</div><div class="swatch-input"><span>#c97fd1</span><div class="swatch-dot" style="background:#c97fd1"></div></div></div>
-            <div class="theme-row"><div class="name">Blog</div><div class="swatch-input"><span>#5fb8c9</span><div class="swatch-dot" style="background:#5fb8c9"></div></div></div>
-            <div class="theme-row"><div class="name">CTA (locked to green range)</div><div class="swatch-input"><span>#3ecf76</span><div class="swatch-dot" style="background:#3ecf76"></div></div></div>
-          </div>
-          <div class="admin-panel">
-            <div class="admin-panel-head"><h3>Navigation menu</h3><button class="new-btn">+ Add item</button></div>
-            <div class="menu-item-row"><span class="drag-handle">⠿</span><input class="label-input" value="About"><span style="color:var(--text-faint); font-size:12px;">#about</span><div class="toggle on"></div></div>
-            <div class="menu-item-row"><span class="drag-handle">⠿</span><input class="label-input" value="Experience"><span style="color:var(--text-faint); font-size:12px;">#experience</span><div class="toggle on"></div></div>
-            <div class="menu-item-row"><span class="drag-handle">⠿</span><input class="label-input" value="Services"><span style="color:var(--text-faint); font-size:12px;">#services</span><div class="toggle on"></div></div>
-            <div class="menu-item-row"><span class="drag-handle">⠿</span><input class="label-input" value="Products"><span style="color:var(--text-faint); font-size:12px;">#products</span><div class="toggle on"></div></div>
-            <div class="menu-item-row"><span class="drag-handle">⠿</span><input class="label-input" value="Blog"><span style="color:var(--text-faint); font-size:12px;">/blog</span><div class="toggle on"></div></div>
-            <div class="menu-item-row"><span class="drag-handle">⠿</span><input class="label-input" value="CV"><span style="color:var(--text-faint); font-size:12px;">/cv</span><div class="toggle on"></div></div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-function adminShow(id, btn){
-  document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
-  document.getElementById('admin-' + id).classList.add('active');
-  document.querySelectorAll('.admin-nav a').forEach(a => a.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  var titles = { dashboard:'Dashboard', posts:'Blog posts', theme:'Theme & menu' };
-  document.getElementById('adminTitle').textContent = titles[id];
-}
-document.querySelectorAll('.toggle').forEach(function(t){
-  t.addEventListener('click', function(){ t.classList.toggle('on'); });
-});
-</script>
-
-<script>
-function showPage(id, btn){
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
-  document.querySelectorAll('.switcher button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  window.scrollTo(0,0);
-}
-
-/* ---- scroll reveal ---- */
-var revealEls = document.querySelectorAll('[data-reveal]');
-var io = new IntersectionObserver(function(entries){
-  entries.forEach(function(e, i){
-    if(e.isIntersecting){
-      setTimeout(function(){ e.target.classList.add('revealed'); }, i * 60);
-      io.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.15 });
-revealEls.forEach(function(el){ io.observe(el); });
-
-/* ---- terminal typing sequence ---- */
-var terms = [
-  { cmd: 'whoami', out: 'Alex Rivera — Senior Software Engineer' },
-  { cmd: 'cat focus.txt', out: 'Distributed systems, payments infra, developer tooling' },
-  { cmd: 'uptime --career', out: '8 years, 1 very memorable outage' },
-  { cmd: 'git log --author=me -1', out: '"fix: stop the retries from stampeding" — 2 days ago' }
-];
-var termCmdEl = document.getElementById('termCmd');
-var termOutEl = document.getElementById('termOut');
-var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function typeText(el, text, speed, done){
-  if(reduceMotion){ el.textContent = text; if(done) done(); return; }
-  var i = 0;
-  el.textContent = '';
-  (function step(){
-    if(i <= text.length){
-      el.textContent = text.slice(0, i);
-      i++;
-      setTimeout(step, speed);
-    } else if(done) done();
-  })();
-}
-
-function runTerminal(index){
-  var entry = terms[index % terms.length];
-  termOutEl.style.opacity = 0;
-  typeText(termCmdEl, entry.cmd, 45, function(){
-    setTimeout(function(){
-      termOutEl.textContent = entry.out;
-      termOutEl.style.transition = 'opacity .3s ease';
-      termOutEl.style.opacity = 1;
-      var holdTime = reduceMotion ? 1600 : 2600;
-      setTimeout(function(){
-        typeText(termCmdEl, '', 20, function(){
-          termOutEl.style.opacity = 0;
-          setTimeout(function(){ runTerminal(index + 1); }, 250);
+    <script>
+      function adminShow(id, btn) {
+        document.querySelectorAll('.admin-view').forEach((v) => v.classList.remove('active'));
+        document.getElementById('admin-' + id).classList.add('active');
+        document.querySelectorAll('.admin-nav a').forEach((a) => a.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        var titles = { dashboard: 'Dashboard', posts: 'Blog posts', theme: 'Theme & menu' };
+        document.getElementById('adminTitle').textContent = titles[id];
+      }
+      document.querySelectorAll('.toggle').forEach(function (t) {
+        t.addEventListener('click', function () {
+          t.classList.toggle('on');
         });
-      }, holdTime);
-    }, 200);
-  });
-}
-runTerminal(0);
+      });
+    </script>
 
-/* ---- rotating headline quotes ---- */
-var quotes = [
-  'I build the systems nobody notices until they break.',
-  'I ship the fix, then write about what I got wrong first.',
-  'Eight years turning 3am pages into better architecture.'
-];
-var quoteEl = document.getElementById('heroQuote');
-var qIndex = 0;
-if(!reduceMotion){
-  setInterval(function(){
-    qIndex = (qIndex + 1) % quotes.length;
-    quoteEl.classList.add('swap');
-    setTimeout(function(){
-      quoteEl.textContent = quotes[qIndex];
-      quoteEl.classList.remove('swap');
-    }, 500);
-  }, 4800);
-}
-</script>
+    <script>
+      function showPage(id, btn) {
+        document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+        document.getElementById('page-' + id).classList.add('active');
+        document.querySelectorAll('.switcher button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        window.scrollTo(0, 0);
+      }
 
-</body>
+      /* ---- scroll reveal ---- */
+      var revealEls = document.querySelectorAll('[data-reveal]');
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (e, i) {
+            if (e.isIntersecting) {
+              setTimeout(function () {
+                e.target.classList.add('revealed');
+              }, i * 60);
+              io.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.15 },
+      );
+      revealEls.forEach(function (el) {
+        io.observe(el);
+      });
+
+      /* ---- terminal typing sequence ---- */
+      var terms = [
+        { cmd: 'whoami', out: 'Alex Rivera — Senior Software Engineer' },
+        { cmd: 'cat focus.txt', out: 'Distributed systems, payments infra, developer tooling' },
+        { cmd: 'uptime --career', out: '8 years, 1 very memorable outage' },
+        {
+          cmd: 'git log --author=me -1',
+          out: '"fix: stop the retries from stampeding" — 2 days ago',
+        },
+      ];
+      var termCmdEl = document.getElementById('termCmd');
+      var termOutEl = document.getElementById('termOut');
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function typeText(el, text, speed, done) {
+        if (reduceMotion) {
+          el.textContent = text;
+          if (done) done();
+          return;
+        }
+        var i = 0;
+        el.textContent = '';
+        (function step() {
+          if (i <= text.length) {
+            el.textContent = text.slice(0, i);
+            i++;
+            setTimeout(step, speed);
+          } else if (done) done();
+        })();
+      }
+
+      function runTerminal(index) {
+        var entry = terms[index % terms.length];
+        termOutEl.style.opacity = 0;
+        typeText(termCmdEl, entry.cmd, 45, function () {
+          setTimeout(function () {
+            termOutEl.textContent = entry.out;
+            termOutEl.style.transition = 'opacity .3s ease';
+            termOutEl.style.opacity = 1;
+            var holdTime = reduceMotion ? 1600 : 2600;
+            setTimeout(function () {
+              typeText(termCmdEl, '', 20, function () {
+                termOutEl.style.opacity = 0;
+                setTimeout(function () {
+                  runTerminal(index + 1);
+                }, 250);
+              });
+            }, holdTime);
+          }, 200);
+        });
+      }
+      runTerminal(0);
+
+      /* ---- rotating headline quotes ---- */
+      var quotes = [
+        'I build the systems nobody notices until they break.',
+        'I ship the fix, then write about what I got wrong first.',
+        'Eight years turning 3am pages into better architecture.',
+      ];
+      var quoteEl = document.getElementById('heroQuote');
+      var qIndex = 0;
+      if (!reduceMotion) {
+        setInterval(function () {
+          qIndex = (qIndex + 1) % quotes.length;
+          quoteEl.classList.add('swap');
+          setTimeout(function () {
+            quoteEl.textContent = quotes[qIndex];
+            quoteEl.classList.remove('swap');
+          }, 500);
+        }, 4800);
+      }
+    </script>
+  </body>
 </html>

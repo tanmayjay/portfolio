@@ -7,7 +7,11 @@ import { createClient } from '@/lib/supabase/server';
 import { updateCertificationAction } from '../../actions';
 import { CertificationForm } from '../../certification-form';
 
-export default async function EditCertificationPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditCertificationPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   await requireAdmin();
   const { id } = await params;
   const supabase = await createClient();
@@ -15,7 +19,9 @@ export default async function EditCertificationPage({ params }: { params: Promis
   if (!data) notFound();
   return (
     <div>
-      <Link href="/admin/certifications" className="text-sm text-text-faint hover:text-text">← Certifications</Link>
+      <Link href="/admin/certifications" className="text-sm text-text-faint hover:text-text">
+        ← Certifications
+      </Link>
       <h1 className="mt-2 font-display text-xl text-text">Edit certification</h1>
       <CertificationForm cert={data} action={updateCertificationAction.bind(null, id)} />
     </div>

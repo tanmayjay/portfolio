@@ -290,16 +290,16 @@ function ExperienceSection({
             className="pointer-events-none absolute bottom-2 left-[5px] top-2 w-px bg-border"
             aria-hidden
           />
-          <div className="space-y-6">
+          <div className="space-y-4">
             {experiences.map((exp) => {
               const bullets = parseExperienceBullets(exp.description);
               return (
                 <div key={exp.id} className="relative">
                   <div
-                    className="absolute -left-6 top-7 h-[9px] w-[9px] rounded-full bg-[var(--accent-experience)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent-experience)_14%,transparent)]"
+                    className="absolute -left-6 top-6 h-[9px] w-[9px] rounded-full bg-[var(--accent-experience)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent-experience)_14%,transparent)]"
                     aria-hidden
                   />
-                  <div className="group relative overflow-hidden rounded-[14px] border border-border bg-bg-card p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-experience)_18%,var(--border))] sm:p-7">
+                  <div className="group relative overflow-hidden rounded-[14px] border border-border bg-bg-card p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-experience)_18%,var(--border))]">
                     <div
                       aria-hidden
                       className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
@@ -325,7 +325,7 @@ function ExperienceSection({
                           {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
                         </span>
                       </div>
-                      <div className="mt-2 flex items-center gap-2.5 text-[13.5px] text-[var(--accent-experience)]">
+                      <div className="mt-1.5 flex items-center gap-2.5 text-[13.5px] text-[var(--accent-experience)]">
                         <OrgLogo src={exp.company_logo_url} name={exp.company} variant="company" />
                         <span className="leading-none">
                           <LinkedName name={exp.company} url={exp.company_url} />
@@ -351,34 +351,26 @@ function ExperienceSection({
                       </div>
 
                       {exp.summary && (
-                        <div className="relative mt-4 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--accent-experience)_16%,var(--border))] bg-[color-mix(in_srgb,var(--accent-experience)_7%,var(--bg-card))] px-4 py-3.5">
+                        <div className="relative mt-3 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--accent-experience)_16%,var(--border))] bg-[color-mix(in_srgb,var(--accent-experience)_7%,var(--bg-card))] px-3.5 py-2.5">
                           <div
                             className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[var(--accent-experience)]"
                             aria-hidden
                           />
-                          <div className="flex gap-2.5">
-                            <span
-                              aria-hidden
-                              className="mt-[1px] shrink-0 font-mono text-[12px] leading-none text-[var(--accent-experience)]"
-                            >
-                              ▸
-                            </span>
-                            <p className="text-[13.5px] font-[500] leading-6 text-text">
-                              {exp.summary}
-                            </p>
-                          </div>
+                          <p className="text-[13px] font-[500] leading-[1.6] text-text">
+                            {exp.summary}
+                          </p>
                         </div>
                       )}
 
                       {bullets.length > 0 && (
-                        <ul className="mt-5 space-y-3">
+                        <ul className="mt-3.5 space-y-[7px]">
                           {bullets.map((bullet, i) => (
-                            <li key={i} className="flex gap-3">
+                            <li key={i} className="flex gap-2.5">
                               <span
                                 aria-hidden
-                                className="mt-[9px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--accent-experience)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent-experience)_16%,transparent)]"
+                                className="mt-[7px] h-[5px] w-[5px] shrink-0 rounded-full bg-[var(--accent-experience)] shadow-[0_0_0_2.5px_color-mix(in_srgb,var(--accent-experience)_16%,transparent)]"
                               />
-                              <span className="text-[13.5px] leading-6 text-text-muted">
+                              <span className="text-[13px] leading-[1.6] text-text-muted">
                                 {bullet}
                               </span>
                             </li>
@@ -387,7 +379,7 @@ function ExperienceSection({
                       )}
 
                       {(skillsById.get(exp.id)?.length ?? 0) > 0 && (
-                        <div className="mt-5 border-t border-border pt-4">
+                        <div className="mt-3.5 border-t border-border pt-3">
                           <EntitySkillPills skills={skillsById.get(exp.id) ?? []} />
                         </div>
                       )}

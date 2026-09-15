@@ -9,11 +9,7 @@ export async function getSiteName(): Promise<string> {
       .limit(1)
       .maybeSingle();
     if (data?.site_name?.trim()) return data.site_name;
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('name')
-      .limit(1)
-      .maybeSingle();
+    const { data: profile } = await supabase.from('profiles').select('name').limit(1).maybeSingle();
     if (profile?.name?.trim()) return profile.name;
   } catch {}
   return 'Tanmay Kirtania';

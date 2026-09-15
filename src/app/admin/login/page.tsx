@@ -17,9 +17,7 @@ export default async function AdminLoginPage({
   }
 
   const params = await searchParams;
-  const redirectTo = params.redirect?.startsWith('/admin')
-    ? params.redirect
-    : '/admin';
+  const redirectTo = params.redirect?.startsWith('/admin') ? params.redirect : '/admin';
   const pageError =
     params.error === 'callback'
       ? 'That link expired or is invalid. Sign in below or request a new reset link.'
@@ -34,9 +32,7 @@ export default async function AdminLoginPage({
         </div>
         <div className="rounded-xl border border-border bg-bg-card p-8 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)]">
           <div className="font-display text-[22px] text-text">Welcome back</div>
-          <p className="mt-1 text-[13.5px] text-text-muted">
-            Sign in to manage site content.
-          </p>
+          <p className="mt-1 text-[13.5px] text-text-muted">Sign in to manage site content.</p>
           <LoginForm redirectTo={redirectTo} pageError={pageError} />
         </div>
       </div>

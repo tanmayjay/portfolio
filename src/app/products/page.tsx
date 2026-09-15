@@ -37,7 +37,13 @@ export default async function ProductsPage() {
           >
             {p.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.image_url} alt="" loading="lazy" decoding="async" className="h-[160px] w-full object-cover" />
+              <img
+                src={p.image_url}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-[160px] w-full object-cover"
+              />
             ) : (
               <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(201,127,209,0.18)] to-bg-raised" />
             )}

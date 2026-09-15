@@ -6,7 +6,7 @@
 portfolio and blog platform with a secure admin panel for managing all
 portfolio and content data.
 
-------------------------------------------------------------------------
+---
 
 ## 1. Product Overview
 
@@ -30,7 +30,7 @@ hardcoded into page components.
 
 Example:
 
-``` text
+```text
 Admin Panel
     ↓
 Post / edit / publish content
@@ -42,7 +42,7 @@ Next.js
 Public website
 ```
 
-------------------------------------------------------------------------
+---
 
 # 2. Goals
 
@@ -78,7 +78,7 @@ Public website
 - Leave room for future features such as analytics, comments,
   newsletters, and contact-message management.
 
-------------------------------------------------------------------------
+---
 
 # 3. Non-Goals for Version 1
 
@@ -98,7 +98,7 @@ The following should NOT be built initially:
 
 These can be considered in future versions.
 
-------------------------------------------------------------------------
+---
 
 # 4. Recommended Technology Stack
 
@@ -143,11 +143,11 @@ These can be considered in future versions.
 - npm
 - VS Code or equivalent IDE
 
-------------------------------------------------------------------------
+---
 
 # 5. High-Level Architecture
 
-``` text
+```text
                          Internet
                             │
                             ▼
@@ -179,7 +179,7 @@ These can be considered in future versions.
 GitHub → Vercel → Automatic Deployment
 ```
 
-------------------------------------------------------------------------
+---
 
 # 6. User Types
 
@@ -227,7 +227,7 @@ Can:
 - View dashboard statistics.
 - Manage contact submissions.
 
-------------------------------------------------------------------------
+---
 
 # 7. Public Website Requirements
 
@@ -251,7 +251,7 @@ The home page should contain:
 The content should be database-driven where appropriate.
 
 |                                                                                                                                                                                                                             |
-|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The home page is a single-page portfolio experience for the main portfolio sections, while dedicated routes remain available for content that benefits from its own crawlable URL.                                          |
 | The primary navigation is database-driven. The default navigation includes About, Experience, Services, Products, Blog, and CV, but the administrator can add, remove, rename, reorder, or hide items without a deployment. |
 | The CV navigation item points to `/cv`; it is not an in-page anchor.                                                                                                                                                        |
@@ -268,7 +268,7 @@ Should contain:
 - Downloadable resume/CV.
 - Optional personal interests.
 
-------------------------------------------------------------------------
+---
 
 ## 7.3 Experience Page
 
@@ -288,7 +288,7 @@ Each experience entry should display:
 
 Entries should be ordered chronologically, normally newest first.
 
-------------------------------------------------------------------------
+---
 
 ## 7.4 Education Page
 
@@ -303,7 +303,7 @@ Each education entry should support:
 - Institution URL.
 - Logo/image.
 
-------------------------------------------------------------------------
+---
 
 ## 7.5 Skills Page
 
@@ -328,7 +328,7 @@ Each skill may contain:
 - Display order.
 - Featured flag.
 
-------------------------------------------------------------------------
+---
 
 ## 7.6 Projects Page
 
@@ -355,7 +355,7 @@ Possible statuses:
 - Archived.
 - In development.
 
-------------------------------------------------------------------------
+---
 
 # 8. Blog Requirements
 
@@ -378,7 +378,7 @@ Each service supports:
 Services are primarily presented as home-page cards. A detail route is
 optional unless the content requires more depth.
 
-------------------------------------------------------------------------
+---
 
 ## 7.8 Products
 
@@ -407,7 +407,7 @@ implementation is a crawlable `/products/[slug]` page; a modal/detail
 panel is acceptable only when the product does not need standalone SEO
 content.
 
-------------------------------------------------------------------------
+---
 
 ## 8.1 Blog Listing
 
@@ -429,7 +429,7 @@ The blog page should provide:
 
 Only published posts should appear publicly.
 
-------------------------------------------------------------------------
+---
 
 ## 8.2 Blog Post
 
@@ -460,13 +460,13 @@ Recommended content format:
 The application must sanitize rendered content and never blindly inject
 untrusted HTML.
 
-------------------------------------------------------------------------
+---
 
 ## 8.3 Blog Workflow
 
 Admin should be able to:
 
-``` text
+```text
 Create Draft
      ↓
 Edit
@@ -490,7 +490,7 @@ Publishing should record `published_at`.
 
 Unpublishing should not delete the post.
 
-------------------------------------------------------------------------
+---
 
 # 9. Admin Panel
 
@@ -498,7 +498,7 @@ Unpublishing should not delete the post.
 
 The CV is a dedicated public route:
 
-``` text
+```text
 /cv
 ```
 
@@ -514,13 +514,13 @@ Requirements:
 - Page-level SEO metadata.
 - Indexable by default unless explicitly disabled.
 
-------------------------------------------------------------------------
+---
 
 ## 9.1 Admin Login
 
 Route:
 
-``` text
+```text
 /admin/login
 ```
 
@@ -538,13 +538,13 @@ Requirements:
 
 The UI must never rely solely on hiding admin links for security.
 
-------------------------------------------------------------------------
+---
 
 # 10. Admin Dashboard
 
 Route:
 
-``` text
+```text
 /admin
 ```
 
@@ -560,7 +560,7 @@ Dashboard should display:
 
 Example:
 
-``` text
+```text
 ┌──────────────────────────────────────┐
 │ Dashboard                            │
 ├───────────┬───────────┬──────────────┤
@@ -576,13 +576,13 @@ Example:
 └──────────────────────────────────────┘
 ```
 
-------------------------------------------------------------------------
+---
 
 # 11. Admin Content Management
 
 Each content type should support CRUD operations:
 
-``` text
+```text
 Create
 Read
 Update
@@ -604,7 +604,7 @@ Delete
 - Contact Messages
 - Site Settings
 
-------------------------------------------------------------------------
+---
 
 # 12. Database Schema
 
@@ -612,7 +612,7 @@ Recommended initial schema:
 
 ## profiles
 
-``` text
+```text
 id
 name
 headline
@@ -633,7 +633,7 @@ updated_at
 
 ## experiences
 
-``` text
+```text
 id
 company
 position
@@ -653,7 +653,7 @@ updated_at
 
 ## education
 
-``` text
+```text
 id
 institution
 degree
@@ -670,7 +670,7 @@ updated_at
 
 ## skills
 
-``` text
+```text
 id
 name
 category
@@ -684,7 +684,7 @@ updated_at
 
 ## projects
 
-``` text
+```text
 id
 title
 slug
@@ -704,7 +704,7 @@ updated_at
 
 ## posts
 
-``` text
+```text
 id
 title
 slug
@@ -723,7 +723,7 @@ updated_at
 
 ## categories
 
-``` text
+```text
 id
 name
 slug
@@ -734,7 +734,7 @@ updated_at
 
 ## tags
 
-``` text
+```text
 id
 name
 slug
@@ -744,21 +744,21 @@ updated_at
 
 ## post_categories
 
-``` text
+```text
 post_id
 category_id
 ```
 
 ## post_tags
 
-``` text
+```text
 post_id
 tag_id
 ```
 
 ## certifications
 
-``` text
+```text
 id
 name
 issuer
@@ -774,7 +774,7 @@ updated_at
 
 ## contact_messages
 
-``` text
+```text
 id
 name
 email
@@ -793,7 +793,7 @@ Possible contact statuses:
 
 ## site_settings
 
-``` text
+```text
 id
 site_name
 site_description
@@ -806,7 +806,7 @@ updated_at
 
 ## services
 
-``` text
+```text
 id
 title
 slug
@@ -825,7 +825,7 @@ updated_at
 
 ## products
 
-``` text
+```text
 id
 title
 slug
@@ -844,7 +844,7 @@ updated_at
 
 Allowed `status` values:
 
-``` text
+```text
 beta
 live
 sunset
@@ -852,7 +852,7 @@ sunset
 
 ## navigation_items
 
-``` text
+```text
 id
 label
 href
@@ -871,7 +871,7 @@ links.
 
 Singleton design-token record:
 
-``` text
+```text
 id
 bg_base
 accent_about
@@ -890,7 +890,7 @@ constrained to a validated green range.
 
 Singleton configuration for the public CV:
 
-``` text
+```text
 id
 title
 subtitle
@@ -902,7 +902,7 @@ is_indexable
 updated_at
 ```
 
-------------------------------------------------------------------------
+---
 
 # 13. Database Security
 
@@ -913,7 +913,7 @@ intended to be public.
 
 Examples:
 
-``` text
+```text
 Published blog posts → public READ
 Draft blog posts      → admin only
 Projects              → public READ
@@ -926,7 +926,7 @@ Never expose the Supabase service-role key to browser/client code.
 
 All privileged operations must execute securely on the server.
 
-------------------------------------------------------------------------
+---
 
 # 14. Content Management UX
 
@@ -934,7 +934,7 @@ The admin interface should prioritize speed and simplicity.
 
 For example, the blog editor should contain:
 
-``` text
+```text
 ┌─────────────────────────────────────────┐
 │ New Post                                │
 ├─────────────────────────────────────────┤
@@ -970,7 +970,7 @@ For example, the blog editor should contain:
 └─────────────────────────────────────────┘
 ```
 
-------------------------------------------------------------------------
+---
 
 # 15. Media Management
 
@@ -994,7 +994,7 @@ Allowed image formats:
 
 Maximum upload sizes should be enforced.
 
-------------------------------------------------------------------------
+---
 
 # 16. SEO Requirements
 
@@ -1021,12 +1021,12 @@ The site should also generate:
 
 The website should have:
 
-``` text
+```text
 /sitemap.xml
 /robots.txt
 ```
 
-------------------------------------------------------------------------
+---
 
 # 17. Performance Requirements
 
@@ -1048,7 +1048,7 @@ Requirements:
 - Avoid unnecessary database queries.
 - Use pagination for large content collections.
 
-------------------------------------------------------------------------
+---
 
 # 18. Responsive Design
 
@@ -1069,7 +1069,7 @@ Minimum supported modern browsers:
 - Firefox
 - Safari
 
-------------------------------------------------------------------------
+---
 
 # 19. Accessibility
 
@@ -1085,13 +1085,13 @@ Requirements:
 - Accessible error messages.
 - Screen-reader-friendly navigation.
 
-------------------------------------------------------------------------
+---
 
 # 20. Contact Form
 
 Public route:
 
-``` text
+```text
 /contact
 ```
 
@@ -1112,13 +1112,13 @@ Requirements:
 
 Email notifications can be added later.
 
-------------------------------------------------------------------------
+---
 
 # 21. URL Structure
 
 Recommended structure:
 
-``` text
+```text
 /
  /about
  /experience
@@ -1146,7 +1146,7 @@ Recommended structure:
  /admin/settings
 ```
 
-------------------------------------------------------------------------
+---
 
 # 22. Error Handling
 
@@ -1164,7 +1164,7 @@ The application should provide:
 Never expose database credentials, stack traces, or sensitive
 implementation details to users.
 
-------------------------------------------------------------------------
+---
 
 # 23. Environment Variables
 
@@ -1172,7 +1172,7 @@ Production secrets must not be committed to Git.
 
 Expected variables may include:
 
-``` text
+```text
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY
@@ -1186,13 +1186,13 @@ prefix.
 Vercel production environment variables must be configured through the
 Vercel project settings.
 
-------------------------------------------------------------------------
+---
 
 # 24. Deployment
 
 ## Development
 
-``` text
+```text
 Developer
    ↓
 Local Next.js
@@ -1202,7 +1202,7 @@ GitHub
 
 ## Production
 
-``` text
+```text
 GitHub
    ↓
 Vercel
@@ -1214,7 +1214,7 @@ A push to the production branch should trigger automatic deployment.
 
 Pull requests should preferably receive preview deployments.
 
-------------------------------------------------------------------------
+---
 
 # 25. Domain Configuration
 
@@ -1226,7 +1226,7 @@ Vercel will host the application.
 
 Example:
 
-``` text
+```text
 Domain:
 example.com
 
@@ -1242,7 +1242,7 @@ Supabase
 
 No traditional Hostinger web-hosting package is required.
 
-------------------------------------------------------------------------
+---
 
 # 26. Authentication & Authorization Requirements
 
@@ -1261,14 +1261,14 @@ Requirements:
 
 Future architecture should allow adding roles such as:
 
-``` text
+```text
 Admin
 Editor
 ```
 
 without requiring a major rewrite.
 
-------------------------------------------------------------------------
+---
 
 # 27. Admin CRUD Requirements
 
@@ -1344,7 +1344,7 @@ Admin can:
 - Upload featured image.
 - Configure SEO metadata.
 
-------------------------------------------------------------------------
+---
 
 # 28. Blog Editor Recommendation
 
@@ -1359,7 +1359,7 @@ Preferred options:
 For Version 1, **Markdown/MDX is recommended** because it keeps the
 system simple and fits a developer-oriented blog.
 
-------------------------------------------------------------------------
+---
 
 # 29. Caching & Data Fetching
 
@@ -1376,7 +1376,7 @@ Recommended behavior:
 When a post is published, the public blog should update without
 requiring a full application redeployment.
 
-------------------------------------------------------------------------
+---
 
 # 30. Analytics
 
@@ -1391,7 +1391,7 @@ Possible future options:
 
 Analytics should not be required for the initial MVP.
 
-------------------------------------------------------------------------
+---
 
 # 31. Security Checklist
 
@@ -1412,7 +1412,7 @@ Before production:
 - [ ] Draft content cannot be accessed publicly.
 - [ ] Database backups/recovery options reviewed.
 
-------------------------------------------------------------------------
+---
 
 # 32. MVP Definition
 
@@ -1470,7 +1470,7 @@ The MVP is complete when:
 - [ ] HTTPS enabled.
 - [ ] Production security reviewed.
 
-------------------------------------------------------------------------
+---
 
 # 33. Recommended Development Phases
 
@@ -1547,7 +1547,7 @@ The MVP is complete when:
 - Analytics.
 - Production testing.
 
-------------------------------------------------------------------------
+---
 
 # 34. Future Features
 
@@ -1569,7 +1569,7 @@ Potential Version 2 features:
 - Multiple administrators.
 - Role-based access control.
 
-------------------------------------------------------------------------
+---
 
 # 35. Definition of Done
 
@@ -1586,13 +1586,13 @@ A feature is considered complete when:
 9.  No secrets are committed.
 10. The feature works in the Vercel production environment.
 
-------------------------------------------------------------------------
+---
 
 # 36. Product Priorities
 
 Prioritize in this order:
 
-``` text
+```text
 1. Security
 2. Correctness
 3. Maintainability
@@ -1608,11 +1608,11 @@ Avoid overengineering the MVP.
 The site should remain a personal portfolio rather than becoming an
 unnecessarily complex CMS.
 
-------------------------------------------------------------------------
+---
 
 # 37. Final Recommended Architecture
 
-``` text
+```text
                      ┌─────────────────────┐
                      │      Hostinger      │
                      │   Custom Domain     │

@@ -24,14 +24,26 @@ export default async function BlogPage({
   const categories = await getCategories();
 
   const supabase = createStaticClient();
-  let query = supabase.from('posts').select('id, slug, title, excerpt, featured_image_url, published_at, created_at', { count: 'exact' }).eq('status', 'published');
+  let query = supabase
+    .from('posts')
+    .select('id, slug, title, excerpt, featured_image_url, published_at, created_at', {
+      count: 'exact',
+    })
+    .eq('status', 'published');
 
   // Category filter via join table
   let filteredIds: string[] | null = null;
   if (categorySlug) {
-    const { data: cat } = await supabase.from('categories').select('id').eq('slug', categorySlug).maybeSingle();
+    const { data: cat } = await supabase
+      .from('categories')
+      .select('id')
+      .eq('slug', categorySlug)
+      .maybeSingle();
     if (cat) {
-      const { data: links } = await supabase.from('post_categories').select('post_id').eq('category_id', cat.id);
+      const { data: links } = await supabase
+        .from('post_categories')
+        .select('post_id')
+        .eq('category_id', cat.id);
       filteredIds = (links ?? []).map((r) => r.post_id);
       if (filteredIds.length === 0) {
         // Force empty result
@@ -42,7 +54,9 @@ export default async function BlogPage({
     }
   }
 
-  query = query.order('published_at', { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  query = query
+    .order('published_at', { ascending: false })
+    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const { data: posts, count } = await query;
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
 
@@ -79,15 +93,33 @@ export default async function BlogPage({
           >
             {post.featured_image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={post.featured_image_url} alt="" loading="lazy" decoding="async" className="h-[160px] w-full object-cover" />
+              <img
+                src={post.featured_image_url}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-[160px] w-full object-cover"
+              />
             ) : (
               <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
             )}
             <div className="p-5">
-              <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">{post.title}</div>
-              {post.excerpt && <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">{post.excerpt}</div>}
+              <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
+                {post.title}
+              </div>
+              {post.excerpt && (
+                <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
+                  {post.excerpt}
+                </div>
+              )}
               <div className="mt-3 font-mono text-[11.5px] text-text-faint">
-                {post.published_at ? new Date(post.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}
+                {post.published_at
+                  ? new Date(post.published_at).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })
+                  : ''}
               </div>
             </div>
           </Link>
@@ -108,7 +140,11 @@ export default async function BlogPage({
         </div>
       )}
 
-      {(posts ?? []).length === 0 && <div className="mt-8 text-center text-sm text-text-faint">No posts in this category yet.</div>}
+      {(posts ?? []).length === 0 && (
+        <div className="mt-8 text-center text-sm text-text-faint">
+          No posts in this category yet.
+        </div>
+      )}
     </Container>
   );
 }

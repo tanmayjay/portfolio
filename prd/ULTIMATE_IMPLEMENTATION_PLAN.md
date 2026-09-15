@@ -17,12 +17,12 @@
 
 ## 1. What We Are Building (Synthesized)
 
-| Layer | Intent |
-|-------|--------|
+| Layer           | Intent                                                                                                                                                                                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Public site** | Single-page home (hero, about, experience, services, products, blog slider, CTA) + dedicated crawlable routes: `/about`, `/experience`, `/education`, `/skills`, `/projects`, `/projects/[slug]`, `/services`, `/products/[slug]`, `/blog`, `/blog/[slug]`, `/contact`, `/cv` |
-| **Blog engine** | Markdown/MDX stored in `posts.content`, rendered via `react-markdown` + `remark-gfm` + `rehype-sanitize` (`prd/technical_implementation_plan.md:262`), draft→publish→unpublish→archive, `published_at`, categories/tags, related posts, reading progress, pagination |
-| **Admin CMS** | `/admin` shell (sidebar + topbar + stat cards) from `design_concept.html:554`. CRUD for every content type + media + navigation/theme/CV/site settings |
-| **Platform** | Single Next.js App Router app → Supabase (Postgres + Auth + Storage) → Vercel → Hostinger custom domain → GitHub auto-deploy |
+| **Blog engine** | Markdown/MDX stored in `posts.content`, rendered via `react-markdown` + `remark-gfm` + `rehype-sanitize` (`prd/technical_implementation_plan.md:262`), draft→publish→unpublish→archive, `published_at`, categories/tags, related posts, reading progress, pagination          |
+| **Admin CMS**   | `/admin` shell (sidebar + topbar + stat cards) from `design_concept.html:554`. CRUD for every content type + media + navigation/theme/CV/site settings                                                                                                                        |
+| **Platform**    | Single Next.js App Router app → Supabase (Postgres + Auth + Storage) → Vercel → Hostinger custom domain → GitHub auto-deploy                                                                                                                                                  |
 
 ### 1.1 Design System (from `design_concept.html:9`)
 
@@ -97,26 +97,26 @@ portfolio/
 
 All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()` + `updated_at` trigger (`prd/technical_implementation_plan.md:302`).
 
-| Table | Key fields | Constraints |
-|-------|-----------|-------------|
-| `profiles` | singleton: name, headline, bio, short_bio, email, phone, location, image/resume/github/linkedin/twitter/website_url | app-enforced single row |
-| `experiences` | company, position, employment_type, location, start_date, end_date, is_current, summary, description, company_url, logo_url, display_order | `start_date <= end_date`, `is_current => end_date IS NULL` |
-| `education` | institution, degree, field, start_date, end_date, description, url, logo | — |
-| `skills` | name, category (enum: languages/frontend/backend/frameworks/databases/devops/ai/tools/other), icon, years_experience, is_featured, display_order | — |
-| `projects` | title, slug `unique`, short_description, description, image_url, github/live_url, status, start/end_date, is_featured, display_order | slug unique index |
-| `services` | title, slug `unique`, description, image_url, cta_label/url, display_order, is_featured, is_visible | slug unique |
-| `products` | same + `status check (beta,live,sunset)` | slug unique, status check |
-| `posts` | title, slug `unique`, excerpt, content (markdown), featured_image_url, status `draft/published/archived`, published_at, seo_title/description, og_image_url, canonical_url | slug unique, status check |
-| `categories` | name, slug `unique`, description | — |
-| `tags` | name, slug `unique` | — |
-| `post_categories` | (post_id, category_id) PK, FK cascade | composite PK |
-| `post_tags` | (post_id, tag_id) PK, FK cascade | composite PK |
-| `certifications` | name, issuer, issue/expiry_date, credential_url/id, description, display_order | — |
-| `contact_messages` | name, email, subject, message, status `new/read/replied/archived`, created_at | — |
-| `site_settings` | singleton: site_name/description, default SEO title/description/og image, favicon_url | — |
-| `navigation_items` | label, href, item_type `route/anchor/external`, display_order, is_visible, open_in_new_tab | — |
-| `theme_settings` | singleton: bg_base, accent_about/experience/services/products/blog, cta_green (green-range validated) | CSS vars mapping |
-| `cv_settings` | singleton: title, subtitle, pdf_storage_path/url, seo_title/description, is_indexable | — |
+| Table              | Key fields                                                                                                                                                                 | Constraints                                                |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `profiles`         | singleton: name, headline, bio, short_bio, email, phone, location, image/resume/github/linkedin/twitter/website_url                                                        | app-enforced single row                                    |
+| `experiences`      | company, position, employment_type, location, start_date, end_date, is_current, summary, description, company_url, logo_url, display_order                                 | `start_date <= end_date`, `is_current => end_date IS NULL` |
+| `education`        | institution, degree, field, start_date, end_date, description, url, logo                                                                                                   | —                                                          |
+| `skills`           | name, category (enum: languages/frontend/backend/frameworks/databases/devops/ai/tools/other), icon, years_experience, is_featured, display_order                           | —                                                          |
+| `projects`         | title, slug `unique`, short_description, description, image_url, github/live_url, status, start/end_date, is_featured, display_order                                       | slug unique index                                          |
+| `services`         | title, slug `unique`, description, image_url, cta_label/url, display_order, is_featured, is_visible                                                                        | slug unique                                                |
+| `products`         | same + `status check (beta,live,sunset)`                                                                                                                                   | slug unique, status check                                  |
+| `posts`            | title, slug `unique`, excerpt, content (markdown), featured_image_url, status `draft/published/archived`, published_at, seo_title/description, og_image_url, canonical_url | slug unique, status check                                  |
+| `categories`       | name, slug `unique`, description                                                                                                                                           | —                                                          |
+| `tags`             | name, slug `unique`                                                                                                                                                        | —                                                          |
+| `post_categories`  | (post_id, category_id) PK, FK cascade                                                                                                                                      | composite PK                                               |
+| `post_tags`        | (post_id, tag_id) PK, FK cascade                                                                                                                                           | composite PK                                               |
+| `certifications`   | name, issuer, issue/expiry_date, credential_url/id, description, display_order                                                                                             | —                                                          |
+| `contact_messages` | name, email, subject, message, status `new/read/replied/archived`, created_at                                                                                              | —                                                          |
+| `site_settings`    | singleton: site_name/description, default SEO title/description/og image, favicon_url                                                                                      | —                                                          |
+| `navigation_items` | label, href, item_type `route/anchor/external`, display_order, is_visible, open_in_new_tab                                                                                 | —                                                          |
+| `theme_settings`   | singleton: bg_base, accent_about/experience/services/products/blog, cta_green (green-range validated)                                                                      | CSS vars mapping                                           |
+| `cv_settings`      | singleton: title, subtitle, pdf_storage_path/url, seo_title/description, is_indexable                                                                                      | —                                                          |
 
 **Indexes** (`prd/technical_implementation_plan.md:682`): `posts(slug,status,published_at)`, `projects(slug,is_featured,display_order)`, `services/products` equivalents, `experiences(display_order,start_date)`, `skills(category,display_order)`, `categories/tags(slug)`, `contact_messages(status,created_at)`, `navigation_items(display_order,is_visible)`.
 
@@ -138,33 +138,33 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 > Effort: S ≤2h, M ≤1d, L 1–3d, XL 3–5d. Priorities per `prd/prd.md:1592` (Security > Correctness > Maintainability …).
 
-### M0 — Accounts & Infrastructure  [Sprint 1 — Days 1–2]  `priority: P0` — 🟡 3/5 done
+### M0 — Accounts & Infrastructure [Sprint 1 — Days 1–2] `priority: P0` — 🟡 3/5 done
 
 **Exit:** `https://<vercel-url>.vercel.app` serves the Next.js shell via GitHub push.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M0.1 | 🟡 | GitHub repo + branch protection | init repo, `main` protected, conventional commits, CODEOWNERS | PRs require CI pass | S |
-| M0.2 | ✅ | Next.js bootstrap (already at `src/app/page.tsx:1`) | keep `next@16.3.5`, TS strict, Tailwind 4, ESLint (`eslint.config.mjs:1`), Prettier 2-space (`AGENTS.md:140`) — `npm run build` passes ✅ | `npm run build` passes | S |
-| M0.3 | ⬜ | Vercel project | connect GitHub, env placeholder, preview deploys | push → preview URL | S |
-| M0.4 | ✅ | Supabase project (cloud) + Hostinger domain purchase | **Local: `supabase start` running at `http://127.0.0.1:54321` (Studio `54323`) — `supabase/config.toml:1` created 2026-09-14; cloud project + domain still pending** | dashboard reachable | S |
-| M0.5 | ✅ | `.env.example` + `.env.local` gitignore | `.env.example:1` + `.env.local:1` (`NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`, `sb_publishable_…`, `sb_secret_…`, `GITHUB_USERNAME=tanmayjay`) — `.gitignore:33` verified | `.env.local` not committed (`/.gitignore:33`) | S |
+| #    | ✅  | Task                                                 | Subtasks                                                                                                                                                                         | AC                                            | Effort |
+| ---- | --- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------ |
+| M0.1 | 🟡  | GitHub repo + branch protection                      | init repo, `main` protected, conventional commits, CODEOWNERS                                                                                                                    | PRs require CI pass                           | S      |
+| M0.2 | ✅  | Next.js bootstrap (already at `src/app/page.tsx:1`)  | keep `next@16.3.5`, TS strict, Tailwind 4, ESLint (`eslint.config.mjs:1`), Prettier 2-space (`AGENTS.md:140`) — `npm run build` passes ✅                                        | `npm run build` passes                        | S      |
+| M0.3 | ⬜  | Vercel project                                       | connect GitHub, env placeholder, preview deploys                                                                                                                                 | push → preview URL                            | S      |
+| M0.4 | ✅  | Supabase project (cloud) + Hostinger domain purchase | **Local: `supabase start` running at `http://127.0.0.1:54321` (Studio `54323`) — `supabase/config.toml:1` created 2026-09-14; cloud project + domain still pending**             | dashboard reachable                           | S      |
+| M0.5 | ✅  | `.env.example` + `.env.local` gitignore              | `.env.example:1` + `.env.local:1` (`NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`, `sb_publishable_…`, `sb_secret_…`, `GITHUB_USERNAME=tanmayjay`) — `.gitignore:33` verified | `.env.local` not committed (`/.gitignore:33`) | S      |
 
 ---
 
-### M1 — Foundation & Design System  [Sprint 1 — Days 2–5] — 🟡 0.5/7
+### M1 — Foundation & Design System [Sprint 1 — Days 2–5] — 🟡 0.5/7
 
 **Exit:** Layout, tokens, keyboard, and motion baseline ready for feature work.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M1.1 | 🟡 | Supabase SSR clients | `@supabase/ssr` + `@supabase/supabase-js` installed ✅; `src/lib/supabase/{client,server,middleware}.ts` + `src/middleware.ts` still todo | authed fetch works server-side | M |
-| M1.2 | ⬜ | Design tokens → CSS vars | Replace `src/app/globals.css:1` with `:root` tokens from §1.1; map DB `theme_settings` → `style` vars at runtime; lock `cta_green` to green hue validator (`src/lib/utils/colors.ts:1`) | No dynamic Tailwind classes; `prefers-reduced-motion` respected | M |
-| M1.3 | ⬜ | Typography / spacing / radii / shadows / container | Establish scale per `prd/technical_implementation_plan.md:1312`; install `Fraunces + Inter + JetBrains Mono` via `next/font` | Lighthouse no CLS | M |
-| M1.4 | ⬜ | Global layout + nav | DB-driven header (`navigation_items`), footer, `Container`, `Section` with accent border; CV item → `/cv`, anchors for home sections (`#about` etc. per `prd/prd.md:256`) | nav reorders without deploy | M |
-| M1.5 | ⬜ | Shared UI primitives | `Button`, `Input`, `Textarea`, `Select`, `Badge`, `Card`, `Dialog`, `Toast`, `Skeleton`, `DataTable`, `Pagination`, `EmptyState`, `ConfirmDialog` | Story-like visual QA | M |
-| M1.6 | ⬜ | Error handling shell | `error.tsx`, `not-found.tsx`, `loading.tsx`, `src/app/robots.ts`, `src/app/sitemap.ts` stubs | 404/500 render correctly | S |
-| M1.7 | ⬜ | CI | `.github/workflows/ci.yml`: `lint`, `typecheck`, `test`, `build` (`prd/technical_implementation_plan.md:1545`) | PR blocked on fail | S |
+| #    | ✅  | Task                                               | Subtasks                                                                                                                                                                                | AC                                                              | Effort |
+| ---- | --- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------ |
+| M1.1 | 🟡  | Supabase SSR clients                               | `@supabase/ssr` + `@supabase/supabase-js` installed ✅; `src/lib/supabase/{client,server,middleware}.ts` + `src/middleware.ts` still todo                                               | authed fetch works server-side                                  | M      |
+| M1.2 | ⬜  | Design tokens → CSS vars                           | Replace `src/app/globals.css:1` with `:root` tokens from §1.1; map DB `theme_settings` → `style` vars at runtime; lock `cta_green` to green hue validator (`src/lib/utils/colors.ts:1`) | No dynamic Tailwind classes; `prefers-reduced-motion` respected | M      |
+| M1.3 | ⬜  | Typography / spacing / radii / shadows / container | Establish scale per `prd/technical_implementation_plan.md:1312`; install `Fraunces + Inter + JetBrains Mono` via `next/font`                                                            | Lighthouse no CLS                                               | M      |
+| M1.4 | ⬜  | Global layout + nav                                | DB-driven header (`navigation_items`), footer, `Container`, `Section` with accent border; CV item → `/cv`, anchors for home sections (`#about` etc. per `prd/prd.md:256`)               | nav reorders without deploy                                     | M      |
+| M1.5 | ⬜  | Shared UI primitives                               | `Button`, `Input`, `Textarea`, `Select`, `Badge`, `Card`, `Dialog`, `Toast`, `Skeleton`, `DataTable`, `Pagination`, `EmptyState`, `ConfirmDialog`                                       | Story-like visual QA                                            | M      |
+| M1.6 | ⬜  | Error handling shell                               | `error.tsx`, `not-found.tsx`, `loading.tsx`, `src/app/robots.ts`, `src/app/sitemap.ts` stubs                                                                                            | 404/500 render correctly                                        | S      |
+| M1.7 | ⬜  | CI                                                 | `.github/workflows/ci.yml`: `lint`, `typecheck`, `test`, `build` (`prd/technical_implementation_plan.md:1545`)                                                                          | PR blocked on fail                                              | S      |
 
 ---
 
@@ -172,13 +172,13 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 **Exit:** Fresh clone can `supabase migration up` + seed and have typed clients. **Verified: `supabase db reset` idempotent, `npm run build` passes, RLS grants fixed.**
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M2.1 | ✅ | Migrations | `supabase/migrations/001_initial_schema.sql:1` (tables + UUID + timestamps), `002_rls_policies.sql:1`, `003_storage.sql:1`, `004_indexes.sql:1`, **`005_grants.sql:1`** (anon/authenticated grants fix) + `updated_at` triggers — applied via `supabase start` ✅ | `supabase db reset` idempotent | L |
-| M2.2 | ✅ | RLS policies | Public SELECT for published/visible; anon INSERT only via service-role for `contact_messages`; admin CRUD via `auth.role()='authenticated'` — verified: anon sees 1 published post, service sees 2 | `EXPLAIN` shows RLS, draft not readable anon | M |
-| M2.3 | ✅ | Storage buckets | 5 buckets (`avatars`, `project-images`, `blog-images`, `company-logos`, `documents`) created private-by-default via `003_storage.sql:1` + `storage.objects` policies | upload fails client-direct | S |
-| M2.4 | ✅ | Seed data | `supabase/seed.sql:1` (226 lines) seeded from `docs/cv/Profile.md:1` + `docs/cv/Tanmay_Kirtania_Resume_Automattic_v4.md:1`: profiles 1, experiences 4, education 2, skills 42, certifications 1, categories 4, tags 7, posts 2 (1 draft/1 published), nav 6, theme/cv/site settings 1 each — counts verified via JS client ✅ | `select count(*)` matches PRD sample | M |
-| M2.5 | ✅ | Typed clients | `supabase gen types typescript --local > src/types/database.ts:1` (889 lines) — `npx tsc --noEmit` zero errors ✅ | `tsc --noEmit` zero errors | S |
+| #    | ✅  | Task            | Subtasks                                                                                                                                                                                                                                                                                                                      | AC                                           | Effort |
+| ---- | --- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------ |
+| M2.1 | ✅  | Migrations      | `supabase/migrations/001_initial_schema.sql:1` (tables + UUID + timestamps), `002_rls_policies.sql:1`, `003_storage.sql:1`, `004_indexes.sql:1`, **`005_grants.sql:1`** (anon/authenticated grants fix) + `updated_at` triggers — applied via `supabase start` ✅                                                             | `supabase db reset` idempotent               | L      |
+| M2.2 | ✅  | RLS policies    | Public SELECT for published/visible; anon INSERT only via service-role for `contact_messages`; admin CRUD via `auth.role()='authenticated'` — verified: anon sees 1 published post, service sees 2                                                                                                                            | `EXPLAIN` shows RLS, draft not readable anon | M      |
+| M2.3 | ✅  | Storage buckets | 5 buckets (`avatars`, `project-images`, `blog-images`, `company-logos`, `documents`) created private-by-default via `003_storage.sql:1` + `storage.objects` policies                                                                                                                                                          | upload fails client-direct                   | S      |
+| M2.4 | ✅  | Seed data       | `supabase/seed.sql:1` (226 lines) seeded from `docs/cv/Profile.md:1` + `docs/cv/Tanmay_Kirtania_Resume_Automattic_v4.md:1`: profiles 1, experiences 4, education 2, skills 42, certifications 1, categories 4, tags 7, posts 2 (1 draft/1 published), nav 6, theme/cv/site settings 1 each — counts verified via JS client ✅ | `select count(*)` matches PRD sample         | M      |
+| M2.5 | ✅  | Typed clients   | `supabase gen types typescript --local > src/types/database.ts:1` (889 lines) — `npx tsc --noEmit` zero errors ✅                                                                                                                                                                                                             | `tsc --noEmit` zero errors                   | S      |
 
 ---
 
@@ -186,13 +186,13 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 **Exit:** `/admin/*` inaccessible without valid session; every admin mutation calls `requireAdmin()`.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M3.1 | ⬜ | Supabase Auth email/password | disable public sign-up, create admin user via dashboard/CLI | only admin exists | S |
-| M3.2 | ⬜ | Login / logout / reset | `/admin/login` (form + Zod + server action), logout action, `auth/callback/route.ts`, password reset via Supabase email | session cookie httpOnly, secure | M |
-| M3.3 | ⬜ | Route protection | `middleware.ts` gate + server `requireAuth()` in `admin/layout.tsx` | direct URL to `/admin/posts` redirects anon | S |
-| M3.4 | ⬜ | Authorization abstraction | `src/lib/auth/{get-current-user,require-auth,require-admin}.ts` (`prd/technical_implementation_plan.md:858`) | unit test: non-admin rejected | S |
-| M3.5 | ⬜ | Rate limiting | login brute-force throttle (e.g. 5/min/IP) | 429 on abuse | S |
+| #    | ✅  | Task                         | Subtasks                                                                                                                | AC                                          | Effort |
+| ---- | --- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------ |
+| M3.1 | ⬜  | Supabase Auth email/password | disable public sign-up, create admin user via dashboard/CLI                                                             | only admin exists                           | S      |
+| M3.2 | ⬜  | Login / logout / reset       | `/admin/login` (form + Zod + server action), logout action, `auth/callback/route.ts`, password reset via Supabase email | session cookie httpOnly, secure             | M      |
+| M3.3 | ⬜  | Route protection             | `middleware.ts` gate + server `requireAuth()` in `admin/layout.tsx`                                                     | direct URL to `/admin/posts` redirects anon | S      |
+| M3.4 | ⬜  | Authorization abstraction    | `src/lib/auth/{get-current-user,require-auth,require-admin}.ts` (`prd/technical_implementation_plan.md:858`)            | unit test: non-admin rejected               | S      |
+| M3.5 | ⬜  | Rate limiting                | login brute-force throttle (e.g. 5/min/IP)                                                                              | 429 on abuse                                | S      |
 
 ---
 
@@ -200,17 +200,17 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 **Exit:** Entire portfolio renders from DB without hardcoding; ISR revalidates on mutation.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M4.1 | ⬜ | Home hero | Terminal typing (`whoami` → …) from `design_concept.html:704`, portrait placeholder, role/headline from `profiles`, dual CTAs (green primary `View my work`, ghost `Read blog`), socials with `lucide-react` | motion respects reduced-motion; Lighthouse 90+ perf | M |
-| M4.2 | ⬜ | About | Biography, focus, skill tags from `skills` (featured) + profile `bio` | DB edit reflected w/o deploy | S |
-| M4.3 | ⬜ | Experience | Timeline (`design_concept.html:102`) sorted `display_order`/`start_date DESC`, current badge, company logo via `next/image` | 3 seeded entries render | S |
-| M4.4 | ⬜ | Education & Skills | Education cards; skills grouped by `category` enum (`prd/prd.md:309`) | filter by category | S |
-| M4.5 | ⬜ | Projects | Grid + `/projects/[slug]` detail (`generateMetadata`, `notFound()`), GitHub/live URLs, status badge, `is_featured` filter | slug unique, 404 for unknown | M |
-| M4.6 | ⬜ | Services (cards) | `card-grid-3` (`design_concept.html:115`), accent top border `--accent-services` | optional detail modal only if SEO not needed | S |
-| M4.7 | ⬜ | Products | `card-grid-2` with status `LIVE/BETA/SUNSET` (`design_concept.html:121`), lightweight `/products/[slug]` | status color via CSS var | S |
-| M4.8 | ⬜ | Contact (public) | Form on `/contact` → Server Action → `contact_messages` (see M8) | validated end-to-end | M |
-| M4.9 | ⬜ | Data layer | `src/features/{profile,experience,education,skills,projects,services,products}/queries.ts` + `revalidateTag` strategy (`prd/technical_implementation_plan.md:997`) | no N+1, `next/image` optimized | M |
+| #    | ✅  | Task               | Subtasks                                                                                                                                                                                                     | AC                                                  | Effort |
+| ---- | --- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | ------ |
+| M4.1 | ⬜  | Home hero          | Terminal typing (`whoami` → …) from `design_concept.html:704`, portrait placeholder, role/headline from `profiles`, dual CTAs (green primary `View my work`, ghost `Read blog`), socials with `lucide-react` | motion respects reduced-motion; Lighthouse 90+ perf | M      |
+| M4.2 | ⬜  | About              | Biography, focus, skill tags from `skills` (featured) + profile `bio`                                                                                                                                        | DB edit reflected w/o deploy                        | S      |
+| M4.3 | ⬜  | Experience         | Timeline (`design_concept.html:102`) sorted `display_order`/`start_date DESC`, current badge, company logo via `next/image`                                                                                  | 3 seeded entries render                             | S      |
+| M4.4 | ⬜  | Education & Skills | Education cards; skills grouped by `category` enum (`prd/prd.md:309`)                                                                                                                                        | filter by category                                  | S      |
+| M4.5 | ⬜  | Projects           | Grid + `/projects/[slug]` detail (`generateMetadata`, `notFound()`), GitHub/live URLs, status badge, `is_featured` filter                                                                                    | slug unique, 404 for unknown                        | M      |
+| M4.6 | ⬜  | Services (cards)   | `card-grid-3` (`design_concept.html:115`), accent top border `--accent-services`                                                                                                                             | optional detail modal only if SEO not needed        | S      |
+| M4.7 | ⬜  | Products           | `card-grid-2` with status `LIVE/BETA/SUNSET` (`design_concept.html:121`), lightweight `/products/[slug]`                                                                                                     | status color via CSS var                            | S      |
+| M4.8 | ⬜  | Contact (public)   | Form on `/contact` → Server Action → `contact_messages` (see M8)                                                                                                                                             | validated end-to-end                                | M      |
+| M4.9 | ⬜  | Data layer         | `src/features/{profile,experience,education,skills,projects,services,products}/queries.ts` + `revalidateTag` strategy (`prd/technical_implementation_plan.md:997`)                                           | no N+1, `next/image` optimized                      | M      |
 
 ---
 
@@ -218,18 +218,18 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 **Exit:** Every content type manageable without code.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M5.1 | ⬜ | Admin shell | `admin/layout.tsx` persistent sidebar (`design_concept.html:555`: Overview / Portfolio content / Blog / Site groups), `Topbar`, `StatCard`, `env` badge | matches concept HTML | M |
-| M5.2 | ⬜ | Dashboard | Stats: total projects, published/draft posts, experiences, new messages, recently updated table + quick actions (`prd/prd.md:562`) | numbers from live DB | S |
-| M5.3 | ⬜ | Generic CRUD pattern | For each domain: List (DataTable + search/filter), Create, Edit, Delete (ConfirmDialog), Zod client+server validation, loading/empty/error states (`prd/technical_implementation_plan.md:1144`) | reusable components, not copy-pasted | L |
-| M5.4 | ⬜ | Profile / Site settings | Singleton forms for `profiles`, `site_settings` | single-row guard | S |
-| M5.5 | ⬜ | Experience / Education / Skills | Employment-type select, `is_current` logic, category enum, `display_order` drag or numeric | reorder persists | M |
-| M5.6 | ⬜ | Projects / Services / Products | Slug auto-generation + manual edit, status, featured/visible toggles, CTA fields, `revalidatePath` on save | slug collision error surfaced | M |
-| M5.7 | ⬜ | Certifications | Issuer, dates, credential URL/ID | — | S |
-| M5.8 | ⬜ | Navigation manager | `label`, `href`, `item_type`, order (drag handle `⠿`), `is_visible` toggle, `open_in_new_tab` (`design_concept.html:654`) | header updates live | M |
-| M5.9 | ⬜ | Theme manager | Section accent pickers + CTA green locked to green range (`design_concept.html:644`) | invalid green rejected server-side | S |
-| M5.10 | ⬜ | CV settings | `title/subtitle/seo/is_indexable/pdf_storage_path` + upload (see M7) | `/cv` respects `is_indexable` | S |
+| #     | ✅  | Task                            | Subtasks                                                                                                                                                                                        | AC                                   | Effort |
+| ----- | --- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
+| M5.1  | ⬜  | Admin shell                     | `admin/layout.tsx` persistent sidebar (`design_concept.html:555`: Overview / Portfolio content / Blog / Site groups), `Topbar`, `StatCard`, `env` badge                                         | matches concept HTML                 | M      |
+| M5.2  | ⬜  | Dashboard                       | Stats: total projects, published/draft posts, experiences, new messages, recently updated table + quick actions (`prd/prd.md:562`)                                                              | numbers from live DB                 | S      |
+| M5.3  | ⬜  | Generic CRUD pattern            | For each domain: List (DataTable + search/filter), Create, Edit, Delete (ConfirmDialog), Zod client+server validation, loading/empty/error states (`prd/technical_implementation_plan.md:1144`) | reusable components, not copy-pasted | L      |
+| M5.4  | ⬜  | Profile / Site settings         | Singleton forms for `profiles`, `site_settings`                                                                                                                                                 | single-row guard                     | S      |
+| M5.5  | ⬜  | Experience / Education / Skills | Employment-type select, `is_current` logic, category enum, `display_order` drag or numeric                                                                                                      | reorder persists                     | M      |
+| M5.6  | ⬜  | Projects / Services / Products  | Slug auto-generation + manual edit, status, featured/visible toggles, CTA fields, `revalidatePath` on save                                                                                      | slug collision error surfaced        | M      |
+| M5.7  | ⬜  | Certifications                  | Issuer, dates, credential URL/ID                                                                                                                                                                | —                                    | S      |
+| M5.8  | ⬜  | Navigation manager              | `label`, `href`, `item_type`, order (drag handle `⠿`), `is_visible` toggle, `open_in_new_tab` (`design_concept.html:654`)                                                                       | header updates live                  | M      |
+| M5.9  | ⬜  | Theme manager                   | Section accent pickers + CTA green locked to green range (`design_concept.html:644`)                                                                                                            | invalid green rejected server-side   | S      |
+| M5.10 | ⬜  | CV settings                     | `title/subtitle/seo/is_indexable/pdf_storage_path` + upload (see M7)                                                                                                                            | `/cv` respects `is_indexable`        | S      |
 
 ---
 
@@ -237,17 +237,17 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 **Exit:** Full Markdown draft→preview→publish→unpublish→archive workflow; public blog ISR + RSS + structured data.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M6.1 | ⬜ | Taxonomies | `categories` + `tags` CRUD, slug unique, `post_categories`/`post_tags` joins | admin can tag a post | S |
-| M6.2 | ⬜ | Markdown editor | `MarkdownEditor` (textarea + preview tabs initially; no heavy editor), `content` stored as markdown, `react-markdown` + `remark-gfm` + `rehype-sanitize` render | XSS sanitized, no raw HTML injection | M |
-| M6.3 | ⬜ | Post CRUD + lifecycle | `status` enum, `published_at` set on publish only, unpublish ≠ delete, archive, delete with confirm, slug auto-gen, reading-time calc (`~200 wpm`, `src/lib/utils/reading-time.ts:1`) | state machine tested | M |
-| M6.4 | ⬜ | Preview | `/admin/posts/[id]/preview` (protected, never public) renders draft identically to public page but `noindex` | anon cannot guess URL | S |
-| M6.5 | ⬜ | Public listing | `/blog` with category filter pills (`design_concept.html:154`), pagination (or load-more), `latest-post slider` via `embla-carousel-react` on home (`prd/prd.md:427`) — server fetches, client carousel | only `published` shown | M |
-| M6.6 | ⬜ | Public post page | `/blog/[slug]`: breadcrumb, hero image, `generateMetadata` (seo_title/description, og, canonical), reading progress bar, `rehype-sanitize`, author card | Lighthouse SEO 95+ | M |
-| M6.7 | ⬜ | Related posts | By shared categories/tags (`limit 3`) (`design_concept.html:492`) | excludes self | S |
-| M6.8 | ⬜ | SEO + structured data | `Person` site-wide, `BlogPosting` + `BreadcrumbList` JSON-LD (`src/lib/seo/structured-data.ts:1`), `sitemap.ts` (static + published posts/projects), `robots.ts`, RSS at `/blog/rss.xml` (`prd/prd.md:428`) | validator passes, drafts excluded | M |
-| M6.9 | ⬜ | Search/filter (v1 light) | Category filter + optional text search (Postgres `ilike` or `tsvector` later) — keep simple | — | S |
+| #    | ✅  | Task                     | Subtasks                                                                                                                                                                                                    | AC                                   | Effort |
+| ---- | --- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
+| M6.1 | ⬜  | Taxonomies               | `categories` + `tags` CRUD, slug unique, `post_categories`/`post_tags` joins                                                                                                                                | admin can tag a post                 | S      |
+| M6.2 | ⬜  | Markdown editor          | `MarkdownEditor` (textarea + preview tabs initially; no heavy editor), `content` stored as markdown, `react-markdown` + `remark-gfm` + `rehype-sanitize` render                                             | XSS sanitized, no raw HTML injection | M      |
+| M6.3 | ⬜  | Post CRUD + lifecycle    | `status` enum, `published_at` set on publish only, unpublish ≠ delete, archive, delete with confirm, slug auto-gen, reading-time calc (`~200 wpm`, `src/lib/utils/reading-time.ts:1`)                       | state machine tested                 | M      |
+| M6.4 | ⬜  | Preview                  | `/admin/posts/[id]/preview` (protected, never public) renders draft identically to public page but `noindex`                                                                                                | anon cannot guess URL                | S      |
+| M6.5 | ⬜  | Public listing           | `/blog` with category filter pills (`design_concept.html:154`), pagination (or load-more), `latest-post slider` via `embla-carousel-react` on home (`prd/prd.md:427`) — server fetches, client carousel     | only `published` shown               | M      |
+| M6.6 | ⬜  | Public post page         | `/blog/[slug]`: breadcrumb, hero image, `generateMetadata` (seo_title/description, og, canonical), reading progress bar, `rehype-sanitize`, author card                                                     | Lighthouse SEO 95+                   | M      |
+| M6.7 | ⬜  | Related posts            | By shared categories/tags (`limit 3`) (`design_concept.html:492`)                                                                                                                                           | excludes self                        | S      |
+| M6.8 | ⬜  | SEO + structured data    | `Person` site-wide, `BlogPosting` + `BreadcrumbList` JSON-LD (`src/lib/seo/structured-data.ts:1`), `sitemap.ts` (static + published posts/projects), `robots.ts`, RSS at `/blog/rss.xml` (`prd/prd.md:428`) | validator passes, drafts excluded    | M      |
+| M6.9 | ⬜  | Search/filter (v1 light) | Category filter + optional text search (Postgres `ilike` or `tsvector` later) — keep simple                                                                                                                 | —                                    | S      |
 
 ---
 
@@ -255,12 +255,12 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 **Exit:** Admin uploads without leaving the dashboard; no orphaned files.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M7.1 | ⬜ | Image pipeline | Client type/size check → `requireAdmin()` → upload to Supabase Storage → store `storage_path` in DB → preview with `next/image` | wrong MIME rejected | M |
-| M7.2 | ⬜ | Buckets wired | `avatars`, `project-images`, `blog-images`, `company-logos`, `documents`; signed vs public URL strategy per bucket — *bucket creation done in M2.3*, wiring todo | CV PDF private → signed URL | S |
-| M7.3 | ⬜ | Replacement/deletion | Overwrite old file on update, delete on record delete, garbage-collect orphans | no orphan leaks | S |
-| M7.4 | ⬜ | Optimization | `next/image` responsive sizes, lazy-load below fold, AVIF/WebP priority | no >500 KB hero shipped | S |
+| #    | ✅  | Task                 | Subtasks                                                                                                                                                         | AC                          | Effort |
+| ---- | --- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------ |
+| M7.1 | ⬜  | Image pipeline       | Client type/size check → `requireAdmin()` → upload to Supabase Storage → store `storage_path` in DB → preview with `next/image`                                  | wrong MIME rejected         | M      |
+| M7.2 | ⬜  | Buckets wired        | `avatars`, `project-images`, `blog-images`, `company-logos`, `documents`; signed vs public URL strategy per bucket — _bucket creation done in M2.3_, wiring todo | CV PDF private → signed URL | S      |
+| M7.3 | ⬜  | Replacement/deletion | Overwrite old file on update, delete on record delete, garbage-collect orphans                                                                                   | no orphan leaks             | S      |
+| M7.4 | ⬜  | Optimization         | `next/image` responsive sizes, lazy-load below fold, AVIF/WebP priority                                                                                          | no >500 KB hero shipped     | S      |
 
 ---
 
@@ -268,24 +268,24 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 **Exit:** Public submission stored securely; admin inbox triages.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M8.1 | ⬜ | Public form | Fields `name/email/subject/message` (`prd/prd.md:1098`), Zod + honeypot, Server Action, rate-limit (e.g. 3/hour/IP), success/error toasts | spam throttled | M |
-| M8.2 | ⬜ | Admin inbox | `/admin/messages` table, status `new/read/replied/archived`, quick status change, detail view | status filter | S |
-| M8.3 | ⬜ | Future hook | Email notification placeholder (no blocking) | noted in README | S |
+| #    | ✅  | Task        | Subtasks                                                                                                                                  | AC              | Effort |
+| ---- | --- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ |
+| M8.1 | ⬜  | Public form | Fields `name/email/subject/message` (`prd/prd.md:1098`), Zod + honeypot, Server Action, rate-limit (e.g. 3/hour/IP), success/error toasts | spam throttled  | M      |
+| M8.2 | ⬜  | Admin inbox | `/admin/messages` table, status `new/read/replied/archived`, quick status change, detail view                                             | status filter   | S      |
+| M8.3 | ⬜  | Future hook | Email notification placeholder (no blocking)                                                                                              | noted in README | S      |
 
 ---
 
 ### M9 — Global Features (SEO / A11y / Perf / Integrations) — ⬜ Todo
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M9.1 | ⬜ | CV page | `/cv` server-rendered, recruiter-friendly (`design_concept.html:503`), Download PDF (Storage) + Print, `is_indexable` → `noindex` toggle, `generateMetadata` | crawlable, printable | M |
-| M9.2 | ⬜ | GitHub widget | Fetch `https://api.github.com/users/{GITHUB_USERNAME}` (or repos) server-side, `revalidate 3600`, timeout + fallback so homepage never blocks (`AGENTS.md:533`) | graceful on 403/500 | S |
-| M9.3 | ⬜ | Command palette | `Cmd+K` / `Ctrl+K` (`src/components/public/command-palette.tsx:1`) via `cmdk` or hand-rolled: navigates to sections, posts, projects, services, products, CV; focus trap, aria, works without JS for normal nav | palette does not replace links | M |
-| M9.4 | ⬜ | SEO pass | `generateMetadata` on every public route, canonical, OG/Twitter, semantic headings, alt text | `npm run build` emits correct meta | M |
-| M9.5 | ⬜ | A11y pass | Keyboard nav, focus rings, contrast (dark tokens), ARIA only where native insufficient, `prefers-reduced-motion` | axe + manual tab test | M |
-| M9.6 | ⬜ | Perf pass | Server Components by default, `next/image`, ISR (`revalidate`), pagination, no N+1 — target Lighthouse 90/95/90/95 (`prd/prd.md:1033`) | Vercel Analytics optional | M |
+| #    | ✅  | Task            | Subtasks                                                                                                                                                                                                        | AC                                 | Effort |
+| ---- | --- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------ |
+| M9.1 | ⬜  | CV page         | `/cv` server-rendered, recruiter-friendly (`design_concept.html:503`), Download PDF (Storage) + Print, `is_indexable` → `noindex` toggle, `generateMetadata`                                                    | crawlable, printable               | M      |
+| M9.2 | ⬜  | GitHub widget   | Fetch `https://api.github.com/users/{GITHUB_USERNAME}` (or repos) server-side, `revalidate 3600`, timeout + fallback so homepage never blocks (`AGENTS.md:533`)                                                 | graceful on 403/500                | S      |
+| M9.3 | ⬜  | Command palette | `Cmd+K` / `Ctrl+K` (`src/components/public/command-palette.tsx:1`) via `cmdk` or hand-rolled: navigates to sections, posts, projects, services, products, CV; focus trap, aria, works without JS for normal nav | palette does not replace links     | M      |
+| M9.4 | ⬜  | SEO pass        | `generateMetadata` on every public route, canonical, OG/Twitter, semantic headings, alt text                                                                                                                    | `npm run build` emits correct meta | M      |
+| M9.5 | ⬜  | A11y pass       | Keyboard nav, focus rings, contrast (dark tokens), ARIA only where native insufficient, `prefers-reduced-motion`                                                                                                | axe + manual tab test              | M      |
+| M9.6 | ⬜  | Perf pass       | Server Components by default, `next/image`, ISR (`revalidate`), pagination, no N+1 — target Lighthouse 90/95/90/95 (`prd/prd.md:1033`)                                                                          | Vercel Analytics optional          | M      |
 
 ---
 
@@ -293,15 +293,15 @@ All PKs `uuid default gen_random_uuid()`, timestamps `timestamptz default now()`
 
 **Exit:** `https://yourdomain.com` HTTPS, preview deploys, security/performance sign-off.
 
-| # | ✅ | Task | Subtasks | AC | Effort |
-|---|----|------|----------|----|--------|
-| M10.1 | ⬜ | Security review | Run `prd/prd.md:1397` + `prd/technical_implementation_plan.md:1746` checklists; `npm audit`, RLS assertion tests, service-key grep | checklist all ☑ | M |
-| M10.2 | ⬜ | E2E suite | Playwright: login, CRUD project/experience/post, publish→view public, unpublish→hidden, contact→inbox, 404 | CI green | M |
-| M10.3 | ⬜ | Unit/integration | Slug, reading-time, zod schemas, permission helpers, RLS behavior | coverage on utils | S |
-| M10.4 | ⬜ | Backup/recovery | Supabase PITR/backup review, seed restore drill | documented | S |
-| M10.5 | ⬜ | Vercel production env | Set `NEXT_PUBLIC_*` + `SUPABASE_SERVICE_ROLE_KEY` in Vercel; confirm anon vs service usage | no secret in client bundle | S |
-| M10.6 | ⬜ | Custom domain | Hostinger DNS → Vercel custom domain, `www` ↔ apex canonical redirect, HTTPS auto | `https://example.com` + `https://www.example.com` both resolve | S |
-| M10.7 | ⬜ | Go-live | Final Lighthouse, structured-data validator, RSS validator, theme-token validator, mobile QA | definition of done (`prd/prd.md:1574` + `prd/technical_implementation_plan.md:1856`) met | S |
+| #     | ✅  | Task                  | Subtasks                                                                                                                           | AC                                                                                       | Effort |
+| ----- | --- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------ |
+| M10.1 | ⬜  | Security review       | Run `prd/prd.md:1397` + `prd/technical_implementation_plan.md:1746` checklists; `npm audit`, RLS assertion tests, service-key grep | checklist all ☑                                                                          | M      |
+| M10.2 | ⬜  | E2E suite             | Playwright: login, CRUD project/experience/post, publish→view public, unpublish→hidden, contact→inbox, 404                         | CI green                                                                                 | M      |
+| M10.3 | ⬜  | Unit/integration      | Slug, reading-time, zod schemas, permission helpers, RLS behavior                                                                  | coverage on utils                                                                        | S      |
+| M10.4 | ⬜  | Backup/recovery       | Supabase PITR/backup review, seed restore drill                                                                                    | documented                                                                               | S      |
+| M10.5 | ⬜  | Vercel production env | Set `NEXT_PUBLIC_*` + `SUPABASE_SERVICE_ROLE_KEY` in Vercel; confirm anon vs service usage                                         | no secret in client bundle                                                               | S      |
+| M10.6 | ⬜  | Custom domain         | Hostinger DNS → Vercel custom domain, `www` ↔ apex canonical redirect, HTTPS auto                                                  | `https://example.com` + `https://www.example.com` both resolve                           | S      |
+| M10.7 | ⬜  | Go-live               | Final Lighthouse, structured-data validator, RSS validator, theme-token validator, mobile QA                                       | definition of done (`prd/prd.md:1574` + `prd/technical_implementation_plan.md:1856`) met | S      |
 
 ---
 
@@ -324,14 +324,14 @@ Each sprint ends with a Vercel preview + `npm run lint && npm run typecheck && n
 
 ## 7. Risks & Mitigations
 
-| Risk | Mitigation |
-|------|------------|
-| RLS misconfiguration leaks drafts | Anon tests for draft exclusion; never expose service key client-side |
-| Storage orphans / large images | Store `storage_path` only, delete on replace, validate size/MIME, `next/image` sizing |
-| CMS colors break Tailwind | CSS variables only (`AGENTS.md:422`) |
-| Blog XSS via markdown | `rehype-sanitize` + never `dangerouslySetInnerHTML` without sanitizer |
-| GitHub rate-limit blocks home | Server fetch with `revalidate`, timeout, fallback UI |
-| Over-engineering MVP | Adhere to priority order `prd/prd.md:1592`; defer newsletter/comments/scheduling to V2 |
+| Risk                              | Mitigation                                                                             |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| RLS misconfiguration leaks drafts | Anon tests for draft exclusion; never expose service key client-side                   |
+| Storage orphans / large images    | Store `storage_path` only, delete on replace, validate size/MIME, `next/image` sizing  |
+| CMS colors break Tailwind         | CSS variables only (`AGENTS.md:422`)                                                   |
+| Blog XSS via markdown             | `rehype-sanitize` + never `dangerouslySetInnerHTML` without sanitizer                  |
+| GitHub rate-limit blocks home     | Server fetch with `revalidate`, timeout, fallback UI                                   |
+| Over-engineering MVP              | Adhere to priority order `prd/prd.md:1592`; defer newsletter/comments/scheduling to V2 |
 
 ---
 
@@ -350,6 +350,7 @@ Milestone: M6 — Blog Engine
 Labels: area:admin, area:db, priority:P0, effort:M
 
 ## Subtasks
+
 - [ ] status enum draft/published/archived (+ check constraint)
 - [ ] published_at set only on publish
 - [ ] slug auto-gen + collision handling
@@ -357,10 +358,12 @@ Labels: area:admin, area:db, priority:P0, effort:M
 - [ ] revalidatePath on publish/unpublish
 
 ## Acceptance
+
 - draft never appears on /blog
 - unpublish keeps row but hides publicly
 
 ## References
+
 - prd/prd.md:483
 - prd/technical_implementation_plan.md:678
 - design_concept.html:623
@@ -392,4 +395,4 @@ A milestone is done when (`prd/prd.md:1574` + `prd/technical_implementation_plan
 
 ---
 
-*This plan is the single source for execution. PRD and technical plan remain reference; if they conflict, PRD intent wins and this document records the resolution.*
+_This plan is the single source for execution. PRD and technical plan remain reference; if they conflict, PRD intent wins and this document records the resolution._

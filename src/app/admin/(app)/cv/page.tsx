@@ -12,7 +12,10 @@ export default async function CvAdminPage() {
 
   return (
     <div>
-      <AdminPageHeader title="CV" description="Title, subtitle, PDF (Storage documents/cv/cv.pdf or URL), SEO, indexable" />
+      <AdminPageHeader
+        title="CV"
+        description="Title, subtitle, PDF (Storage documents/cv/cv.pdf or URL), SEO, indexable"
+      />
       <CvForm cv={data} action={updateCvAction} />
     </div>
   );

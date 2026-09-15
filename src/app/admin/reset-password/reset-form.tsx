@@ -29,7 +29,10 @@ export function ResetRequestForm() {
       </div>
 
       {state.message && (
-        <p role="status" className="rounded-md border border-border bg-bg-raised px-3 py-2 text-[13px] text-text-muted">
+        <p
+          role="status"
+          className="rounded-md border border-border bg-bg-raised px-3 py-2 text-[13px] text-text-muted"
+        >
           {state.message}
         </p>
       )}

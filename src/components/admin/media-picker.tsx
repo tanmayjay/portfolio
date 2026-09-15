@@ -9,7 +9,13 @@ import type { Bucket } from '@/lib/storage/types';
 import { ALLOWED_MIME, MAX_BYTES } from '@/lib/storage/validation';
 import { cn } from '@/lib/utils/cn';
 
-const MEDIA_BUCKETS: Bucket[] = ['avatars', 'project-images', 'blog-images', 'company-logos', 'documents'];
+const MEDIA_BUCKETS: Bucket[] = [
+  'avatars',
+  'project-images',
+  'blog-images',
+  'company-logos',
+  'documents',
+];
 
 type MediaFile = {
   bucket: Bucket;
