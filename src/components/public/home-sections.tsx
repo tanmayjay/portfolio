@@ -119,12 +119,14 @@ const CATEGORY_LABELS: Record<string, string> = {
   languages: 'Languages',
   frontend: 'Frontend',
   backend: 'Backend',
-  frameworks: 'Frameworks',
+  wordpress: 'WordPress',
   databases: 'Databases',
+  architecture: 'Architecture',
+  integration: 'Integration',
+  performance: 'Performance',
+  testing: 'Testing',
   devops: 'DevOps',
   ai: 'AI',
-  tools: 'Tools',
-  other: 'Other',
 };
 
 function SkillIcon({ icon }: { icon: string | null; name: string }) {
