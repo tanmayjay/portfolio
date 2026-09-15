@@ -9,12 +9,12 @@ export type QuickSave = (
   value: string,
 ) => Promise<{ error: string | null }>;
 
-/** Always-visible pencil affordance marking a quick-editable cell. */
+/** Pencil affordance marking a quick-editable cell (revealed on hover). */
 function EditHint() {
   return (
     <span
       title="Quick edit — click to edit inline"
-      className="ml-1 inline-flex items-center align-middle text-text-faint opacity-60 transition-opacity group-hover/qe:text-green group-hover/qe:opacity-100"
+      className="ml-1 inline-flex items-center align-middle text-text-faint opacity-0 transition-opacity group-hover/qe:text-green group-hover/qe:opacity-100"
     >
       <svg
         viewBox="0 0 24 24"
