@@ -265,6 +265,16 @@ function AboutSection({
   );
 }
 
+function parseExperienceBullets(raw: string | null): string[] {
+  if (!raw?.trim()) return [];
+  return raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => line.replace(/^[•\-*·]\s*/, '').trim())
+    .filter(Boolean);
+}
+
 function ExperienceSection({
   experiences,
   skillsById,
@@ -275,53 +285,125 @@ function ExperienceSection({
       <Container>
         <div className="text-[13px] text-[var(--accent-experience)]">Experience</div>
         <h2 className="mt-2 text-[28px]">Where I&apos;ve worked</h2>
-        <div className="mt-10 relative pl-6">
+        <div className="relative mt-10 pl-6">
           <div
-            className="pointer-events-none absolute bottom-1.5 left-[5px] top-1.5 w-px bg-border"
+            className="pointer-events-none absolute bottom-2 left-[5px] top-2 w-px bg-border"
             aria-hidden
           />
-          {experiences.map((exp) => (
-            <div key={exp.id} className="relative pb-9 last:pb-0">
-              <div
-                className="absolute -left-6 top-[5px] h-[9px] w-[9px] rounded-full bg-[var(--accent-experience)]"
-                aria-hidden
-              />
-              <div className="flex flex-wrap items-baseline justify-between gap-4">
-                <h3 className="font-display text-[17px] text-text">{exp.position}</h3>
-                <span className="font-mono text-[12.5px] text-text-faint whitespace-nowrap">
-                  {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
-                </span>
-              </div>
-              <div className="mt-1 flex items-center gap-2.5 text-[13.5px] text-[var(--accent-experience)]">
-                <OrgLogo src={exp.company_logo_url} name={exp.company} variant="company" />
-                <span>
-                  <LinkedName name={exp.company} url={exp.company_url} />
-                  {exp.team_name && (
-                    <>
-                      {' · '}
-                      <LinkedName name={exp.team_name} url={exp.team_url} />
-                    </>
-                  )}
-                  {exp.product_name && (
-                    <>
-                      {' · '}
-                      <LinkedName name={exp.product_name} url={exp.product_url} />
-                    </>
-                  )}
-                  {exp.employment_type && (
-                    <span className="text-text-faint"> · {exp.employment_type}</span>
-                  )}
-                  {exp.location && <span className="text-text-faint"> · {exp.location}</span>}
-                </span>
-              </div>
-              {exp.summary && (
-                <p className="mt-2.5 max-w-[640px] text-[14px] leading-6 text-text-muted">
-                  {exp.summary}
-                </p>
-              )}
-              <EntitySkillPills skills={skillsById.get(exp.id) ?? []} />
-            </div>
-          ))}
+          <div className="space-y-6">
+            {experiences.map((exp) => {
+              const bullets = parseExperienceBullets(exp.description);
+              return (
+                <div key={exp.id} className="relative">
+                  <div
+                    className="absolute -left-6 top-7 h-[9px] w-[9px] rounded-full bg-[var(--accent-experience)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent-experience)_14%,transparent)]"
+                    aria-hidden
+                  />
+                  <div className="group relative overflow-hidden rounded-[14px] border border-border bg-bg-card p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-experience)_18%,var(--border))] sm:p-7">
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      style={{
+                        background:
+                          'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-experience) 7%, transparent), transparent 55%)',
+                      }}
+                    />
+                    <div className="relative">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <h3 className="font-display text-[17px] leading-tight text-text">
+                          {exp.position}
+                        </h3>
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-bg-raised px-2.5 py-1 font-mono text-[11px] tracking-wide text-text-faint">
+                          <span
+                            className={
+                              exp.is_current
+                                ? 'h-1.5 w-1.5 rounded-full bg-[var(--accent-experience)] shadow-[0_0_6px_color-mix(in_srgb,var(--accent-experience)_55%,transparent)]'
+                                : 'h-1.5 w-1.5 rounded-full bg-border'
+                            }
+                            aria-hidden
+                          />
+                          {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center gap-2.5 text-[13.5px] text-[var(--accent-experience)]">
+                        <OrgLogo src={exp.company_logo_url} name={exp.company} variant="company" />
+                        <span className="leading-none">
+                          <LinkedName name={exp.company} url={exp.company_url} />
+                          {exp.team_name && (
+                            <>
+                              {' · '}
+                              <LinkedName name={exp.team_name} url={exp.team_url} />
+                            </>
+                          )}
+                          {exp.product_name && (
+                            <>
+                              {' · '}
+                              <LinkedName name={exp.product_name} url={exp.product_url} />
+                            </>
+                          )}
+                          {exp.employment_type && (
+                            <span className="text-text-faint"> · {exp.employment_type}</span>
+                          )}
+                          {exp.location && (
+                            <span className="text-text-faint"> · {exp.location}</span>
+                          )}
+                        </span>
+                      </div>
+
+                      {exp.summary && (
+                        <div className="relative mt-4 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--accent-experience)_16%,var(--border))] bg-[color-mix(in_srgb,var(--accent-experience)_7%,var(--bg-card))] px-4 py-3.5">
+                          <div
+                            className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[var(--accent-experience)]"
+                            aria-hidden
+                          />
+                          <div className="flex gap-2.5">
+                            <span
+                              aria-hidden
+                              className="mt-[1px] shrink-0 font-mono text-[12px] leading-none text-[var(--accent-experience)]"
+                            >
+                              ▸
+                            </span>
+                            <p className="text-[13.5px] font-[500] leading-6 text-text">
+                              {exp.summary}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {bullets.length > 0 && (
+                        <ul className="mt-5 space-y-3">
+                          {bullets.map((bullet, i) => (
+                            <li key={i} className="flex gap-3">
+                              <span
+                                aria-hidden
+                                className="mt-[9px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--accent-experience)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent-experience)_16%,transparent)]"
+                              />
+                              <span className="text-[13.5px] leading-6 text-text-muted">
+                                {bullet}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {(skillsById.get(exp.id)?.length ?? 0) > 0 && (
+                        <div className="mt-5 border-t border-border pt-4">
+                          <EntitySkillPills skills={skillsById.get(exp.id) ?? []} />
+                        </div>
+                      )}
+                      {(skillsById.get(exp.id)?.length ?? 0) === 0 &&
+                        bullets.length === 0 &&
+                        !exp.summary && (
+                          <div className="mt-3">
+                            <EntitySkillPills skills={[]} />
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </Container>
     </section>
