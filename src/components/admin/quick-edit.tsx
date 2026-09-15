@@ -89,7 +89,7 @@ export function QuickEditText({
           setEditing(true);
         }}
         title={`Edit ${field}`}
-        className={`group/qe text-left ${mono ? 'font-mono text-xs text-text-faint' : ''} ${className}`}
+        className={`group/qe cursor-pointer text-left ${mono ? 'font-mono text-xs text-text-faint' : ''} ${className}`}
       >
         <span className="rounded px-1 -mx-1 transition-colors group-hover/qe:bg-bg-raised">
           {value || <span className="text-text-faint">—</span>}
@@ -156,7 +156,7 @@ export function QuickEditSelect({
           setEditing(true);
         }}
         title={`Change ${field}`}
-        className="group/qe text-left"
+        className="group/qe cursor-pointer text-left"
       >
         <span className="rounded px-1 -mx-1 transition-colors group-hover/qe:bg-bg-raised">
           {label}
@@ -255,7 +255,7 @@ export function QuickToggle({
         disabled={isPending}
         aria-label={ariaLabel}
         title={ariaLabel}
-        className="group/qe text-left text-xs disabled:opacity-50"
+        className="group/qe cursor-pointer text-left text-xs disabled:opacity-50"
       >
         {current ? (
           <span className="text-green">yes</span>
