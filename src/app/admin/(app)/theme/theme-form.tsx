@@ -84,6 +84,12 @@ export function ThemeForm({
             fallback="#e0a458"
           />
           <ColorField
+            id="accent_education"
+            label="Accent Education"
+            value={theme?.accent_education}
+            fallback="#9b8ec4"
+          />
+          <ColorField
             id="accent_services"
             label="Accent Services"
             value={theme?.accent_services}

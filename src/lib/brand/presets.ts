@@ -13,6 +13,7 @@ export interface ThemeTokens {
   text_faint: string;
   accent_about: string;
   accent_experience: string;
+  accent_education: string;
   accent_services: string;
   accent_products: string;
   accent_blog: string;
@@ -39,6 +40,7 @@ export const THEME_PRESETS: Record<
       text_faint: '#6f6d68',
       accent_about: '#7d9c8a',
       accent_experience: '#e0a458',
+      accent_education: '#9b8ec4',
       accent_services: '#6c8ee0',
       accent_products: '#c97fd1',
       accent_blog: '#5fb8c9',
@@ -61,6 +63,7 @@ export const THEME_PRESETS: Record<
       text_faint: '#716c63',
       accent_about: '#2e7d52',
       accent_experience: '#a3540a',
+      accent_education: '#6b4db2',
       accent_services: '#2f4fc0',
       accent_products: '#8b3aa8',
       accent_blog: '#0e7490',
@@ -83,6 +86,7 @@ export const THEME_PRESETS: Record<
       text_faint: '#5f6b85',
       accent_about: '#6ea8d8',
       accent_experience: '#e0a458',
+      accent_education: '#9b8ec4',
       accent_services: '#7d9bf0',
       accent_products: '#c97fd1',
       accent_blog: '#5fb8c9',
@@ -107,6 +111,7 @@ const TOKEN_KEYS = [
   'text_faint',
   'accent_about',
   'accent_experience',
+  'accent_education',
   'accent_services',
   'accent_products',
   'accent_blog',
@@ -142,6 +147,7 @@ export function tokensToVars(tokens: Partial<ThemeTokens>): Record<string, strin
     '--text-faint': t.text_faint,
     '--accent-about': t.accent_about,
     '--accent-experience': t.accent_experience,
+    '--accent-education': t.accent_education,
     '--accent-services': t.accent_services,
     '--accent-products': t.accent_products,
     '--accent-blog': t.accent_blog,

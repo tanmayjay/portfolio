@@ -14,6 +14,7 @@ export const themeSchema = z.object({
   text_faint: hex,
   accent_about: hex,
   accent_experience: hex,
+  accent_education: hex,
   accent_services: hex,
   accent_products: hex,
   accent_blog: hex,

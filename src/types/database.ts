@@ -983,6 +983,7 @@ export type Database = {
         Row: {
           accent_about: string;
           accent_blog: string;
+          accent_education: string;
           accent_experience: string;
           accent_products: string;
           accent_services: string;
@@ -1003,6 +1004,7 @@ export type Database = {
         Insert: {
           accent_about?: string;
           accent_blog?: string;
+          accent_education?: string;
           accent_experience?: string;
           accent_products?: string;
           accent_services?: string;
@@ -1023,6 +1025,7 @@ export type Database = {
         Update: {
           accent_about?: string;
           accent_blog?: string;
+          accent_education?: string;
           accent_experience?: string;
           accent_products?: string;
           accent_services?: string;

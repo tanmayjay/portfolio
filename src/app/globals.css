@@ -18,6 +18,7 @@
   /* Section accents — DB theme_settings maps to CSS vars at runtime */
   --accent-about: #7d9c8a;
   --accent-experience: #e0a458;
+  --accent-education: #9b8ec4;
   --accent-services: #6c8ee0;
   --accent-products: #c97fd1;
   --accent-blog: #5fb8c9;

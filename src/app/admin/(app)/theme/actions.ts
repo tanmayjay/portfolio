@@ -36,6 +36,7 @@ export async function updateThemeAction(prevState: { error: string | null }, for
     text_faint: formData.get('text_faint'),
     accent_about: formData.get('accent_about'),
     accent_experience: formData.get('accent_experience'),
+    accent_education: formData.get('accent_education'),
     accent_services: formData.get('accent_services'),
     accent_products: formData.get('accent_products'),
     accent_blog: formData.get('accent_blog'),
