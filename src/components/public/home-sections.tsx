@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Container } from '@/components/layout/container';
 import { SectionSeparator } from '@/components/layout/section-separator';
 import { AdminHint } from '@/components/admin/admin-hint';
+import { UpvoteButton } from '@/components/blog/upvote-button';
 import { MasonryGrid } from '@/components/public/masonry-grid';
 import { OrgLogo } from '@/components/public/org-logo';
 import { EntitySkillPills } from '@/components/public/entity-skills';
@@ -208,6 +209,7 @@ type HomeSectionsProps = {
   projects: Awaited<ReturnType<typeof getProjects>>;
   services: Awaited<ReturnType<typeof getServices>>;
   latestPosts: Post[];
+  upvoteCounts?: Map<string, number>;
   order: SectionKey[];
   entitySkills: EntitySkillMaps;
   skillCategories: { slug: string; label: string; display_order: number }[];
@@ -235,10 +237,11 @@ function AboutSection({
   educationCount: number;
   hasGroupedSkills: boolean;
 }) {
-  const earliestStart = experiences
-    .map((e) => e.start_date)
-    .filter((d): d is string => !!d)
-    .sort()[0] ?? null;
+  const earliestStart =
+    experiences
+      .map((e) => e.start_date)
+      .filter((d): d is string => !!d)
+      .sort()[0] ?? null;
   const years = yearsSince(earliestStart);
   const stats = [
     years != null ? { value: `${years}+`, label: 'Years experience' } : null,
@@ -633,7 +636,11 @@ function EducationSection({
                     <div className="relative">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <h3 className="flex items-center gap-2.5 font-display text-[17px] leading-tight text-text">
-                          <OrgLogo src={edu.logo_url} name={edu.institution} variant="institution" />
+                          <OrgLogo
+                            src={edu.logo_url}
+                            name={edu.institution}
+                            variant="institution"
+                          />
                           <LinkedName name={edu.institution} url={edu.institution_url} />
                         </h3>
                         <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-bg-raised px-2.5 py-1 font-mono text-[11px] tracking-wide text-text-faint">
@@ -648,18 +655,17 @@ function EducationSection({
                         <div className="text-[13.5px] text-[var(--accent-education)]">
                           {edu.degree}
                           {edu.field ? ` · ${edu.field}` : ''}
-                          {edu.location && <span className="text-text-faint"> · {edu.location}</span>}
+                          {edu.location && (
+                            <span className="text-text-faint"> · {edu.location}</span>
+                          )}
                         </div>
                         {(() => {
-                          const gpa =
-                            (edu as unknown as { gpa?: number | null }).gpa ?? null;
+                          const gpa = (edu as unknown as { gpa?: number | null }).gpa ?? null;
                           if (gpa == null) return null;
                           const scale =
                             (edu as unknown as { gpa_scale?: number | null }).gpa_scale ?? 4;
                           const fmt = (n: number) => Number(n).toFixed(2);
-                          const fmtScale = Number.isInteger(scale)
-                            ? String(scale)
-                            : fmt(scale);
+                          const fmtScale = Number.isInteger(scale) ? String(scale) : fmt(scale);
                           return (
                             <span className="inline-flex shrink-0 items-center rounded-full border border-[color-mix(in_srgb,var(--accent-education)_20%,var(--border))] bg-[color-mix(in_srgb,var(--accent-education)_10%,transparent)] px-2.5 py-1 font-mono text-[11px] tracking-wide text-[var(--accent-education)]">
                               CGPA {fmt(gpa)} out of {fmtScale}
@@ -786,7 +792,9 @@ function SkillsSection({
                             <div className="font-mono text-[11px] uppercase tracking-wide text-text-muted">
                               {categoryLabels.get(cat) ?? cat}
                             </div>
-                            <div className="font-mono text-[11px] text-text-faint">{list.length}</div>
+                            <div className="font-mono text-[11px] text-text-faint">
+                              {list.length}
+                            </div>
                           </div>
                           <div className="mt-3 flex flex-wrap gap-2">
                             {list.map((s) => (
@@ -898,7 +906,10 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
   );
 }
 
-function BlogSection({ latestPosts }: Pick<HomeSectionsProps, 'latestPosts'>) {
+function BlogSection({
+  latestPosts,
+  upvoteCounts,
+}: Pick<HomeSectionsProps, 'latestPosts' | 'upvoteCounts'>) {
   if (latestPosts.length === 0) return null;
   return (
     <section id="blog" className="py-[88px]">
@@ -920,9 +931,8 @@ function BlogSection({ latestPosts }: Pick<HomeSectionsProps, 'latestPosts'>) {
         </div>
         <div className="mt-8 flex gap-4 overflow-x-auto pb-2">
           {latestPosts.map((post: Post) => (
-            <Link
+            <div
               key={post.slug}
-              href={`/blog/${post.slug}`}
               className="group relative flex w-[300px] shrink-0 flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
             >
               <div
@@ -933,37 +943,52 @@ function BlogSection({ latestPosts }: Pick<HomeSectionsProps, 'latestPosts'>) {
                     'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
                 }}
               />
-              {post.featured_image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={post.featured_image_url}
-                  alt={`${post.title} cover`}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-[140px] w-full object-cover"
-                />
-              ) : (
-                <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
-              )}
-              <div className="relative p-5">
-                <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
-                  {post.title}
-                </div>
+              <Link href={`/blog/${post.slug}`} className="relative block">
+                {post.featured_image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={post.featured_image_url}
+                    alt={`${post.title} cover`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[140px] w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
+                )}
+              </Link>
+              <div className="relative flex flex-1 flex-col p-5">
+                <Link href={`/blog/${post.slug}`} className="block">
+                  <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
+                    {post.title}
+                  </div>
+                </Link>
                 {post.excerpt && (
                   <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
                     {post.excerpt}
                   </div>
                 )}
-                {post.published_at && (
-                  <div className="mt-3 font-mono text-[11.5px] text-text-faint">
-                    {new Date(post.published_at).toLocaleDateString('en-US', {
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </div>
-                )}
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  {post.published_at ? (
+                    <div className="font-mono text-[11.5px] text-text-faint">
+                      {new Date(post.published_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </div>
+                  ) : (
+                    <span />
+                  )}
+                  <UpvoteButton
+                    postId={post.id}
+                    slug={post.slug}
+                    initialUpvotes={upvoteCounts?.get(post.id) ?? 0}
+                    initialVoted={false}
+                    compact
+                  />
+                </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       </Container>
@@ -1030,7 +1055,7 @@ export function HomeSections(props: HomeSectionsProps) {
       />
     ),
     services: <ServicesSection services={props.services} />,
-    blog: <BlogSection latestPosts={latestPosts} />,
+    blog: <BlogSection latestPosts={latestPosts} upvoteCounts={props.upvoteCounts} />,
   };
 
   // Blog renders nothing without posts — drop it (and its number) entirely.

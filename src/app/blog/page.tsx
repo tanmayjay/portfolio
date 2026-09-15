@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
+import { UpvoteButton } from '@/components/blog/upvote-button';
 import { createStaticClient } from '@/lib/supabase/static';
 import { getCategories } from '@/lib/data/categories';
 
@@ -60,6 +61,12 @@ export default async function BlogPage({
   const { data: posts, count } = await query;
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
 
+  let upvoteCounts = new Map<string, number>();
+  try {
+    const { getUpvoteCounts } = await import('@/lib/data/upvotes');
+    upvoteCounts = await getUpvoteCounts((posts ?? []).map((p) => p.id));
+  } catch {}
+
   return (
     <Container className="py-12">
       <div className="border-b border-border pb-8">
@@ -86,10 +93,9 @@ export default async function BlogPage({
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {(posts ?? []).map((post) => (
-          <Link
+          <div
             key={post.id}
-            href={`/blog/${post.slug}`}
-            className="group relative overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
+            className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
           >
             <div
               aria-hidden
@@ -99,38 +105,51 @@ export default async function BlogPage({
                   'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
               }}
             />
-            {post.featured_image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={post.featured_image_url}
-                alt={`${post.title} cover`}
-                loading="lazy"
-                decoding="async"
-                className="h-[160px] w-full object-cover"
-              />
-            ) : (
-              <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
-            )}
-            <div className="relative p-5">
-              <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
-                {post.title}
-              </div>
+            <Link href={`/blog/${post.slug}`} className="relative block">
+              {post.featured_image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={post.featured_image_url}
+                  alt={`${post.title} cover`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[160px] w-full object-cover"
+                />
+              ) : (
+                <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
+              )}
+            </Link>
+            <div className="relative flex flex-1 flex-col p-5">
+              <Link href={`/blog/${post.slug}`} className="block">
+                <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
+                  {post.title}
+                </div>
+              </Link>
               {post.excerpt && (
                 <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
                   {post.excerpt}
                 </div>
               )}
-              <div className="mt-3 font-mono text-[11.5px] text-text-faint">
-                {post.published_at
-                  ? new Date(post.published_at).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })
-                  : ''}
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="font-mono text-[11.5px] text-text-faint">
+                  {post.published_at
+                    ? new Date(post.published_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })
+                    : ''}
+                </div>
+                <UpvoteButton
+                  postId={post.id}
+                  slug={post.slug}
+                  initialUpvotes={upvoteCounts.get(post.id) ?? 0}
+                  initialVoted={false}
+                  compact
+                />
               </div>
             </div>
-          </Link>
+          </div>
         ))}
       </div>
 

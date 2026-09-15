@@ -11,6 +11,7 @@ import { lang } from 'sugar-high/lang';
 import { Container } from '@/components/layout/container';
 import { CodeBlock, CodePre } from '@/components/blog/code-block';
 import { ReadingProgress } from '@/components/blog/reading-progress';
+import { UpvoteButton } from '@/components/blog/upvote-button';
 import { createStaticClient } from '@/lib/supabase/static';
 import { profileSameAs } from '@/lib/seo/social';
 import { readingTime, formatReadingTime } from '@/lib/utils/reading-time';
@@ -115,6 +116,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   } catch {}
 
   const minutes = readingTime(post.content ?? '');
+  const { getPostUpvoteState } = await import('@/lib/data/upvotes');
+  const upvoteState = await getPostUpvoteState(post.id);
   const authorSameAs = profileSameAs(profile);
   const blogPosting = {
     '@context': 'https://schema.org',
@@ -168,7 +171,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="mx-auto mt-6 max-w-[720px]">
           <div className="font-mono text-xs text-[var(--accent-blog)]">Writing</div>
           <h1 className="mt-2 font-display text-[34px] leading-tight text-text">{post.title}</h1>
-          <div className="mt-3 flex gap-3 font-mono text-xs text-text-faint">
+          <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-text-faint">
             {post.published_at && (
               <span>
                 {new Date(post.published_at).toLocaleDateString('en-US', {
@@ -277,6 +280,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           )}
         </article>
 
+        {/* Vote — minimal centered row, deliberately not a card like the author box below */}
+        <div className="mx-auto mt-10 flex max-w-[680px] items-center justify-center gap-3">
+          <span className="font-mono text-xs text-text-faint">Found this useful?</span>
+          <UpvoteButton
+            postId={post.id}
+            slug={post.slug}
+            initialUpvotes={upvoteState.upvotes}
+            initialVoted={upvoteState.voted}
+            votedKnown
+          />
+        </div>
+
         {/* Author */}
         <div className="mx-auto mt-10 flex max-w-[680px] items-center gap-4 rounded-[10px] border border-border bg-bg-card p-5">
           <Link
@@ -326,7 +341,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                         'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
                     }}
                   />
-                  <div className="relative font-display text-sm text-text line-clamp-2">{r.title}</div>
+                  <div className="relative font-display text-sm text-text line-clamp-2">
+                    {r.title}
+                  </div>
                 </Link>
               ))}
             </div>

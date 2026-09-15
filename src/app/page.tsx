@@ -39,9 +39,12 @@ export default async function Home() {
 
   // Published posts for slider (M6 will expand to embla slider)
   let latestPosts: Post[] = [];
+  let upvoteCounts = new Map<string, number>();
   try {
     const { getPublishedPosts } = await import('@/lib/data/posts');
     latestPosts = await getPublishedPosts(4);
+    const { getUpvoteCounts } = await import('@/lib/data/upvotes');
+    upvoteCounts = await getUpvoteCounts(latestPosts.map((p) => p.id));
   } catch {}
 
   // Skills attached to individual entries (never blocks the page).
@@ -501,6 +504,7 @@ export default async function Home() {
         projects={projects}
         services={services}
         latestPosts={latestPosts}
+        upvoteCounts={upvoteCounts}
         order={sectionOrder}
         entitySkills={{
           experience: experienceSkills,

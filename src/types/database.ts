@@ -481,6 +481,35 @@ export type Database = {
           },
         ];
       };
+      post_upvotes: {
+        Row: {
+          created_at: string;
+          id: string;
+          post_id: string;
+          voter_hash: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          post_id: string;
+          voter_hash: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          post_id?: string;
+          voter_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_upvotes_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       posts: {
         Row: {
           canonical_url: string | null;
@@ -1056,7 +1085,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      post_upvote_counts: {
+        Args: { pids: string[] };
+        Returns: { post_id: string; upvotes: number }[];
+      };
     };
     Enums: {
       [_ in never]: never;
