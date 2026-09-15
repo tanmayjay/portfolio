@@ -24,8 +24,10 @@ import { cn } from '@/lib/utils/cn';
 
 function markdownToHtml(md: string): string {
   if (!md.trim()) return '';
-  // If it already looks like HTML, return as is
-  if (/<(p|h[1-6]|ul|ol|blockquote|pre|img|a|hr|table)[\s>]/i.test(md.trim())) return md;
+  // Always run marked: it converts markdown while passing raw HTML blocks
+  // (e.g. <ul>, <div>) through untouched. A blanket "looks like HTML, skip"
+  // check here breaks mixed docs — one HTML block would bypass conversion
+  // for the entire paste.
   try {
     const html = marked.parse(md, { async: false }) as string;
     return html;
@@ -43,7 +45,6 @@ function looksLikeHtml(text: string): boolean {
 function isMarkdownLike(text: string): boolean {
   const t = text.trim();
   if (!t) return false;
-  if (looksLikeHtml(t)) return false;
   const patterns = [
     /^#{1,6}\s+\S/m, // headings
     /\*\*[^*]+\*\*/, // bold **
@@ -85,29 +86,16 @@ const MarkdownPaste = Extension.create({
           handlePaste: (view, event) => {
             const text = event.clipboardData?.getData('text/plain');
             if (!text || !text.trim()) return false;
-            const rawHtml = looksLikeHtml(text);
-            if (!rawHtml && !isMarkdownLike(text)) return false;
-
-            // If the clipboard also carries rich HTML (copy from a rendered page),
-            // let ProseMirror handle it — unless it's just a plain-text wrapper
-            // around the exact same text (e.g. VS Code / terminal copies).
-            const htmlData = event.clipboardData?.getData('text/html') ?? '';
-            if (htmlData.trim() !== '') {
-              try {
-                const tmp = document.createElement('div');
-                tmp.innerHTML = htmlData;
-                const htmlText = (tmp.textContent ?? '').trim().replace(/\s+/g, ' ');
-                const plain = text.trim().replace(/\s+/g, ' ');
-                if (htmlText !== plain) return false;
-              } catch {
-                return false;
-              }
-            }
+            // Convert whenever the plain text is markdown or raw HTML — even if
+            // the clipboard also carries rendered text/html (e.g. copying a
+            // markdown code block from a chat UI). Plain prose without markers
+            // still falls through to ProseMirror's default rich paste.
+            if (!looksLikeHtml(text) && !isMarkdownLike(text)) return false;
 
             event.preventDefault();
 
             try {
-              const html = rawHtml ? text : markdownToHtml(text);
+              const html = markdownToHtml(text);
               const el = document.createElement('div');
               el.innerHTML = html;
               const slice = DOMParser.fromSchema(view.state.schema).parseSlice(el);
