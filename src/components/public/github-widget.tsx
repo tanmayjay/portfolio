@@ -9,8 +9,21 @@ export async function GitHubWidget() {
   if (!user) return null;
 
   return (
-    <div className="rounded-[10px] border border-border bg-bg-card p-5">
-      <div className="flex items-center gap-3">
+    <Link
+      href={user.html_url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_18%,var(--border))]"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background:
+            'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 7%, transparent), transparent 55%)',
+        }}
+      />
+      <div className="relative flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={user.avatar_url}
@@ -21,21 +34,17 @@ export async function GitHubWidget() {
         />
         <div>
           <div className="text-sm font-medium text-text">{user.name ?? user.login}</div>
-          <Link
-            href={user.html_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono text-xs text-text-faint hover:text-text-muted"
-          >
-            @{user.login}
-          </Link>
+          <span className="font-mono text-xs text-text-faint">GitHub · @{user.login}</span>
         </div>
+        <span aria-hidden className="ml-auto shrink-0 text-text-faint transition-transform group-hover:translate-x-0.5">
+          ↗
+        </span>
       </div>
-      {user.bio && <p className="mt-3 text-sm text-text-muted">{user.bio}</p>}
-      <div className="mt-3 flex gap-4 font-mono text-xs text-text-faint">
+      {user.bio && <p className="relative mt-3 text-sm text-text-muted">{user.bio}</p>}
+      <div className="relative mt-3 flex gap-4 font-mono text-xs text-text-faint">
         <span>{user.public_repos} repos</span>
         <span>{user.followers} followers</span>
       </div>
-    </div>
+    </Link>
   );
 }

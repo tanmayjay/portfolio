@@ -19,6 +19,7 @@ import { getSiteSettings } from '@/lib/data/site-settings';
 import { getSkills } from '@/lib/data/skills';
 import { SectionSeparator } from '@/components/layout/section-separator';
 import { GitHubWidget } from '@/components/public/github-widget';
+import { LinkedInWidget } from '@/components/public/linkedin-widget';
 
 // ISR: public content revalidates without redeploy
 export const revalidate = 60;
@@ -516,12 +517,13 @@ export default async function Home() {
         accentVar="var(--text-faint)"
       />
 
-      {/* GitHub — never blocks, revalidate 3600, timeout 4s */}
+      {/* Currently building — GitHub + LinkedIn side by side */}
       <section className="py-12">
         <Container>
           <div className="text-[13px] text-text-faint">Currently building</div>
-          <div className="mt-4 max-w-[520px]">
+          <div className="mt-4 grid gap-5 sm:grid-cols-2">
             <GitHubWidget />
+            <LinkedInWidget profile={profile} />
           </div>
         </Container>
       </section>
