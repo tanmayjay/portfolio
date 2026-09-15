@@ -712,8 +712,7 @@ export function HomeSections(props: HomeSectionsProps) {
   const { skills, latestPosts, order } = props;
   const groupedSkills = groupSkillsByCategory(skills);
   const hasGroupedSkills = Object.keys(groupedSkills).length > 0;
-  // Go-to stack: most-used non-featured skills across attached entries,
-  // so it never duplicates the featured Core stack in About.
+  // Go-to stack: most-used skills across attached entries, featured or not.
   const usageCounts = new Map<string, number>();
   for (const byId of Object.values(props.entitySkills)) {
     for (const list of byId.values()) {
@@ -721,7 +720,6 @@ export function HomeSections(props: HomeSectionsProps) {
     }
   }
   const goToSkills = skills
-    .filter((s) => !s.is_featured)
     .sort(
       (a, b) =>
         (usageCounts.get(b.id) ?? 0) - (usageCounts.get(a.id) ?? 0) ||
