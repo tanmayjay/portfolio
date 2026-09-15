@@ -99,7 +99,7 @@ export function Topbar({
       : { title: 'Admin', hint: 'Manage site content' });
 
   return (
-    <div className="flex h-16 shrink-0 items-center border-b border-border bg-[#121214]">
+    <div className="flex h-16 shrink-0 items-center border-b border-border bg-[var(--bg)]">
       <div className="flex w-full flex-wrap items-center gap-3 px-6 sm:px-8">
         <div className="min-w-0">
           <div className="truncate font-display text-[17px] leading-tight text-text">

@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { matchPreset } from '@/lib/brand/presets';
 import { AdminPageHeader } from '@/components/admin/page-header';
 import { DeleteButton } from '@/components/admin/delete-button';
 
@@ -34,7 +35,13 @@ export default async function ThemeAdminPage() {
           title="Presets"
           description="Curated themes — apply to both areas, or just one"
         />
-        <PresetGallery onApply={applyThemePresetAction} />
+        <PresetGallery
+          current={{
+            frontend: frontendTheme ? matchPreset(frontendTheme) : 'custom',
+            admin: adminTheme ? matchPreset(adminTheme) : 'custom',
+          }}
+          onApply={applyThemePresetAction}
+        />
       </div>
 
       <div>

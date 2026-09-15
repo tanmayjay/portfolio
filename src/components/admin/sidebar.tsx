@@ -179,7 +179,7 @@ export function Sidebar({
   }));
 
   return (
-    <aside className="flex h-screen h-[100dvh] w-[248px] shrink-0 flex-col overflow-hidden border-r border-border bg-[#0e0e11]">
+    <aside className="flex h-screen h-[100dvh] w-[248px] shrink-0 flex-col overflow-hidden border-r border-border bg-[var(--bg)]">
       <Link
         href="/"
         className="group flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-5"

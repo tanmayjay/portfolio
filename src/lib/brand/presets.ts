@@ -95,6 +95,35 @@ export function isPresetKey(v: string): v is PresetKey {
   return v === 'dark' || v === 'light' || v === 'midnight';
 }
 
+const TOKEN_KEYS = [
+  'bg_base',
+  'bg',
+  'bg_raised',
+  'bg_card',
+  'border',
+  'text',
+  'text_dim',
+  'text_muted',
+  'text_faint',
+  'accent_about',
+  'accent_experience',
+  'accent_services',
+  'accent_products',
+  'accent_blog',
+  'cta_green',
+] as const;
+
+/** Which preset a theme row matches, or 'custom' if hand-edited. */
+export function matchPreset(tokens: Partial<ThemeTokens>): PresetKey | 'custom' {
+  for (const key of Object.keys(THEME_PRESETS) as PresetKey[]) {
+    const preset = THEME_PRESETS[key].tokens;
+    if (TOKEN_KEYS.every((k) => (tokens[k] ?? '').toLowerCase() === preset[k].toLowerCase())) {
+      return key;
+    }
+  }
+  return 'custom';
+}
+
 /** Map a theme row onto the CSS custom properties consumed by the UI. */
 export function tokensToVars(tokens: Partial<ThemeTokens>): Record<string, string> {
   // --green follows the CTA so accents stay readable on light themes too.

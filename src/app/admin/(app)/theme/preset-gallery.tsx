@@ -4,7 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { THEME_PRESETS, type PresetKey } from '@/lib/brand/presets';
+import { THEME_PRESETS, isPresetKey, type PresetKey } from '@/lib/brand/presets';
+
+function areaLabel(v: string): string {
+  return isPresetKey(v) ? THEME_PRESETS[v].label : 'Custom';
+}
 
 type Scope = 'both' | 'frontend' | 'admin';
 
@@ -31,8 +35,10 @@ function Swatches({ preset }: { preset: PresetKey }) {
 }
 
 export function PresetGallery({
+  current,
   onApply,
 }: {
+  current: { frontend: string; admin: string };
   onApply: (preset: string, scope: string) => Promise<{ error: string | null }>;
 }) {
   const router = useRouter();
@@ -55,15 +61,35 @@ export function PresetGallery({
     });
   };
 
+  const inUse = (key: PresetKey) =>
+    [current.frontend === key ? 'Frontend' : null, current.admin === key ? 'Admin' : null].filter(
+      Boolean,
+    ) as string[];
+
   return (
     <>
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <p className="mt-4 font-mono text-xs text-text-faint" aria-live="polite">
+        Frontend: <span className="text-text">{areaLabel(current.frontend)}</span>
+        {' · '}
+        Admin: <span className="text-text">{areaLabel(current.admin)}</span>
+      </p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
         {(Object.keys(THEME_PRESETS) as PresetKey[]).map((key) => (
           <div
             key={key}
             className="rounded-[10px] border border-border bg-bg-card p-5 transition-colors hover:border-text-faint"
           >
-            <div className="font-display text-[16px] text-text">{THEME_PRESETS[key].label}</div>
+            <div className="flex items-center gap-2">
+              <div className="font-display text-[16px] text-text">{THEME_PRESETS[key].label}</div>
+              {inUse(key).map((area) => (
+                <span
+                  key={area}
+                  className="rounded-full border border-green/40 bg-green/[0.08] px-2 py-0.5 font-mono text-[10px] text-green"
+                >
+                  {area}
+                </span>
+              ))}
+            </div>
             <p className="mt-1 min-h-[40px] text-[13px] leading-5 text-text-muted">
               {THEME_PRESETS[key].blurb}
             </p>
