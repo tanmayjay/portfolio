@@ -82,13 +82,18 @@ export function SkillPicker({
         name="skill_ids"
         value={JSON.stringify(selectedItems.map((s) => s.id))}
       />
-      {selectedItems.length > 0 && (
-        <div className="mb-2 flex flex-wrap gap-1.5">
+      <div className="relative">
+        <div
+          onClick={(e) => {
+            e.currentTarget.querySelector('input')?.focus();
+          }}
+          className="flex min-h-[42px] cursor-text flex-wrap items-center gap-1.5 rounded-md border border-border bg-bg-raised px-2 py-1.5 outline-none transition-colors focus-within:border-green/50"
+        >
           {selectedItems.map((item, index) => (
             <span
               key={item.id}
               {...getSelectedItemProps({ selectedItem: item, index })}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-green/30 bg-green/[0.07] px-2 py-0.5 font-mono text-[11px] text-text"
+              className="inline-flex items-center gap-1 rounded-[6px] border border-green/30 bg-green/[0.07] px-1.5 py-px font-mono text-[11px] text-text"
             >
               {item.name}
               <button
@@ -104,15 +109,13 @@ export function SkillPicker({
               </button>
             </span>
           ))}
+          <input
+            {...getInputProps(getDropdownProps({ preventKeyAction: isOpen }))}
+            placeholder={selectedItems.length > 0 ? 'Add more…' : 'Search skills…'}
+            aria-label="Search and select skills"
+            className="min-w-[120px] flex-1 border-0 bg-transparent px-1 py-1 text-[13px] text-text outline-none placeholder:text-text-faint"
+          />
         </div>
-      )}
-      <div className="relative">
-        <input
-          {...getInputProps(getDropdownProps({ preventKeyAction: isOpen }))}
-          placeholder={selectedItems.length > 0 ? 'Add more skills…' : 'Search skills…'}
-          aria-label="Search and select skills"
-          className="w-full rounded-md border border-border bg-bg-raised px-2.5 py-2 text-[13px] text-text outline-none placeholder:text-text-faint focus:border-green/50"
-        />
         <ul
           {...getMenuProps()}
           className={`absolute z-30 mt-1 max-h-[220px] w-full overflow-y-auto rounded-md border border-border bg-bg-card shadow-xl ${isOpen && available.length > 0 ? '' : 'hidden'}`}
