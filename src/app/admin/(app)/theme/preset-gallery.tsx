@@ -14,8 +14,8 @@ type Scope = 'both' | 'frontend' | 'admin';
 
 const SCOPES: { value: Scope; label: string; hint: string }[] = [
   { value: 'both', label: 'Both', hint: 'Admin + frontend' },
-  { value: 'frontend', label: 'Frontend', hint: 'Site only · admin resets to Dark' },
-  { value: 'admin', label: 'Admin', hint: 'Dashboard only · site resets to Dark' },
+  { value: 'frontend', label: 'Frontend', hint: 'Public site only' },
+  { value: 'admin', label: 'Admin', hint: 'Dashboard only' },
 ];
 
 function Swatches({ preset }: { preset: PresetKey }) {
