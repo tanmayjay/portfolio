@@ -529,15 +529,39 @@ export default async function Home() {
       />
 
       {/* CTA */}
-      <section className="bg-bg-raised py-20 text-center">
+      <section className="py-20">
         <Container>
-          <h2 className="mx-auto max-w-[520px] text-[30px]">Have something worth building?</h2>
-          <p className="mx-auto mt-3 max-w-md text-text-muted">
-            I take on a small number of consulting engagements each quarter.
-          </p>
-          <Link href="/contact" className="mt-7 inline-block">
-            <Button variant="primary">Get in touch</Button>
-          </Link>
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-bg-card to-bg-raised px-6 py-16 text-center sm:px-12">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-[0.05]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)',
+                backgroundSize: '32px 32px',
+              }}
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(560px circle at 50% 0%, rgba(62,207,118,0.12), transparent 70%)',
+              }}
+            />
+            <div className="relative">
+              <div className="font-mono text-[12px] text-green">$ open ./contact</div>
+              <h2 className="mx-auto mt-3 max-w-[520px] text-[30px]">
+                Have something worth building?
+              </h2>
+              <p className="mx-auto mt-3 max-w-md text-text-muted">
+                I take on a small number of consulting engagements each quarter.
+              </p>
+              <Link href="/contact" className="mt-7 inline-block">
+                <Button variant="primary">Get in touch</Button>
+              </Link>
+            </div>
+          </div>
         </Container>
       </section>
     </>
