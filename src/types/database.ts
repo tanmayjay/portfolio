@@ -211,6 +211,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      education_skills: {
+        Row: {
+          education_id: string;
+          skill_id: string;
+        };
+        Insert: {
+          education_id: string;
+          skill_id: string;
+        };
+        Update: {
+          education_id?: string;
+          skill_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'education_skills_education_id_fkey';
+            columns: ['education_id'];
+            isOneToOne: false;
+            referencedRelation: 'education';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'education_skills_skill_id_fkey';
+            columns: ['skill_id'];
+            isOneToOne: false;
+            referencedRelation: 'skills';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       email_settings: {
         Row: {
           enabled: boolean;
@@ -318,6 +348,36 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      experience_skills: {
+        Row: {
+          experience_id: string;
+          skill_id: string;
+        };
+        Insert: {
+          experience_id: string;
+          skill_id: string;
+        };
+        Update: {
+          experience_id?: string;
+          skill_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'experience_skills_experience_id_fkey';
+            columns: ['experience_id'];
+            isOneToOne: false;
+            referencedRelation: 'experiences';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'experience_skills_skill_id_fkey';
+            columns: ['skill_id'];
+            isOneToOne: false;
+            referencedRelation: 'skills';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       navigation_items: {
         Row: {
@@ -661,6 +721,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      project_skills: {
+        Row: {
+          project_id: string;
+          skill_id: string;
+        };
+        Insert: {
+          project_id: string;
+          skill_id: string;
+        };
+        Update: {
+          project_id?: string;
+          skill_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'project_skills_project_id_fkey';
+            columns: ['project_id'];
+            isOneToOne: false;
+            referencedRelation: 'projects';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'project_skills_skill_id_fkey';
+            columns: ['skill_id'];
+            isOneToOne: false;
+            referencedRelation: 'skills';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       services: {
         Row: {
           created_at: string;
@@ -705,6 +795,36 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      service_skills: {
+        Row: {
+          service_id: string;
+          skill_id: string;
+        };
+        Insert: {
+          service_id: string;
+          skill_id: string;
+        };
+        Update: {
+          service_id?: string;
+          skill_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'service_skills_service_id_fkey';
+            columns: ['service_id'];
+            isOneToOne: false;
+            referencedRelation: 'services';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'service_skills_skill_id_fkey';
+            columns: ['skill_id'];
+            isOneToOne: false;
+            referencedRelation: 'skills';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       site_settings: {
         Row: {
