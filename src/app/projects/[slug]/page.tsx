@@ -81,7 +81,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <p className="whitespace-pre-wrap leading-7">{project.description}</p>
         </div>
       )}
-      <EntitySkillPills skills={skillsById.get(project.id) ?? []} />
+      <EntitySkillPills skills={skillsById.get(project.id) ?? []} label="Applied Tech Stack" />
       <div className="mt-8 flex flex-wrap gap-3">
         {(project as unknown as { project_url?: string | null }).project_url && (
           <Link

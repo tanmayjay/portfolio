@@ -73,7 +73,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           <p className="whitespace-pre-wrap leading-7">{service.description}</p>
         </div>
       )}
-      <EntitySkillPills skills={skillsById.get(service.id) ?? []} />
+      <EntitySkillPills skills={skillsById.get(service.id) ?? []} label="Preferred Tech Stack" />
       {service.cta_url && service.cta_label && (
         <Link
           href={service.cta_url}
