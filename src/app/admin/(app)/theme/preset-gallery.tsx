@@ -166,7 +166,7 @@ export function PresetGallery({
                     key={s.value}
                     className={`flex items-center gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors ${
                       alreadyApplied
-                        ? 'cursor-not-allowed border-border opacity-40'
+                        ? 'cursor-not-allowed border-border bg-bg-raised/50 text-text-muted'
                         : scope === s.value
                           ? 'cursor-pointer border-green/50 bg-green/[0.07] text-text'
                           : 'cursor-pointer border-border text-text-muted hover:border-text-faint'
