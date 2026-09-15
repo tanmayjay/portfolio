@@ -330,12 +330,22 @@ function ExperienceSection({
   );
 }
 
-function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
+function ProjectsSection({
+  projects,
+  skillsById,
+}: Pick<HomeSectionsProps, 'projects'> & { skillsById: Map<string, Skill[]> }) {
   return (
     <section id="projects" className="py-[88px]">
       <Container>
-        <div className="text-[13px] text-text-faint">Projects</div>
-        <h2 className="mt-2 text-[28px]">Selected work</h2>
+        <div className="flex items-baseline justify-between">
+          <div>
+            <div className="text-[13px] text-text-faint">Projects</div>
+            <h2 className="mt-2 text-[28px]">Selected work</h2>
+          </div>
+          <Link href="/projects" className="text-sm text-text-muted hover:text-text">
+            View all →
+          </Link>
+        </div>
         {projects.length > 0 ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (
@@ -377,6 +387,7 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
                       via {(p as unknown as { associated_with?: string }).associated_with}
                     </div>
                   )}
+                  <EntitySkillPills skills={skillsById.get(p.id) ?? []} label={undefined} />
                 </div>
               </Link>
             ))}
@@ -502,12 +513,22 @@ function SkillsSection({
   );
 }
 
-function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
+function ServicesSection({
+  services,
+  skillsById,
+}: Pick<HomeSectionsProps, 'services'> & { skillsById: Map<string, Skill[]> }) {
   return (
     <section id="services" className="py-[88px]">
       <Container>
-        <div className="text-[13px] text-[var(--accent-services)]">Services</div>
-        <h2 className="mt-2 text-[28px]">How I can help</h2>
+        <div className="flex items-baseline justify-between">
+          <div>
+            <div className="text-[13px] text-[var(--accent-services)]">Services</div>
+            <h2 className="mt-2 text-[28px]">How I can help</h2>
+          </div>
+          <Link href="/services" className="text-sm text-text-muted hover:text-text">
+            View all →
+          </Link>
+        </div>
         {services.length > 0 ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((s) => (
@@ -541,6 +562,7 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
                   <span className="mt-4 inline-flex text-[13px] text-[var(--accent-services)] group-hover:underline">
                     View details →
                   </span>
+                  <EntitySkillPills skills={skillsById.get(s.id) ?? []} label={undefined} />
                 </div>
               </Link>
             ))}
@@ -648,7 +670,7 @@ export function HomeSections(props: HomeSectionsProps) {
         skillsById={props.entitySkills.experience}
       />
     ),
-    projects: <ProjectsSection projects={props.projects} />,
+    projects: <ProjectsSection projects={props.projects} skillsById={props.entitySkills.project} />,
     education: (
       <EducationSection education={props.education} skillsById={props.entitySkills.education} />
     ),
@@ -659,7 +681,7 @@ export function HomeSections(props: HomeSectionsProps) {
         restGroupedSkills={restGroupedSkills}
       />
     ),
-    services: <ServicesSection services={props.services} />,
+    services: <ServicesSection services={props.services} skillsById={props.entitySkills.service} />,
     blog: <BlogSection latestPosts={latestPosts} />,
   };
 
