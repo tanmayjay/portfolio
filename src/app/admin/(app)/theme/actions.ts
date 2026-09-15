@@ -8,13 +8,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isGreenHue } from '@/lib/utils/colors';
 import { themeSchema } from '@/lib/validation/theme';
 import { navigationSchema } from '@/lib/validation/navigation';
-import {
-  THEME_PRESETS,
-  isPresetKey,
-  matchPreset,
-  type ThemeArea,
-  type ThemeTokens,
-} from '@/lib/brand/presets';
+import { THEME_PRESETS, isPresetKey, matchPreset, type ThemeArea } from '@/lib/brand/presets';
 
 function isArea(v: unknown): v is ThemeArea {
   return v === 'frontend' || v === 'admin';
@@ -77,22 +71,12 @@ export async function applyThemePresetAction(
   await requireAdmin();
   if (!isPresetKey(preset)) return { error: 'Unknown preset.' };
   if (scope !== 'both' && !isArea(scope)) return { error: 'Invalid scope.' };
+  const areas: ThemeArea[] = scope === 'both' ? ['frontend', 'admin'] : [scope];
   const supabase = await createClient();
-  const writes: { area: ThemeArea; tokens: ThemeTokens }[] =
-    scope === 'both'
-      ? [
-          { area: 'frontend', tokens: THEME_PRESETS[preset].tokens },
-          { area: 'admin', tokens: THEME_PRESETS[preset].tokens },
-        ]
-      : [
-          { area: scope, tokens: THEME_PRESETS[preset].tokens },
-          // Single-area apply resets the other area to the default Dark theme.
-          { area: scope === 'frontend' ? 'admin' : 'frontend', tokens: THEME_PRESETS.dark.tokens },
-        ];
-  for (const { area, tokens } of writes) {
+  for (const area of areas) {
     const { error } = await supabase
       .from('theme_settings')
-      .upsert({ ...tokens, area }, { onConflict: 'area' });
+      .upsert({ ...THEME_PRESETS[preset].tokens, area }, { onConflict: 'area' });
     if (error) return { error: error.message };
   }
   revalidateThemes();

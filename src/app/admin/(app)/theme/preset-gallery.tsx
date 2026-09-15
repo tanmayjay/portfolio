@@ -83,44 +83,49 @@ export function PresetGallery({
         Admin: <span className="text-text">{areaLabel(current.admin)}</span>
       </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        {(Object.keys(THEME_PRESETS) as PresetKey[]).map((key) => (
-          <div
-            key={key}
-            className="rounded-[10px] border border-border bg-bg-card p-5 transition-colors hover:border-text-faint"
-          >
-            <div className="flex items-center gap-2">
-              <div className="font-display text-[16px] text-text">{THEME_PRESETS[key].label}</div>
-              {inUse(key).map((area) => (
-                <span
-                  key={area}
-                  className="rounded-full border border-green/40 bg-green/[0.08] px-2 py-0.5 font-mono text-[10px] text-green"
-                >
-                  {area}
-                </span>
-              ))}
-            </div>
-            <p className="mt-1 min-h-[40px] text-[13px] leading-5 text-text-muted">
-              {THEME_PRESETS[key].blurb}
-            </p>
-            <div className="mt-3">
-              <Swatches preset={key} />
-            </div>
-            <Button
-              type="button"
-              variant="subtle"
-              size="sm"
-              className="mt-4"
-              onClick={() => {
-                setError(null);
-                setResult(null);
-                setScope('both');
-                setPicked(key);
-              }}
+        {(Object.keys(THEME_PRESETS) as PresetKey[]).map((key) => {
+          const fullyApplied = current.frontend === key && current.admin === key;
+          return (
+            <div
+              key={key}
+              className="rounded-[10px] border border-border bg-bg-card p-5 transition-colors hover:border-text-faint"
             >
-              Apply {THEME_PRESETS[key].label}…
-            </Button>
-          </div>
-        ))}
+              <div className="flex items-center gap-2">
+                <div className="font-display text-[16px] text-text">{THEME_PRESETS[key].label}</div>
+                {inUse(key).map((area) => (
+                  <span
+                    key={area}
+                    className="rounded-full border border-green/40 bg-green/[0.08] px-2 py-0.5 font-mono text-[10px] text-green"
+                  >
+                    {area}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-1 min-h-[40px] text-[13px] leading-5 text-text-muted">
+                {THEME_PRESETS[key].blurb}
+              </p>
+              <div className="mt-3">
+                <Swatches preset={key} />
+              </div>
+              <Button
+                type="button"
+                variant="subtle"
+                size="sm"
+                className="mt-4"
+                disabled={fullyApplied}
+                title={fullyApplied ? 'Already applied to both areas' : undefined}
+                onClick={() => {
+                  setError(null);
+                  setResult(null);
+                  setScope('both');
+                  setPicked(key);
+                }}
+              >
+                {fullyApplied ? 'Applied everywhere' : `Apply ${THEME_PRESETS[key].label}…`}
+              </Button>
+            </div>
+          );
+        })}
       </div>
 
       {picked && (
@@ -142,31 +147,48 @@ export function PresetGallery({
               Now — Frontend: {areaLabel(current.frontend)} · Admin: {areaLabel(current.admin)}
             </p>
             <p className="mt-1 font-mono text-xs text-green" aria-live="polite">
-              After — Frontend: {scope === 'admin' ? 'Dark (default)' : THEME_PRESETS[picked].label}{' '}
-              · Admin: {scope === 'frontend' ? 'Dark (default)' : THEME_PRESETS[picked].label}
+              After — Frontend:{' '}
+              {scope === 'admin'
+                ? `${areaLabel(current.frontend)} (unchanged)`
+                : THEME_PRESETS[picked].label}{' '}
+              · Admin:{' '}
+              {scope === 'frontend'
+                ? `${areaLabel(current.admin)} (unchanged)`
+                : THEME_PRESETS[picked].label}
             </p>
             <div className="mt-4 space-y-2">
-              {SCOPES.map((s) => (
-                <label
-                  key={s.value}
-                  className={`flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors ${
-                    scope === s.value
-                      ? 'border-green/50 bg-green/[0.07] text-text'
-                      : 'border-border text-text-muted hover:border-text-faint'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="preset-scope"
-                    value={s.value}
-                    checked={scope === s.value}
-                    onChange={() => setScope(s.value)}
-                    className="h-4 w-4 accent-green"
-                  />
-                  <span className="font-medium">{s.label}</span>
-                  <span className="ml-auto font-mono text-xs text-text-faint">{s.hint}</span>
-                </label>
-              ))}
+              {SCOPES.map((s) => {
+                const alreadyApplied =
+                  (s.value === 'frontend' && current.frontend === picked) ||
+                  (s.value === 'admin' && current.admin === picked);
+                return (
+                  <label
+                    key={s.value}
+                    className={`flex items-center gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors ${
+                      alreadyApplied
+                        ? 'cursor-not-allowed border-border opacity-40'
+                        : scope === s.value
+                          ? 'cursor-pointer border-green/50 bg-green/[0.07] text-text'
+                          : 'cursor-pointer border-border text-text-muted hover:border-text-faint'
+                    }`}
+                    title={alreadyApplied ? `Already applied to ${s.label}` : undefined}
+                  >
+                    <input
+                      type="radio"
+                      name="preset-scope"
+                      value={s.value}
+                      checked={scope === s.value}
+                      disabled={alreadyApplied}
+                      onChange={() => setScope(s.value)}
+                      className="h-4 w-4 accent-green"
+                    />
+                    <span className="font-medium">{s.label}</span>
+                    <span className="ml-auto font-mono text-xs text-text-faint">
+                      {alreadyApplied ? 'Already applied' : s.hint}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
             {error && (
               <p
