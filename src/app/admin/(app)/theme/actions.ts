@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isGreenHue } from '@/lib/utils/colors';
 import { themeSchema } from '@/lib/validation/theme';
 import { navigationSchema } from '@/lib/validation/navigation';
-import { THEME_PRESETS, isPresetKey, type ThemeArea } from '@/lib/brand/presets';
+import { THEME_PRESETS, isPresetKey, matchPreset, type ThemeArea } from '@/lib/brand/presets';
 
 function isArea(v: unknown): v is ThemeArea {
   return v === 'frontend' || v === 'admin';
@@ -51,7 +51,10 @@ export async function updateThemeAction(prevState: { error: string | null }, for
     .eq('area', area)
     .maybeSingle();
   if (existing) {
-    const { error } = await supabase.from('theme_settings').update(parsed.data).eq('id', existing.id);
+    const { error } = await supabase
+      .from('theme_settings')
+      .update(parsed.data)
+      .eq('id', existing.id);
     if (error) return { error: error.message };
   } else {
     const { error } = await supabase.from('theme_settings').insert({ ...parsed.data, area });
@@ -64,7 +67,7 @@ export async function updateThemeAction(prevState: { error: string | null }, for
 export async function applyThemePresetAction(
   preset: string,
   scope: string,
-): Promise<{ error: string | null }> {
+): Promise<{ error: string | null; applied?: { frontend: string; admin: string } }> {
   await requireAdmin();
   if (!isPresetKey(preset)) return { error: 'Unknown preset.' };
   if (scope !== 'both' && !isArea(scope)) return { error: 'Invalid scope.' };
@@ -77,7 +80,16 @@ export async function applyThemePresetAction(
     if (error) return { error: error.message };
   }
   revalidateThemes();
-  return { error: null };
+  // Re-read so the UI can confirm exactly what landed.
+  const { data } = await supabase.from('theme_settings').select('area, *');
+  const byArea = new Map((data ?? []).map((r) => [r.area, r]));
+  return {
+    error: null,
+    applied: {
+      frontend: matchPreset((byArea.get('frontend') as object) ?? {}),
+      admin: matchPreset((byArea.get('admin') as object) ?? {}),
+    },
+  };
 }
 
 export async function createNavigationAction(

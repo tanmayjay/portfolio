@@ -39,7 +39,10 @@ export function PresetGallery({
   onApply,
 }: {
   current: { frontend: string; admin: string };
-  onApply: (preset: string, scope: string) => Promise<{ error: string | null }>;
+  onApply: (
+    preset: string,
+    scope: string,
+  ) => Promise<{ error: string | null; applied?: { frontend: string; admin: string } }>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -55,9 +58,9 @@ export function PresetGallery({
         setError(applyError);
         return;
       }
-      setError(null);
-      setPicked(null);
+      // Theme vars live in layouts — full reload guarantees fresh paint.
       router.refresh();
+      window.location.reload();
     });
   };
 
@@ -128,6 +131,9 @@ export function PresetGallery({
             <h2 className="font-display text-[16px] text-text">
               Apply {THEME_PRESETS[picked].label} to…
             </h2>
+            <p className="mt-1 font-mono text-xs text-text-faint">
+              Now — Frontend: {areaLabel(current.frontend)} · Admin: {areaLabel(current.admin)}
+            </p>
             <div className="mt-4 space-y-2">
               {SCOPES.map((s) => (
                 <label
