@@ -49,19 +49,25 @@ export function PresetGallery({
   const [picked, setPicked] = useState<PresetKey | null>(null);
   const [scope, setScope] = useState<Scope>('both');
   const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ frontend: string; admin: string } | null>(null);
 
   const confirm = () => {
     if (!picked) return;
     startTransition(async () => {
-      const { error: applyError } = await onApply(picked, scope);
+      const { error: applyError, applied } = await onApply(picked, scope);
       if (applyError) {
         setError(applyError);
         return;
       }
-      // Theme vars live in layouts — full reload guarantees fresh paint.
-      router.refresh();
-      window.location.reload();
+      setError(null);
+      setResult(applied ?? null);
     });
+  };
+
+  const close = () => {
+    setPicked(null);
+    setError(null);
+    setResult(null);
   };
 
   const inUse = (key: PresetKey) =>
@@ -106,6 +112,7 @@ export function PresetGallery({
               className="mt-4"
               onClick={() => {
                 setError(null);
+                setResult(null);
                 setScope('both');
                 setPicked(key);
               }}
@@ -119,7 +126,7 @@ export function PresetGallery({
       {picked && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4"
-          onClick={() => setPicked(null)}
+          onClick={() => close()}
         >
           <div
             role="alertdialog"
@@ -165,18 +172,32 @@ export function PresetGallery({
                 {error}
               </p>
             )}
-            <div className="mt-6 flex justify-end gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setPicked(null)}
-                disabled={isPending}
+            {result && (
+              <p
+                role="status"
+                className="mt-3 rounded-md border border-green/40 bg-green/[0.07] px-3 py-2 font-mono text-xs text-text"
               >
-                Cancel
+                Saved — Frontend: {areaLabel(result.frontend)} · Admin: {areaLabel(result.admin)}
+              </p>
+            )}
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={close} disabled={isPending}>
+                {result ? 'Close' : 'Cancel'}
               </Button>
-              <Button variant="primary" size="sm" onClick={confirm} disabled={isPending}>
-                {isPending ? 'Applying…' : 'Apply theme'}
-              </Button>
+              {result ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => window.location.reload()}
+                  disabled={isPending}
+                >
+                  Reload to see it
+                </Button>
+              ) : (
+                <Button variant="primary" size="sm" onClick={confirm} disabled={isPending}>
+                  {isPending ? 'Applying…' : 'Apply theme'}
+                </Button>
+              )}
             </div>
           </div>
         </div>
