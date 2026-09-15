@@ -14,8 +14,8 @@ type Scope = 'both' | 'frontend' | 'admin';
 
 const SCOPES: { value: Scope; label: string; hint: string }[] = [
   { value: 'both', label: 'Both', hint: 'Admin + frontend' },
-  { value: 'frontend', label: 'Frontend', hint: 'Public site only' },
-  { value: 'admin', label: 'Admin', hint: 'Dashboard only' },
+  { value: 'frontend', label: 'Frontend', hint: 'Site only · admin resets to Dark' },
+  { value: 'admin', label: 'Admin', hint: 'Dashboard only · site resets to Dark' },
 ];
 
 function Swatches({ preset }: { preset: PresetKey }) {
@@ -140,6 +140,10 @@ export function PresetGallery({
             </h2>
             <p className="mt-1 font-mono text-xs text-text-faint">
               Now — Frontend: {areaLabel(current.frontend)} · Admin: {areaLabel(current.admin)}
+            </p>
+            <p className="mt-1 font-mono text-xs text-green" aria-live="polite">
+              After — Frontend: {scope === 'admin' ? 'Dark (default)' : THEME_PRESETS[picked].label}{' '}
+              · Admin: {scope === 'frontend' ? 'Dark (default)' : THEME_PRESETS[picked].label}
             </p>
             <div className="mt-4 space-y-2">
               {SCOPES.map((s) => (
