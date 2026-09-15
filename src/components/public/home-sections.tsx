@@ -212,21 +212,70 @@ type HomeSectionsProps = {
   skillCategories: { slug: string; label: string; display_order: number }[];
 };
 
+function yearsSince(earliest: string | null): number | null {
+  if (!earliest) return null;
+  const start = new Date(earliest).getTime();
+  if (Number.isNaN(start)) return null;
+  const years = (Date.now() - start) / (365.25 * 24 * 3600 * 1000);
+  return years < 1 ? null : Math.floor(years);
+}
+
 function AboutSection({
   profile,
   skills,
+  experiences,
+  projectCount,
+  serviceCount,
+  educationCount,
   hasGroupedSkills,
-}: Pick<HomeSectionsProps, 'profile' | 'skills'> & { hasGroupedSkills: boolean }) {
+}: Pick<HomeSectionsProps, 'profile' | 'skills' | 'experiences'> & {
+  projectCount: number;
+  serviceCount: number;
+  educationCount: number;
+  hasGroupedSkills: boolean;
+}) {
+  const earliestStart = experiences
+    .map((e) => e.start_date)
+    .filter((d): d is string => !!d)
+    .sort()[0] ?? null;
+  const years = yearsSince(earliestStart);
+  const stats = [
+    years != null ? { value: `${years}+`, label: 'Years experience' } : null,
+    experiences.length > 0
+      ? { value: String(experiences.length), label: experiences.length === 1 ? 'Role' : 'Roles' }
+      : null,
+    projectCount > 0 ? { value: String(projectCount), label: 'Projects shipped' } : null,
+    serviceCount > 0
+      ? { value: String(serviceCount), label: serviceCount === 1 ? 'Service' : 'Services' }
+      : null,
+    skills.length > 0 ? { value: String(skills.length), label: 'Skills' } : null,
+    educationCount > 0
+      ? {
+          value: String(educationCount),
+          label: educationCount === 1 ? 'Qualification' : 'Qualifications',
+        }
+      : null,
+  ]
+    .filter((s): s is { value: string; label: string } => s !== null)
+    .slice(0, 4);
   return (
     <section id="about" className="py-[88px]">
       <Container>
         <div className="text-[13px] text-[var(--accent-about)]">About</div>
-        <div className="mt-2 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-          <div>
-            <h2 className="text-[28px] leading-tight">
-              {profile?.about_heading?.trim() || 'Backend-leaning, but I ship the whole stack.'}
-            </h2>
-            <div className="mt-4 max-w-[520px] space-y-4 text-text-muted leading-7">
+        <h2 className="mt-2 max-w-[640px] text-[28px] leading-tight">
+          {profile?.about_heading?.trim() || 'Backend-leaning, but I ship the whole stack.'}
+        </h2>
+        <div className="mt-6 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+          <div className="group relative overflow-hidden rounded-[14px] border border-border bg-bg-card p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_18%,var(--border))] sm:p-6">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 7%, transparent), transparent 55%)',
+              }}
+            />
+            <div className="relative space-y-4 leading-7 text-text-muted">
               {(
                 profile?.bio ??
                 'Currently Senior Software Engineer at Awesome Motive (OptinMonster & WPForms). Previously Tech Lead for WP ERP — an HRM, CRM & Accounting ERP powering 10k+ businesses.'
@@ -239,26 +288,58 @@ function AboutSection({
                 ))}
             </div>
             {profile?.location && (
-              <p className="mt-3 text-[13px] text-text-faint">{profile.location}</p>
+              <p className="relative mt-4 border-t border-border pt-3 text-[13px] text-text-faint">
+                {profile.location}
+              </p>
             )}
           </div>
-          {hasGroupedSkills && (
-            <div>
-              <p className="text-[12.5px] text-text-faint">Core stack</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {skills
-                  .filter((s) => s.is_featured)
-                  .map((skill) => (
-                    <span
-                      key={skill.id}
-                      className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
-                    >
-                      {skill.name}
-                    </span>
-                  ))}
+          <div className="flex flex-col gap-5">
+            {hasGroupedSkills && (
+              <div>
+                <p className="text-[12.5px] text-text-faint">Core stack</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {skills
+                    .filter((s) => s.is_featured)
+                    .map((skill) => (
+                      <span
+                        key={skill.id}
+                        className="rounded-[6px] border border-border bg-bg-raised px-2.5 py-1 font-mono text-[12px] text-text-muted"
+                      >
+                        {skill.name}
+                      </span>
+                    ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+            {stats.length > 0 && (
+              <div>
+                <p className="text-[12.5px] text-text-faint">At a glance</p>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  {stats.map((s) => (
+                    <div
+                      key={s.label}
+                      className="group/stat relative overflow-hidden rounded-[10px] border border-border bg-bg-card p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_20%,var(--border))]"
+                    >
+                      <div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/stat:opacity-100"
+                        style={{
+                          background:
+                            'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 8%, transparent), transparent 60%)',
+                        }}
+                      />
+                      <div className="relative font-mono text-[20px] leading-none text-green">
+                        {s.value}
+                      </div>
+                      <div className="relative mt-1.5 text-[12px] leading-tight text-text-faint">
+                        {s.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </Container>
     </section>
@@ -908,7 +989,15 @@ export function HomeSections(props: HomeSectionsProps) {
 
   const bodies: Record<SectionKey, React.ReactNode> = {
     about: (
-      <AboutSection profile={props.profile} skills={skills} hasGroupedSkills={hasGroupedSkills} />
+      <AboutSection
+        profile={props.profile}
+        skills={skills}
+        experiences={props.experiences}
+        projectCount={props.projects.length}
+        serviceCount={props.services.length}
+        educationCount={props.education.length}
+        hasGroupedSkills={hasGroupedSkills}
+      />
     ),
     experience: (
       <ExperienceSection
