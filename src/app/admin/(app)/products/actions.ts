@@ -49,7 +49,11 @@ export async function createProductAction(prevState: { error: string | null }, f
   redirect('/admin/products');
 }
 
-export async function updateProductAction(id: string, prevState: { error: string | null }, formData: FormData) {
+export async function updateProductAction(
+  id: string,
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const title = String(formData.get('title') ?? '');
   const raw = {
@@ -67,7 +71,11 @@ export async function updateProductAction(id: string, prevState: { error: string
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const d = parsed.data;
   const supabase = await createClient();
-  const { data: existing } = await supabase.from('products').select('slug').eq('id', id).maybeSingle();
+  const { data: existing } = await supabase
+    .from('products')
+    .select('slug')
+    .eq('id', id)
+    .maybeSingle();
   const { error } = await supabase
     .from('products')
     .update({
@@ -101,4 +109,99 @@ export async function deleteProductAction(id: string) {
   revalidatePath('/products');
   if (data?.slug) revalidatePath(`/products/${data.slug}`);
   revalidatePath('/admin/products');
+}
+
+function parseBulkIds(formData: FormData): string[] {
+  try {
+    const arr = JSON.parse(String(formData.get('ids') ?? '[]'));
+    return Array.isArray(arr)
+      ? arr.filter((v): v is string => typeof v === 'string' && v.length > 0).slice(0, 100)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+const BULK_STATUSES = ['beta', 'live', 'sunset'] as const;
+
+export async function bulkProductsAction(formData: FormData) {
+  await requireAdmin();
+  const ids = parseBulkIds(formData);
+  const op = String(formData.get('op') ?? '');
+  if (ids.length === 0) return;
+  const supabase = await createClient();
+  if (op === 'delete') {
+    const { data } = await supabase.from('products').select('slug').in('id', ids);
+    const { error } = await supabase.from('products').delete().in('id', ids);
+    if (error) throw new Error(error.message);
+    for (const row of data ?? []) {
+      if (row.slug) revalidatePath(`/products/${row.slug}`);
+    }
+  } else if ((BULK_STATUSES as readonly string[]).includes(op)) {
+    const { error } = await supabase.from('products').update({ status: op }).in('id', ids);
+    if (error) throw new Error(error.message);
+  } else if (op === 'featured' || op === 'unfeatured') {
+    const { error } = await supabase
+      .from('products')
+      .update({ is_featured: op === 'featured' })
+      .in('id', ids);
+    if (error) throw new Error(error.message);
+  } else {
+    throw new Error('Invalid bulk action.');
+  }
+  revalidatePath('/');
+  revalidatePath('/products');
+  revalidatePath('/admin/products');
+}
+
+const QUICK_PRODUCT_STATUSES = ['beta', 'live', 'sunset'] as const;
+
+/** Inline quick edit for title/slug/status/featured from the list table. */
+export async function quickUpdateProductAction(
+  id: string,
+  field: string,
+  value: string,
+): Promise<{ error: string | null }> {
+  await requireAdmin();
+  const supabase = await createClient();
+  if (field === 'title') {
+    const title = value.trim();
+    if (!title) return { error: 'Title is required.' };
+    if (title.length > 200) return { error: 'Title is too long.' };
+    const { error } = await supabase.from('products').update({ title }).eq('id', id);
+    if (error) return { error: error.message };
+  } else if (field === 'slug') {
+    const slug = value.trim();
+    if (slug.length > 80 || !/^[a-z0-9-]+$/.test(slug)) {
+      return { error: 'Slug must be lowercase alphanumeric with hyphens.' };
+    }
+    const { data: existing } = await supabase
+      .from('products')
+      .select('slug')
+      .eq('id', id)
+      .maybeSingle();
+    const { error } = await supabase.from('products').update({ slug }).eq('id', id);
+    if (error) return { error: error.message };
+    if (existing?.slug && existing.slug !== slug) revalidatePath(`/products/${existing.slug}`);
+    revalidatePath(`/products/${slug}`);
+  } else if (field === 'status') {
+    if (!(QUICK_PRODUCT_STATUSES as readonly string[]).includes(value)) {
+      return { error: 'Invalid status.' };
+    }
+    const { error } = await supabase.from('products').update({ status: value }).eq('id', id);
+    if (error) return { error: error.message };
+  } else if (field === 'is_featured') {
+    if (value !== 'true' && value !== 'false') return { error: 'Invalid value.' };
+    const { error } = await supabase
+      .from('products')
+      .update({ is_featured: value === 'true' })
+      .eq('id', id);
+    if (error) return { error: error.message };
+  } else {
+    return { error: 'Invalid field.' };
+  }
+  revalidatePath('/');
+  revalidatePath('/products');
+  revalidatePath('/admin/products');
+  return { error: null };
 }

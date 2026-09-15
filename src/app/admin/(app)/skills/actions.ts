@@ -32,7 +32,10 @@ export async function createSkillAction(prevState: { error: string | null }, for
     category: d.category,
     icon: toNull(d.icon),
     description: toNull(d.description),
-    years_experience: d.years_experience === '' || d.years_experience === undefined ? null : Number(d.years_experience),
+    years_experience:
+      d.years_experience === '' || d.years_experience === undefined
+        ? null
+        : Number(d.years_experience),
     is_featured: !!d.is_featured,
     display_order: d.display_order,
   });
@@ -42,7 +45,11 @@ export async function createSkillAction(prevState: { error: string | null }, for
   redirect('/admin/skills');
 }
 
-export async function updateSkillAction(id: string, prevState: { error: string | null }, formData: FormData) {
+export async function updateSkillAction(
+  id: string,
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const raw = {
     name: formData.get('name'),
@@ -64,7 +71,10 @@ export async function updateSkillAction(id: string, prevState: { error: string |
       category: d.category,
       icon: toNull(d.icon),
       description: toNull(d.description),
-      years_experience: d.years_experience === '' || d.years_experience === undefined ? null : Number(d.years_experience),
+      years_experience:
+        d.years_experience === '' || d.years_experience === undefined
+          ? null
+          : Number(d.years_experience),
       is_featured: !!d.is_featured,
       display_order: d.display_order,
     })
@@ -82,4 +92,66 @@ export async function deleteSkillAction(id: string) {
   if (error) throw new Error(error.message);
   revalidatePath('/');
   revalidatePath('/admin/skills');
+}
+
+function parseBulkIds(formData: FormData): string[] {
+  try {
+    const arr = JSON.parse(String(formData.get('ids') ?? '[]'));
+    return Array.isArray(arr)
+      ? arr.filter((v): v is string => typeof v === 'string' && v.length > 0).slice(0, 100)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function bulkSkillsAction(formData: FormData) {
+  await requireAdmin();
+  const ids = parseBulkIds(formData);
+  const op = String(formData.get('op') ?? '');
+  if (ids.length === 0) return;
+  const supabase = await createClient();
+  if (op === 'delete') {
+    const { error } = await supabase.from('skills').delete().in('id', ids);
+    if (error) throw new Error(error.message);
+  } else if (op === 'featured' || op === 'unfeatured') {
+    const { error } = await supabase
+      .from('skills')
+      .update({ is_featured: op === 'featured' })
+      .in('id', ids);
+    if (error) throw new Error(error.message);
+  } else {
+    throw new Error('Invalid bulk action.');
+  }
+  revalidatePath('/');
+  revalidatePath('/admin/skills');
+}
+
+/** Inline quick edit for name/featured from the list table. */
+export async function quickUpdateSkillAction(
+  id: string,
+  field: string,
+  value: string,
+): Promise<{ error: string | null }> {
+  await requireAdmin();
+  const supabase = await createClient();
+  if (field === 'name') {
+    const name = value.trim();
+    if (!name) return { error: 'Name is required.' };
+    if (name.length > 200) return { error: 'Name is too long.' };
+    const { error } = await supabase.from('skills').update({ name }).eq('id', id);
+    if (error) return { error: error.message };
+  } else if (field === 'is_featured') {
+    if (value !== 'true' && value !== 'false') return { error: 'Invalid value.' };
+    const { error } = await supabase
+      .from('skills')
+      .update({ is_featured: value === 'true' })
+      .eq('id', id);
+    if (error) return { error: error.message };
+  } else {
+    return { error: 'Invalid field.' };
+  }
+  revalidatePath('/');
+  revalidatePath('/admin/skills');
+  return { error: null };
 }

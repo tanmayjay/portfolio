@@ -90,6 +90,64 @@ export async function createPostAction(prevState: { error: string | null }, form
   redirect('/admin/posts');
 }
 
+const QUICK_STATUSES = ['draft', 'published', 'archived'] as const;
+
+/** Inline quick edit for title/slug/status from the list table. */
+export async function quickUpdatePostAction(
+  id: string,
+  field: string,
+  value: string,
+): Promise<{ error: string | null }> {
+  await requireAdmin();
+  const supabase = await createClient();
+  if (field === 'title') {
+    const title = value.trim();
+    if (!title) return { error: 'Title is required.' };
+    if (title.length > 200) return { error: 'Title is too long.' };
+    const { error } = await supabase.from('posts').update({ title }).eq('id', id);
+    if (error) return { error: error.message };
+  } else if (field === 'slug') {
+    const slug = value.trim();
+    if (slug.length > 80 || !/^[a-z0-9-]+$/.test(slug)) {
+      return { error: 'Slug must be lowercase alphanumeric with hyphens.' };
+    }
+    const { data: existing } = await supabase
+      .from('posts')
+      .select('slug')
+      .eq('id', id)
+      .maybeSingle();
+    const { error } = await supabase.from('posts').update({ slug }).eq('id', id);
+    if (error) return { error: error.message };
+    if (existing?.slug && existing.slug !== slug) revalidatePath(`/blog/${existing.slug}`);
+    revalidatePath(`/blog/${slug}`);
+  } else if (field === 'status') {
+    if (!(QUICK_STATUSES as readonly string[]).includes(value)) return { error: 'Invalid status.' };
+    const { data: existing } = await supabase
+      .from('posts')
+      .select('slug')
+      .eq('id', id)
+      .maybeSingle();
+    const { error } = await supabase.from('posts').update({ status: value }).eq('id', id);
+    if (error) return { error: error.message };
+    if (value === 'published') {
+      await supabase
+        .from('posts')
+        .update({ published_at: new Date().toISOString() })
+        .eq('id', id)
+        .is('published_at', null);
+    } else {
+      await supabase.from('posts').update({ published_at: null }).eq('id', id);
+    }
+    if (existing?.slug) revalidatePath(`/blog/${existing.slug}`);
+  } else {
+    return { error: 'Invalid field.' };
+  }
+  revalidatePath('/blog');
+  revalidatePath('/');
+  revalidatePath('/admin/posts');
+  return { error: null };
+}
+
 export async function updatePostAction(
   id: string,
   prevState: { error: string | null },
@@ -160,6 +218,41 @@ export async function deletePostAction(id: string) {
   const { data } = await supabase.from('posts').select('slug').eq('id', id).maybeSingle();
   await supabase.from('posts').delete().eq('id', id);
   if (data?.slug) revalidatePath(`/blog/${data.slug}`);
+  revalidatePath('/blog');
+  revalidatePath('/');
+  revalidatePath('/admin/posts');
+}
+
+const BULK_STATUSES = ['draft', 'published', 'archived'] as const;
+
+export async function bulkPostsAction(formData: FormData) {
+  await requireAdmin();
+  const ids = parseIds(formData, 'ids');
+  const op = String(formData.get('op') ?? '');
+  if (ids.length === 0) return;
+  const supabase = await createClient();
+  if (op === 'delete') {
+    const { data } = await supabase.from('posts').select('slug').in('id', ids);
+    const { error } = await supabase.from('posts').delete().in('id', ids);
+    if (error) throw new Error(error.message);
+    for (const row of data ?? []) {
+      if (row.slug) revalidatePath(`/blog/${row.slug}`);
+    }
+  } else if ((BULK_STATUSES as readonly string[]).includes(op)) {
+    const { error } = await supabase.from('posts').update({ status: op }).in('id', ids);
+    if (error) throw new Error(error.message);
+    if (op === 'published') {
+      await supabase
+        .from('posts')
+        .update({ published_at: new Date().toISOString() })
+        .in('id', ids)
+        .is('published_at', null);
+    } else {
+      await supabase.from('posts').update({ published_at: null }).in('id', ids);
+    }
+  } else {
+    throw new Error('Invalid bulk action.');
+  }
   revalidatePath('/blog');
   revalidatePath('/');
   revalidatePath('/admin/posts');

@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { buildTableHref } from '@/lib/admin/table';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -42,7 +44,21 @@ function nextSteps(status: string): { label: string; to: Status }[] {
   }
 }
 
-export function MessagesInbox({ messages }: { messages: InboxMessage[] }) {
+export function MessagesInbox({
+  messages,
+  tableId,
+  basePath,
+  sort,
+  dir,
+  current,
+}: {
+  messages: InboxMessage[];
+  tableId: string;
+  basePath: string;
+  sort: string;
+  dir: 'asc' | 'desc';
+  current: Record<string, string>;
+}) {
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -86,29 +102,55 @@ export function MessagesInbox({ messages }: { messages: InboxMessage[] }) {
 
   if (messages.length === 0) {
     return (
-      <div className="mt-6 rounded-[10px] border border-border bg-bg-card px-4 py-8 text-center text-sm text-text-faint">
+      <div className="mt-4 rounded-[10px] border border-border bg-bg-card px-4 py-8 text-center text-sm text-text-faint">
         No messages.
       </div>
     );
   }
 
+  const sortLink = (label: string, column: string) => {
+    const active = sort === column;
+    const nextDir = active && dir === 'asc' ? 'desc' : 'asc';
+    return (
+      <Link
+        href={buildTableHref(basePath, current, { page: 1, sort: column, dir: nextDir })}
+        onClick={(e) => e.stopPropagation()}
+        className={`inline-flex items-center gap-1 transition-colors hover:text-text ${active ? 'text-text' : ''}`}
+        title={`Sort by ${label}`}
+      >
+        {label}
+        <span aria-hidden="true" className="text-[9px]">
+          {active ? (dir === 'asc' ? '▲' : '▼') : '↕'}
+        </span>
+      </Link>
+    );
+  };
+
   return (
     <>
-      <div className="mt-6 overflow-hidden rounded-[10px] border border-border bg-bg-card">
+      <div className="mt-4 overflow-hidden rounded-[10px] border border-border bg-bg-card">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border">
+              <th className="w-8 px-4 py-2">
+                <input
+                  type="checkbox"
+                  data-bulk-select-all={tableId}
+                  aria-label="Select all messages"
+                  className="h-3.5 w-3.5 accent-green"
+                />
+              </th>
               <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
-                From
+                {sortLink('From', 'name')}
               </th>
               <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
                 Message
               </th>
               <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
-                Status
+                {sortLink('Status', 'status')}
               </th>
               <th className="px-4 py-2 text-left font-mono text-[10.5px] font-normal text-text-faint">
-                Date
+                {sortLink('Date', 'created_at')}
               </th>
             </tr>
           </thead>
@@ -126,6 +168,15 @@ export function MessagesInbox({ messages }: { messages: InboxMessage[] }) {
                 }`}
                 title="Open preview"
               >
+                <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    data-bulk-table={tableId}
+                    value={m.id}
+                    aria-label={`Select message from ${m.name}`}
+                    className="h-3.5 w-3.5 accent-green"
+                  />
+                </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2 text-sm text-text">
                     {m.status === 'new' && (

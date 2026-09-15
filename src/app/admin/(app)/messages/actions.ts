@@ -39,3 +39,30 @@ export async function markMessageOpenedAction(id: string) {
   revalidatePath('/admin/messages');
   revalidatePath('/admin');
 }
+
+export async function bulkMessagesAction(formData: FormData) {
+  await requireAdmin();
+  let ids: string[] = [];
+  try {
+    const arr = JSON.parse(String(formData.get('ids') ?? '[]'));
+    if (Array.isArray(arr)) {
+      ids = arr.filter((v): v is string => typeof v === 'string' && v.length > 0).slice(0, 100);
+    }
+  } catch {
+    ids = [];
+  }
+  const op = String(formData.get('op') ?? '');
+  if (ids.length === 0) return;
+  const supabase = await createClient();
+  if (op === 'delete') {
+    const { error } = await supabase.from('contact_messages').delete().in('id', ids);
+    if (error) throw new Error(error.message);
+  } else if (isStatus(op)) {
+    const { error } = await supabase.from('contact_messages').update({ status: op }).in('id', ids);
+    if (error) throw new Error(error.message);
+  } else {
+    throw new Error('Invalid bulk action.');
+  }
+  revalidatePath('/admin/messages');
+  revalidatePath('/admin');
+}

@@ -12,7 +12,10 @@ function toNull(s?: string): string | null {
   return !v ? null : v;
 }
 
-export async function createCertificationAction(prevState: { error: string | null }, formData: FormData) {
+export async function createCertificationAction(
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const raw = {
     name: formData.get('name'),
@@ -43,7 +46,11 @@ export async function createCertificationAction(prevState: { error: string | nul
   redirect('/admin/certifications');
 }
 
-export async function updateCertificationAction(id: string, prevState: { error: string | null }, formData: FormData) {
+export async function updateCertificationAction(
+  id: string,
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const raw = {
     name: formData.get('name'),
@@ -83,4 +90,42 @@ export async function deleteCertificationAction(id: string) {
   const { error } = await supabase.from('certifications').delete().eq('id', id);
   if (error) throw new Error(error.message);
   revalidatePath('/admin/certifications');
+}
+
+export async function bulkCertificationsAction(formData: FormData) {
+  await requireAdmin();
+  let ids: string[] = [];
+  try {
+    const arr = JSON.parse(String(formData.get('ids') ?? '[]'));
+    if (Array.isArray(arr)) {
+      ids = arr.filter((v): v is string => typeof v === 'string' && v.length > 0).slice(0, 100);
+    }
+  } catch {
+    ids = [];
+  }
+  if (ids.length === 0) return;
+  if (String(formData.get('op') ?? '') !== 'delete') throw new Error('Invalid bulk action.');
+  const supabase = await createClient();
+  const { error } = await supabase.from('certifications').delete().in('id', ids);
+  if (error) throw new Error(error.message);
+  revalidatePath('/admin/certifications');
+}
+
+/** Inline quick edit for name/issuer from the list table. */
+export async function quickUpdateCertificationAction(
+  id: string,
+  field: string,
+  value: string,
+): Promise<{ error: string | null }> {
+  await requireAdmin();
+  if (field !== 'name' && field !== 'issuer') return { error: 'Invalid field.' };
+  const clean = value.trim();
+  if (field === 'name' && !clean) return { error: 'Name is required.' };
+  if (clean.length > 200) return { error: 'Value is too long.' };
+  const supabase = await createClient();
+  const payload = field === 'name' ? { name: clean } : { issuer: clean === '' ? null : clean };
+  const { error } = await supabase.from('certifications').update(payload).eq('id', id);
+  if (error) return { error: error.message };
+  revalidatePath('/admin/certifications');
+  return { error: null };
 }

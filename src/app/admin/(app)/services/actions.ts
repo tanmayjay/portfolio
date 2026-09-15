@@ -49,7 +49,11 @@ export async function createServiceAction(prevState: { error: string | null }, f
   redirect('/admin/services');
 }
 
-export async function updateServiceAction(id: string, prevState: { error: string | null }, formData: FormData) {
+export async function updateServiceAction(
+  id: string,
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const title = String(formData.get('title') ?? '');
   const raw = {
@@ -96,4 +100,82 @@ export async function deleteServiceAction(id: string) {
   revalidatePath('/');
   revalidatePath('/services');
   revalidatePath('/admin/services');
+}
+
+function parseBulkIds(formData: FormData): string[] {
+  try {
+    const arr = JSON.parse(String(formData.get('ids') ?? '[]'));
+    return Array.isArray(arr)
+      ? arr.filter((v): v is string => typeof v === 'string' && v.length > 0).slice(0, 100)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function bulkServicesAction(formData: FormData) {
+  await requireAdmin();
+  const ids = parseBulkIds(formData);
+  const op = String(formData.get('op') ?? '');
+  if (ids.length === 0) return;
+  const supabase = await createClient();
+  if (op === 'delete') {
+    const { error } = await supabase.from('services').delete().in('id', ids);
+    if (error) throw new Error(error.message);
+  } else if (op === 'show' || op === 'hide') {
+    const { error } = await supabase
+      .from('services')
+      .update({ is_visible: op === 'show' })
+      .in('id', ids);
+    if (error) throw new Error(error.message);
+  } else if (op === 'featured' || op === 'unfeatured') {
+    const { error } = await supabase
+      .from('services')
+      .update({ is_featured: op === 'featured' })
+      .in('id', ids);
+    if (error) throw new Error(error.message);
+  } else {
+    throw new Error('Invalid bulk action.');
+  }
+  revalidatePath('/');
+  revalidatePath('/services');
+  revalidatePath('/admin/services');
+}
+
+/** Inline quick edit for title/slug/visible/featured from the list table. */
+export async function quickUpdateServiceAction(
+  id: string,
+  field: string,
+  value: string,
+): Promise<{ error: string | null }> {
+  await requireAdmin();
+  const supabase = await createClient();
+  if (field === 'title') {
+    const title = value.trim();
+    if (!title) return { error: 'Title is required.' };
+    if (title.length > 200) return { error: 'Title is too long.' };
+    const { error } = await supabase.from('services').update({ title }).eq('id', id);
+    if (error) return { error: error.message };
+  } else if (field === 'slug') {
+    const slug = value.trim();
+    if (slug.length > 80 || !/^[a-z0-9-]+$/.test(slug)) {
+      return { error: 'Slug must be lowercase alphanumeric with hyphens.' };
+    }
+    const { error } = await supabase.from('services').update({ slug }).eq('id', id);
+    if (error) return { error: error.message };
+  } else if (field === 'is_visible' || field === 'is_featured') {
+    if (value !== 'true' && value !== 'false') return { error: 'Invalid value.' };
+    const flag = value === 'true';
+    const { error } =
+      field === 'is_visible'
+        ? await supabase.from('services').update({ is_visible: flag }).eq('id', id)
+        : await supabase.from('services').update({ is_featured: flag }).eq('id', id);
+    if (error) return { error: error.message };
+  } else {
+    return { error: 'Invalid field.' };
+  }
+  revalidatePath('/');
+  revalidatePath('/services');
+  revalidatePath('/admin/services');
+  return { error: null };
 }

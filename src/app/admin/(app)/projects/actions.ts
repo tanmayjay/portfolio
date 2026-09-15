@@ -56,7 +56,11 @@ export async function createProjectAction(prevState: { error: string | null }, f
   redirect('/admin/projects');
 }
 
-export async function updateProjectAction(id: string, prevState: { error: string | null }, formData: FormData) {
+export async function updateProjectAction(
+  id: string,
+  prevState: { error: string | null },
+  formData: FormData,
+) {
   await requireAdmin();
   const title = String(formData.get('title') ?? '');
   const raw = {
@@ -78,7 +82,11 @@ export async function updateProjectAction(id: string, prevState: { error: string
   const d = parsed.data;
 
   const supabase = await createClient();
-  const { data: existing } = await supabase.from('projects').select('slug').eq('id', id).maybeSingle();
+  const { data: existing } = await supabase
+    .from('projects')
+    .select('slug')
+    .eq('id', id)
+    .maybeSingle();
   const { error } = await supabase
     .from('projects')
     .update({
@@ -115,4 +123,86 @@ export async function deleteProjectAction(id: string) {
   revalidatePath('/projects');
   if (data?.slug) revalidatePath(`/projects/${data.slug}`);
   revalidatePath('/admin/projects');
+}
+
+function parseBulkIds(formData: FormData): string[] {
+  try {
+    const arr = JSON.parse(String(formData.get('ids') ?? '[]'));
+    return Array.isArray(arr)
+      ? arr.filter((v): v is string => typeof v === 'string' && v.length > 0).slice(0, 100)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function bulkProjectsAction(formData: FormData) {
+  await requireAdmin();
+  const ids = parseBulkIds(formData);
+  const op = String(formData.get('op') ?? '');
+  if (ids.length === 0) return;
+  const supabase = await createClient();
+  if (op === 'delete') {
+    const { data } = await supabase.from('projects').select('slug').in('id', ids);
+    const { error } = await supabase.from('projects').delete().in('id', ids);
+    if (error) throw new Error(error.message);
+    for (const row of data ?? []) {
+      if (row.slug) revalidatePath(`/projects/${row.slug}`);
+    }
+  } else if (op === 'featured' || op === 'unfeatured') {
+    const { error } = await supabase
+      .from('projects')
+      .update({ is_featured: op === 'featured' })
+      .in('id', ids);
+    if (error) throw new Error(error.message);
+  } else {
+    throw new Error('Invalid bulk action.');
+  }
+  revalidatePath('/');
+  revalidatePath('/projects');
+  revalidatePath('/admin/projects');
+}
+
+/** Inline quick edit for title/slug/featured from the list table. */
+export async function quickUpdateProjectAction(
+  id: string,
+  field: string,
+  value: string,
+): Promise<{ error: string | null }> {
+  await requireAdmin();
+  const supabase = await createClient();
+  if (field === 'title') {
+    const title = value.trim();
+    if (!title) return { error: 'Title is required.' };
+    if (title.length > 200) return { error: 'Title is too long.' };
+    const { error } = await supabase.from('projects').update({ title }).eq('id', id);
+    if (error) return { error: error.message };
+  } else if (field === 'slug') {
+    const slug = value.trim();
+    if (slug.length > 80 || !/^[a-z0-9-]+$/.test(slug)) {
+      return { error: 'Slug must be lowercase alphanumeric with hyphens.' };
+    }
+    const { data: existing } = await supabase
+      .from('projects')
+      .select('slug')
+      .eq('id', id)
+      .maybeSingle();
+    const { error } = await supabase.from('projects').update({ slug }).eq('id', id);
+    if (error) return { error: error.message };
+    if (existing?.slug && existing.slug !== slug) revalidatePath(`/projects/${existing.slug}`);
+    revalidatePath(`/projects/${slug}`);
+  } else if (field === 'is_featured') {
+    if (value !== 'true' && value !== 'false') return { error: 'Invalid value.' };
+    const { error } = await supabase
+      .from('projects')
+      .update({ is_featured: value === 'true' })
+      .eq('id', id);
+    if (error) return { error: error.message };
+  } else {
+    return { error: 'Invalid field.' };
+  }
+  revalidatePath('/');
+  revalidatePath('/projects');
+  revalidatePath('/admin/projects');
+  return { error: null };
 }

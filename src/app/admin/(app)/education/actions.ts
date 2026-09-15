@@ -102,3 +102,43 @@ export async function deleteEducationAction(id: string) {
   revalidatePath('/');
   revalidatePath('/admin/education');
 }
+
+export async function bulkEducationAction(formData: FormData) {
+  await requireAdmin();
+  let ids: string[] = [];
+  try {
+    const arr = JSON.parse(String(formData.get('ids') ?? '[]'));
+    if (Array.isArray(arr)) {
+      ids = arr.filter((v): v is string => typeof v === 'string' && v.length > 0).slice(0, 100);
+    }
+  } catch {
+    ids = [];
+  }
+  if (ids.length === 0) return;
+  if (String(formData.get('op') ?? '') !== 'delete') throw new Error('Invalid bulk action.');
+  const supabase = await createClient();
+  const { error } = await supabase.from('education').delete().in('id', ids);
+  if (error) throw new Error(error.message);
+  revalidatePath('/');
+  revalidatePath('/admin/education');
+}
+
+/** Inline quick edit for institution/degree from the list table. */
+export async function quickUpdateEducationAction(
+  id: string,
+  field: string,
+  value: string,
+): Promise<{ error: string | null }> {
+  await requireAdmin();
+  if (field !== 'institution' && field !== 'degree') return { error: 'Invalid field.' };
+  const clean = value.trim();
+  if (!clean) return { error: 'Value is required.' };
+  if (clean.length > 200) return { error: 'Value is too long.' };
+  const supabase = await createClient();
+  const payload = field === 'institution' ? { institution: clean } : { degree: clean };
+  const { error } = await supabase.from('education').update(payload).eq('id', id);
+  if (error) return { error: error.message };
+  revalidatePath('/');
+  revalidatePath('/admin/education');
+  return { error: null };
+}
