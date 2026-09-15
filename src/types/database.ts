@@ -385,6 +385,39 @@ export type Database = {
           },
         ];
       };
+      integrations: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_connected: boolean;
+          provider: string;
+          settings: Json;
+          token_cipher: string | null;
+          updated_at: string;
+          username: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_connected?: boolean;
+          provider: string;
+          settings?: Json;
+          token_cipher?: string | null;
+          updated_at?: string;
+          username?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_connected?: boolean;
+          provider?: string;
+          settings?: Json;
+          token_cipher?: string | null;
+          updated_at?: string;
+          username?: string | null;
+        };
+        Relationships: [];
+      };
       navigation_items: {
         Row: {
           created_at: string;
@@ -1085,6 +1118,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      clear_integration_secret: {
+        Args: { p_provider: string };
+        Returns: undefined;
+      };
+      get_integration_secret: {
+        Args: { p_provider: string; p_key: string };
+        Returns: string;
+      };
+      set_integration_secret: {
+        Args: { p_provider: string; p_username: string; p_token: string; p_key: string };
+        Returns: undefined;
+      };
       post_upvote_counts: {
         Args: { pids: string[] };
         Returns: { post_id: string; upvotes: number }[];

@@ -122,6 +122,11 @@ const GROUPS: NavGroup[] = [
     label: 'Site',
     items: [
       {
+        label: 'Integrations',
+        href: '/admin/integrations',
+        icon: <Icon d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0V8zM12 17v5" />,
+      },
+      {
         label: 'Theme & menu',
         href: '/admin/theme',
         icon: (
