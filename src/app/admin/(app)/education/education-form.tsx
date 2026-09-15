@@ -111,6 +111,40 @@ export function EducationForm({
           />
         </div>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="gpa" className="mb-1 block text-xs text-text-faint">
+            CGPA / GPA
+          </label>
+          <Input
+            id="gpa"
+            name="gpa"
+            type="number"
+            inputMode="decimal"
+            step="0.01"
+            min={0}
+            max={10}
+            placeholder="e.g. 3.50"
+            defaultValue={education?.gpa != null ? String(education.gpa) : ''}
+          />
+        </div>
+        <div>
+          <label htmlFor="gpa_scale" className="mb-1 block text-xs text-text-faint">
+            Scale (out of)
+          </label>
+          <Input
+            id="gpa_scale"
+            name="gpa_scale"
+            type="number"
+            inputMode="decimal"
+            step="0.01"
+            min={0}
+            max={10}
+            placeholder="4 (default)"
+            defaultValue={education?.gpa_scale != null ? String(education.gpa_scale) : ''}
+          />
+        </div>
+      </div>
       <ImageField
         bucket="company-logos"
         pathPrefix="education"

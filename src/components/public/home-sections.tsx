@@ -562,10 +562,28 @@ function EducationSection({
                           {formatPeriod(edu.start_date, edu.end_date)}
                         </span>
                       </div>
-                      <div className="mt-1.5 text-[13.5px] text-[var(--accent-education)]">
-                        {edu.degree}
-                        {edu.field ? ` · ${edu.field}` : ''}
-                        {edu.location && <span className="text-text-faint"> · {edu.location}</span>}
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-[13.5px] text-[var(--accent-education)]">
+                          {edu.degree}
+                          {edu.field ? ` · ${edu.field}` : ''}
+                          {edu.location && <span className="text-text-faint"> · {edu.location}</span>}
+                        </div>
+                        {(() => {
+                          const gpa =
+                            (edu as unknown as { gpa?: number | null }).gpa ?? null;
+                          if (gpa == null) return null;
+                          const scale =
+                            (edu as unknown as { gpa_scale?: number | null }).gpa_scale ?? 4;
+                          const fmt = (n: number) => Number(n).toFixed(2);
+                          const fmtScale = Number.isInteger(scale)
+                            ? String(scale)
+                            : fmt(scale);
+                          return (
+                            <span className="inline-flex shrink-0 items-center rounded-full border border-[color-mix(in_srgb,var(--accent-education)_20%,var(--border))] bg-[color-mix(in_srgb,var(--accent-education)_10%,transparent)] px-2.5 py-1 font-mono text-[11px] tracking-wide text-[var(--accent-education)]">
+                              CGPA {fmt(gpa)} out of {fmtScale}
+                            </span>
+                          );
+                        })()}
                       </div>
 
                       {edu.description && (
@@ -581,7 +599,7 @@ function EducationSection({
                       )}
 
                       {(skillsById.get(edu.id)?.length ?? 0) > 0 && (
-                        <div className="mt-3.5 border-t border-border pt-3">
+                        <div className="mt-3.5 border-t border-border pt-2 [&>div]:!mt-2">
                           <EntitySkillPills skills={skillsById.get(edu.id) ?? []} />
                         </div>
                       )}

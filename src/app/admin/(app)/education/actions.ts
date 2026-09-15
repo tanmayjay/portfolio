@@ -58,11 +58,15 @@ export async function createEducationAction(
     institution_url: formData.get('institution_url'),
     logo_url: formData.get('logo_url'),
     display_order: formData.get('display_order'),
+    gpa: formData.get('gpa'),
+    gpa_scale: formData.get('gpa_scale'),
   };
   const parsed = educationSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const d = parsed.data;
   const supabase = await createClient();
+  const gpa = d.gpa ?? null;
+  const gpaScale = d.gpa_scale ?? (gpa != null ? 4 : null);
   const { data, error } = await supabase
     .from('education')
     .insert({
@@ -76,6 +80,8 @@ export async function createEducationAction(
       institution_url: toNull(d.institution_url),
       logo_url: toNull(d.logo_url),
       display_order: d.display_order,
+      gpa,
+      gpa_scale: gpaScale,
     })
     .select('id')
     .single();
@@ -104,11 +110,15 @@ export async function updateEducationAction(
     institution_url: formData.get('institution_url'),
     logo_url: formData.get('logo_url'),
     display_order: formData.get('display_order'),
+    gpa: formData.get('gpa'),
+    gpa_scale: formData.get('gpa_scale'),
   };
   const parsed = educationSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const d = parsed.data;
   const supabase = await createClient();
+  const gpa = d.gpa ?? null;
+  const gpaScale = d.gpa_scale ?? (gpa != null ? 4 : null);
   const { error } = await supabase
     .from('education')
     .update({
@@ -122,6 +132,8 @@ export async function updateEducationAction(
       institution_url: toNull(d.institution_url),
       logo_url: toNull(d.logo_url),
       display_order: d.display_order,
+      gpa,
+      gpa_scale: gpaScale,
     })
     .eq('id', id);
   if (error) return { error: error.message };

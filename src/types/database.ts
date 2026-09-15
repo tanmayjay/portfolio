@@ -171,6 +171,8 @@ export type Database = {
           display_order: number;
           end_date: string | null;
           field: string | null;
+          gpa: number | null;
+          gpa_scale: number | null;
           id: string;
           institution: string;
           institution_url: string | null;
@@ -186,6 +188,8 @@ export type Database = {
           display_order?: number;
           end_date?: string | null;
           field?: string | null;
+          gpa?: number | null;
+          gpa_scale?: number | null;
           id?: string;
           institution: string;
           institution_url?: string | null;
@@ -201,6 +205,8 @@ export type Database = {
           display_order?: number;
           end_date?: string | null;
           field?: string | null;
+          gpa?: number | null;
+          gpa_scale?: number | null;
           id?: string;
           institution?: string;
           institution_url?: string | null;
