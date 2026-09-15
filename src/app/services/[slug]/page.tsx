@@ -69,7 +69,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
         />
       )}
       {service.description && (
-        <div className="prose prose-invert mt-8 max-w-none text-text-dim">
+        <div className="prose mt-8 max-w-none text-text-dim">
           <p className="whitespace-pre-wrap leading-7">{service.description}</p>
         </div>
       )}

@@ -77,7 +77,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         />
       )}
       {project.description && (
-        <div className="prose prose-invert mt-8 max-w-none text-text-dim">
+        <div className="prose mt-8 max-w-none text-text-dim">
           <p className="whitespace-pre-wrap leading-7">{project.description}</p>
         </div>
       )}

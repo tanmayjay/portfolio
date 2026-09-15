@@ -45,7 +45,7 @@ export function MarkdownEditor({
           className="rounded-none border-0 bg-transparent font-mono text-[13px]"
         />
       ) : (
-        <div className="prose prose-invert max-w-none p-5 text-[14px] leading-7 text-text-dim">
+        <div className="prose max-w-none p-5 text-[14px] leading-7 text-text-dim">
           {value.trim() ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
               {value}

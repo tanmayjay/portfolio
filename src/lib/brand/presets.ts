@@ -1,0 +1,120 @@
+export type ThemeArea = 'frontend' | 'admin';
+export type PresetKey = 'dark' | 'light' | 'midnight';
+
+export interface ThemeTokens {
+  bg_base: string;
+  bg: string;
+  bg_raised: string;
+  bg_card: string;
+  border: string;
+  text: string;
+  text_dim: string;
+  text_muted: string;
+  text_faint: string;
+  accent_about: string;
+  accent_experience: string;
+  accent_services: string;
+  accent_products: string;
+  accent_blog: string;
+  cta_green: string;
+}
+
+export const THEME_PRESETS: Record<
+  PresetKey,
+  { label: string; blurb: string; scheme: 'dark' | 'light'; tokens: ThemeTokens }
+> = {
+  dark: {
+    label: 'Dark',
+    blurb: 'The default — near-black surfaces, warm ink, green CTAs.',
+    scheme: 'dark',
+    tokens: {
+      bg_base: '#121214',
+      bg: '#121214',
+      bg_raised: '#17171a',
+      bg_card: '#1b1b1e',
+      border: '#232326',
+      text: '#f4f2ec',
+      text_dim: '#e5e3dd',
+      text_muted: '#a9a7a0',
+      text_faint: '#6f6d68',
+      accent_about: '#7d9c8a',
+      accent_experience: '#e0a458',
+      accent_services: '#6c8ee0',
+      accent_products: '#c97fd1',
+      accent_blog: '#5fb8c9',
+      cta_green: '#3ecf76',
+    },
+  },
+  light: {
+    label: 'Light',
+    blurb: 'Warm paper surfaces with darkened accents for contrast.',
+    scheme: 'light',
+    tokens: {
+      bg_base: '#f7f6f2',
+      bg: '#f7f6f2',
+      bg_raised: '#ffffff',
+      bg_card: '#ffffff',
+      border: '#e4e1d6',
+      text: '#1a1917',
+      text_dim: '#2e2c28',
+      text_muted: '#5f5c56',
+      text_faint: '#8a877f',
+      accent_about: '#2e7d52',
+      accent_experience: '#a3540a',
+      accent_services: '#2f4fc0',
+      accent_products: '#8b3aa8',
+      accent_blog: '#0e7490',
+      cta_green: '#22a355',
+    },
+  },
+  midnight: {
+    label: 'Midnight',
+    blurb: 'Deep blue-black with cool ink and the same green CTAs.',
+    scheme: 'dark',
+    tokens: {
+      bg_base: '#0a0f1e',
+      bg: '#0a0f1e',
+      bg_raised: '#0e1526',
+      bg_card: '#111a30',
+      border: '#1e2a45',
+      text: '#e8ecf5',
+      text_dim: '#d4dae8',
+      text_muted: '#9aa3b8',
+      text_faint: '#5f6b85',
+      accent_about: '#6ea8d8',
+      accent_experience: '#e0a458',
+      accent_services: '#7d9bf0',
+      accent_products: '#c97fd1',
+      accent_blog: '#5fb8c9',
+      cta_green: '#3ecf76',
+    },
+  },
+};
+
+export function isPresetKey(v: string): v is PresetKey {
+  return v === 'dark' || v === 'light' || v === 'midnight';
+}
+
+/** Map a theme row onto the CSS custom properties consumed by the UI. */
+export function tokensToVars(tokens: Partial<ThemeTokens>): Record<string, string> {
+  // --green follows the CTA so accents stay readable on light themes too.
+  const t = { ...THEME_PRESETS.dark.tokens, ...tokens };
+  return {
+    '--bg-base': t.bg_base,
+    '--bg': t.bg,
+    '--bg-raised': t.bg_raised,
+    '--bg-card': t.bg_card,
+    '--border': t.border,
+    '--text': t.text,
+    '--text-dim': t.text_dim,
+    '--text-muted': t.text_muted,
+    '--text-faint': t.text_faint,
+    '--accent-about': t.accent_about,
+    '--accent-experience': t.accent_experience,
+    '--accent-services': t.accent_services,
+    '--accent-products': t.accent_products,
+    '--accent-blog': t.accent_blog,
+    '--cta-green': t.cta_green,
+    '--green': t.cta_green,
+  };
+}

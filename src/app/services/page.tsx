@@ -51,9 +51,7 @@ export default async function ServicesPage() {
             </Link>
             <div className="flex flex-1 flex-col p-6">
               <Link href={`/services/${s.slug}`} className="block">
-                <h2 className="font-display text-[16.5px] leading-tight text-text transition-colors group-hover:text-white">
-                  {s.title}
-                </h2>
+                <h2 className="font-display text-[16.5px] leading-tight text-text">{s.title}</h2>
               </Link>
               {s.description && (
                 <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-[13.5px] leading-6 text-text-muted">

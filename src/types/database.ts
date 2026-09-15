@@ -986,9 +986,18 @@ export type Database = {
           accent_experience: string;
           accent_products: string;
           accent_services: string;
+          area: string;
+          bg: string;
           bg_base: string;
+          bg_card: string;
+          bg_raised: string;
+          border: string;
           cta_green: string;
           id: string;
+          text: string;
+          text_dim: string;
+          text_faint: string;
+          text_muted: string;
           updated_at: string;
         };
         Insert: {
@@ -997,9 +1006,18 @@ export type Database = {
           accent_experience?: string;
           accent_products?: string;
           accent_services?: string;
+          area?: string;
+          bg?: string;
           bg_base?: string;
+          bg_card?: string;
+          bg_raised?: string;
+          border?: string;
           cta_green?: string;
           id?: string;
+          text?: string;
+          text_dim?: string;
+          text_faint?: string;
+          text_muted?: string;
           updated_at?: string;
         };
         Update: {
@@ -1008,9 +1026,18 @@ export type Database = {
           accent_experience?: string;
           accent_products?: string;
           accent_services?: string;
+          area?: string;
+          bg?: string;
           bg_base?: string;
+          bg_card?: string;
+          bg_raised?: string;
+          border?: string;
           cta_green?: string;
           id?: string;
+          text?: string;
+          text_dim?: string;
+          text_faint?: string;
+          text_muted?: string;
           updated_at?: string;
         };
         Relationships: [];

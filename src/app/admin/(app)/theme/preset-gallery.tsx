@@ -1,0 +1,154 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { THEME_PRESETS, type PresetKey } from '@/lib/brand/presets';
+
+type Scope = 'both' | 'frontend' | 'admin';
+
+const SCOPES: { value: Scope; label: string; hint: string }[] = [
+  { value: 'both', label: 'Both', hint: 'Admin + frontend' },
+  { value: 'frontend', label: 'Frontend', hint: 'Public site only' },
+  { value: 'admin', label: 'Admin', hint: 'Dashboard only' },
+];
+
+function Swatches({ preset }: { preset: PresetKey }) {
+  const t = THEME_PRESETS[preset].tokens;
+  const colors = [t.bg, t.bg_card, t.border, t.text, t.accent_services, t.cta_green];
+  return (
+    <span className="flex items-center gap-1" aria-hidden="true">
+      {colors.map((c) => (
+        <span
+          key={c}
+          className="h-5 w-5 rounded-full border border-border"
+          style={{ backgroundColor: c }}
+        />
+      ))}
+    </span>
+  );
+}
+
+export function PresetGallery({
+  onApply,
+}: {
+  onApply: (preset: string, scope: string) => Promise<{ error: string | null }>;
+}) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [picked, setPicked] = useState<PresetKey | null>(null);
+  const [scope, setScope] = useState<Scope>('both');
+  const [error, setError] = useState<string | null>(null);
+
+  const confirm = () => {
+    if (!picked) return;
+    startTransition(async () => {
+      const { error: applyError } = await onApply(picked, scope);
+      if (applyError) {
+        setError(applyError);
+        return;
+      }
+      setError(null);
+      setPicked(null);
+      router.refresh();
+    });
+  };
+
+  return (
+    <>
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        {(Object.keys(THEME_PRESETS) as PresetKey[]).map((key) => (
+          <div
+            key={key}
+            className="rounded-[10px] border border-border bg-bg-card p-5 transition-colors hover:border-text-faint"
+          >
+            <div className="font-display text-[16px] text-text">{THEME_PRESETS[key].label}</div>
+            <p className="mt-1 min-h-[40px] text-[13px] leading-5 text-text-muted">
+              {THEME_PRESETS[key].blurb}
+            </p>
+            <div className="mt-3">
+              <Swatches preset={key} />
+            </div>
+            <Button
+              type="button"
+              variant="subtle"
+              size="sm"
+              className="mt-4"
+              onClick={() => {
+                setError(null);
+                setScope('both');
+                setPicked(key);
+              }}
+            >
+              Apply {THEME_PRESETS[key].label}…
+            </Button>
+          </div>
+        ))}
+      </div>
+
+      {picked && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4"
+          onClick={() => setPicked(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-label={`Apply ${THEME_PRESETS[picked].label} theme`}
+            className="w-full max-w-sm rounded-[10px] border border-border bg-bg-card p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="font-display text-[16px] text-text">
+              Apply {THEME_PRESETS[picked].label} to…
+            </h2>
+            <div className="mt-4 space-y-2">
+              {SCOPES.map((s) => (
+                <label
+                  key={s.value}
+                  className={`flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors ${
+                    scope === s.value
+                      ? 'border-green/50 bg-green/[0.07] text-text'
+                      : 'border-border text-text-muted hover:border-text-faint'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="preset-scope"
+                    value={s.value}
+                    checked={scope === s.value}
+                    onChange={() => setScope(s.value)}
+                    className="h-4 w-4 accent-green"
+                  />
+                  <span className="font-medium">{s.label}</span>
+                  <span className="ml-auto font-mono text-xs text-text-faint">{s.hint}</span>
+                </label>
+              ))}
+            </div>
+            {error && (
+              <p
+                role="alert"
+                className="mt-3 rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-[13px] text-[#e0a458]"
+              >
+                {error}
+              </p>
+            )}
+            <div className="mt-6 flex justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setPicked(null)}
+                disabled={isPending}
+              >
+                Cancel
+              </Button>
+              <Button variant="primary" size="sm" onClick={confirm} disabled={isPending}>
+                {isPending ? 'Applying…' : 'Apply theme'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

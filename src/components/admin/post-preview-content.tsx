@@ -162,7 +162,7 @@ export function PostPreviewContent({ post, id }: { post: PreviewPost; id: string
             className="mt-6 max-h-[340px] w-full rounded-xl object-cover"
           />
         )}
-        <div className="prose prose-invert mt-8 max-w-none text-text-dim">{article}</div>
+        <div className="prose mt-8 max-w-none text-text-dim">{article}</div>
       </div>
     </>
   );

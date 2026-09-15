@@ -97,24 +97,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Fetch theme + nav for CSS vars — fail silently so layout never blocks.
+  // Frontend theme vars — fail silently so layout never blocks.
   let themeVars: Record<string, string> | undefined;
   try {
+    const { tokensToVars } = await import('@/lib/brand/presets');
     const supabase = createStaticClient();
-    const { data } = await supabase.from('theme_settings').select('*').limit(1).maybeSingle();
+    const { data } = await supabase
+      .from('theme_settings')
+      .select('*')
+      .eq('area', 'frontend')
+      .maybeSingle();
     if (data) {
       // Validate CTA stays green; fallback to token default if invalid.
       const { assertGreenHue } = await import('@/lib/utils/colors');
-      const cta = assertGreenHue(data.cta_green ?? '#3ecf76', '#3ecf76');
-      themeVars = {
-        '--bg-base': data.bg_base ?? '#121214',
-        '--accent-about': data.accent_about ?? '#7d9c8a',
-        '--accent-experience': data.accent_experience ?? '#e0a458',
-        '--accent-services': data.accent_services ?? '#6c8ee0',
-        '--accent-products': data.accent_products ?? '#c97fd1',
-        '--accent-blog': data.accent_blog ?? '#5fb8c9',
-        '--cta-green': cta,
-      };
+      themeVars = tokensToVars({
+        ...data,
+        cta_green: assertGreenHue(data.cta_green ?? '#3ecf76', '#3ecf76'),
+      });
     }
   } catch {}
 

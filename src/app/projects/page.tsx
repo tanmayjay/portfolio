@@ -56,9 +56,7 @@ export default async function ProjectsPage() {
               </Link>
               <div className="flex flex-1 flex-col p-5">
                 <Link href={`/projects/${p.slug}`} className="block">
-                  <div className="font-display text-[16px] leading-tight text-text transition-colors group-hover:text-white">
-                    {p.title}
-                  </div>
+                  <div className="font-display text-[16px] leading-tight text-text">{p.title}</div>
                 </Link>
                 {via && <div className="mt-1 font-mono text-[11px] text-text-faint">via {via}</div>}
                 {p.short_description && (

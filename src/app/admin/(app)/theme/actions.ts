@@ -8,11 +8,32 @@ import { createClient } from '@/lib/supabase/server';
 import { isGreenHue } from '@/lib/utils/colors';
 import { themeSchema } from '@/lib/validation/theme';
 import { navigationSchema } from '@/lib/validation/navigation';
+import { THEME_PRESETS, isPresetKey, type ThemeArea } from '@/lib/brand/presets';
+
+function isArea(v: unknown): v is ThemeArea {
+  return v === 'frontend' || v === 'admin';
+}
+
+function revalidateThemes() {
+  revalidatePath('/', 'layout');
+  revalidatePath('/admin', 'layout');
+  revalidatePath('/admin/theme');
+}
 
 export async function updateThemeAction(prevState: { error: string | null }, formData: FormData) {
   await requireAdmin();
+  const area = formData.get('area');
+  if (!isArea(area)) return { error: 'Invalid theme area.' };
   const raw = {
     bg_base: formData.get('bg_base'),
+    bg: formData.get('bg'),
+    bg_raised: formData.get('bg_raised'),
+    bg_card: formData.get('bg_card'),
+    border: formData.get('border'),
+    text: formData.get('text'),
+    text_dim: formData.get('text_dim'),
+    text_muted: formData.get('text_muted'),
+    text_faint: formData.get('text_faint'),
     accent_about: formData.get('accent_about'),
     accent_experience: formData.get('accent_experience'),
     accent_services: formData.get('accent_services'),
@@ -27,21 +48,36 @@ export async function updateThemeAction(prevState: { error: string | null }, for
   const { data: existing } = await supabase
     .from('theme_settings')
     .select('id')
-    .limit(1)
+    .eq('area', area)
     .maybeSingle();
   if (existing) {
-    const { error } = await supabase
-      .from('theme_settings')
-      .update(parsed.data)
-      .eq('id', existing.id);
+    const { error } = await supabase.from('theme_settings').update(parsed.data).eq('id', existing.id);
     if (error) return { error: error.message };
   } else {
-    const { error } = await supabase.from('theme_settings').insert(parsed.data);
+    const { error } = await supabase.from('theme_settings').insert({ ...parsed.data, area });
     if (error) return { error: error.message };
   }
-  revalidatePath('/');
-  revalidatePath('/admin/theme');
+  revalidateThemes();
   redirect('/admin/theme');
+}
+
+export async function applyThemePresetAction(
+  preset: string,
+  scope: string,
+): Promise<{ error: string | null }> {
+  await requireAdmin();
+  if (!isPresetKey(preset)) return { error: 'Unknown preset.' };
+  if (scope !== 'both' && !isArea(scope)) return { error: 'Invalid scope.' };
+  const areas: ThemeArea[] = scope === 'both' ? ['frontend', 'admin'] : [scope];
+  const supabase = await createClient();
+  for (const area of areas) {
+    const { error } = await supabase
+      .from('theme_settings')
+      .upsert({ ...THEME_PRESETS[preset].tokens, area }, { onConflict: 'area' });
+    if (error) return { error: error.message };
+  }
+  revalidateThemes();
+  return { error: null };
 }
 
 export async function createNavigationAction(

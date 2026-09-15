@@ -51,7 +51,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   } catch {}
 
   return (
-    <div className="flex h-screen h-[100dvh] overflow-hidden bg-[#121214]">
+    <div className="flex h-screen h-[100dvh] overflow-hidden bg-[var(--bg)]">
       <Sidebar siteName={siteName} nickname={nickname} unreadMessages={unreadMessages} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar email={user.email ?? ''} env={env} nickname={nickname} displayName={displayName} />

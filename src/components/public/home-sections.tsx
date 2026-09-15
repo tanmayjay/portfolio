@@ -167,7 +167,7 @@ function SkillPill({
         {skill.name}
       </span>
       {hasMeta && (
-        <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-[260px] -translate-x-1/2 rounded-lg border border-border bg-[#0e0e11] p-3 text-left shadow-xl group-hover:block group-focus-within:block">
+        <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-[260px] -translate-x-1/2 rounded-lg border border-border bg-bg-card p-3 text-left shadow-xl group-hover:block group-focus-within:block">
           <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-text-faint">
             <SkillIcon icon={skill.icon} name={skill.name} />
             {categoryLabel}
@@ -190,7 +190,7 @@ function SkillPill({
             </span>
           ) : null}
           <span
-            className="absolute left-1/2 top-full h-2 w-2 -translate-x-1/2 -translate-y-1 rotate-45 border-b border-r border-border bg-[#0e0e11]"
+            className="absolute left-1/2 top-full h-2 w-2 -translate-x-1/2 -translate-y-1 rotate-45 border-b border-r border-border bg-bg-card"
             aria-hidden
           />
         </span>
@@ -369,7 +369,7 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
                   </Link>
                   <div className="flex flex-1 flex-col p-5">
                     <Link href={`/projects/${p.slug}`} className="block">
-                      <div className="font-display text-[16px] leading-tight text-text transition-colors group-hover:text-white">
+                      <div className="font-display text-[16px] leading-tight text-text">
                         {p.title}
                       </div>
                     </Link>
@@ -601,7 +601,7 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
                 </Link>
                 <div className="flex flex-1 flex-col p-6">
                   <Link href={`/services/${s.slug}`} className="block">
-                    <h3 className="font-display text-[16.5px] leading-tight text-text transition-colors group-hover:text-white">
+                    <h3 className="font-display text-[16.5px] leading-tight text-text">
                       {s.title}
                     </h3>
                   </Link>

@@ -4,6 +4,7 @@ import { AdminPageHeader } from '@/components/admin/page-header';
 import { DeleteButton } from '@/components/admin/delete-button';
 
 import {
+  applyThemePresetAction,
   createNavigationAction,
   deleteNavigationAction,
   reorderNavigationAction,
@@ -11,26 +12,47 @@ import {
   updateThemeAction,
 } from './actions';
 import { ThemeForm } from './theme-form';
+import { PresetGallery } from './preset-gallery';
 import { NavigationForm } from './navigation-form';
 import { NavigationList } from '@/components/admin/navigation-list';
 
 export default async function ThemeAdminPage() {
   await requireAdmin();
   const supabase = await createClient();
-  const [{ data: theme }, { data: navItems }] = await Promise.all([
-    supabase.from('theme_settings').select('*').maybeSingle(),
+  const [{ data: themes }, { data: navItems }] = await Promise.all([
+    supabase.from('theme_settings').select('*'),
     supabase.from('navigation_items').select('*').order('display_order'),
   ]);
+  const frontendTheme = (themes ?? []).find((t) => t.area === 'frontend') ?? null;
+  const adminTheme = (themes ?? []).find((t) => t.area === 'admin') ?? null;
   const items = navItems ?? [];
 
   return (
     <div className="space-y-10">
       <div>
         <AdminPageHeader
-          title="Theme"
-          description="Section accents + CTA green (locked to green hue 95-170)"
+          title="Presets"
+          description="Curated themes — apply to both areas, or just one"
         />
-        <ThemeForm theme={theme as Record<string, string> | null} action={updateThemeAction} />
+        <PresetGallery onApply={applyThemePresetAction} />
+      </div>
+
+      <div>
+        <AdminPageHeader title="Frontend theme" description="Public site colors" />
+        <ThemeForm
+          area="frontend"
+          theme={frontendTheme as Record<string, string> | null}
+          action={updateThemeAction}
+        />
+      </div>
+
+      <div>
+        <AdminPageHeader title="Admin theme" description="Dashboard colors" />
+        <ThemeForm
+          area="admin"
+          theme={adminTheme as Record<string, string> | null}
+          action={updateThemeAction}
+        />
       </div>
 
       <div>

@@ -181,7 +181,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             className="mx-auto mt-8 max-h-[340px] w-full max-w-[720px] rounded-xl object-cover"
           />
         )}
-        <article className="prose prose-invert mx-auto mt-8 max-w-[680px] leading-7 text-text-dim">
+        <article className="prose mx-auto mt-8 max-w-[680px] leading-7 text-text-dim">
           {post.content ? (
             (() => {
               const raw = post.content.trim();
