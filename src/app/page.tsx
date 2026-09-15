@@ -552,7 +552,7 @@ export default async function Home() {
             <div className="relative">
               <div className="font-mono text-[12px] text-green">$ open ./contact</div>
               <h2 className="mx-auto mt-3 max-w-[520px] text-[30px]">
-                Have something worth building?
+                Have something worth building — or just want to say hi?
               </h2>
               <p className="mx-auto mt-3 max-w-md text-text-muted">
                 I take on a small number of consulting engagements each quarter.

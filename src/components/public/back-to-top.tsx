@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react';
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
   const [reduced] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
 
   useEffect(() => {
@@ -28,15 +30,17 @@ export function BackToTop() {
       aria-label="Back to top"
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
-      className={`group fixed bottom-6 right-6 z-40 flex cursor-pointer items-center gap-2 rounded-full border border-border bg-bg-raised/90 px-3.5 py-2 font-mono text-xs tracking-wide text-text-muted shadow-lg backdrop-blur transition-all duration-300 hover:border-green/40 hover:text-text hover:shadow-green/10 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green ${visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
-      style={{ boxShadow: visible ? '0 8px 24px rgba(0,0,0,0.4)' : undefined }}
+      className={`group fixed bottom-6 right-6 z-40 flex cursor-pointer items-center gap-2 rounded-full border border-border/60 bg-[var(--bg-base, #121214)]/70 px-3.5 py-2 font-mono text-xs tracking-wide text-text-muted shadow-lg backdrop-blur-md transition-all duration-300 hover:border-green/40 hover:text-text hover:shadow-green/10 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green ${visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
+      style={{ boxShadow: visible ? '0 8px 24px rgba(0,0,0,0.35)' : undefined }}
     >
       {/* prompt */}
       <span className="text-text-faint group-hover:text-green transition-colors" aria-hidden>
         $
       </span>
       <span className="hidden sm:inline">top</span>
-      <span className="hidden sm:inline text-text-faint group-hover:text-green transition-colors">--back</span>
+      <span className="hidden sm:inline text-text-faint group-hover:text-green transition-colors">
+        --back
+      </span>
       {/* arrow */}
       <span
         className={`inline-flex h-5 w-5 items-center justify-center rounded-full bg-green text-green-ink text-[11px] leading-none transition-transform ${reduced ? '' : 'group-hover:-translate-y-0.5'}`}
