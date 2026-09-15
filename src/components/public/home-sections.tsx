@@ -248,7 +248,6 @@ function AboutSection({
               <div className="mt-3 flex flex-wrap gap-2">
                 {skills
                   .filter((s) => s.is_featured)
-                  .slice(0, 12)
                   .map((skill) => (
                     <span
                       key={skill.id}
