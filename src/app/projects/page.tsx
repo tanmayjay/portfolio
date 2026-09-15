@@ -38,9 +38,17 @@ export default async function ProjectsPage() {
           return (
             <div
               key={p.id}
-              className="group flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card transition-colors hover:border-text-faint"
+              className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_18%,var(--border))]"
             >
-              <Link href={`/projects/${p.slug}`} className="block">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                style={{
+                  background:
+                    'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 7%, transparent), transparent 55%)',
+                }}
+              />
+              <Link href={`/projects/${p.slug}`} className="relative block">
                 {p.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -54,7 +62,7 @@ export default async function ProjectsPage() {
                   <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
                 )}
               </Link>
-              <div className="flex flex-1 flex-col p-5">
+              <div className="relative flex flex-1 flex-col p-5">
                 <Link href={`/projects/${p.slug}`} className="block">
                   <div className="font-display text-[16px] leading-tight text-text">{p.title}</div>
                 </Link>

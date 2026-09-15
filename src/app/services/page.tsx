@@ -32,10 +32,18 @@ export default async function ServicesPage() {
         {services.map((s) => (
           <div
             key={s.id}
-            className="group flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card transition-colors hover:border-text-faint"
+            className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-services)_18%,var(--border))]"
             style={{ borderTop: '2px solid var(--accent-services)' }}
           >
-            <Link href={`/services/${s.slug}`} className="block">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-services) 7%, transparent), transparent 55%)',
+              }}
+            />
+            <Link href={`/services/${s.slug}`} className="relative block">
               {s.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -49,7 +57,7 @@ export default async function ServicesPage() {
                 <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(108,142,224,0.18)] to-bg-raised" />
               )}
             </Link>
-            <div className="flex flex-1 flex-col p-6">
+            <div className="relative flex flex-1 flex-col p-6">
               <Link href={`/services/${s.slug}`} className="block">
                 <h2 className="font-display text-[16.5px] leading-tight text-text">{s.title}</h2>
               </Link>

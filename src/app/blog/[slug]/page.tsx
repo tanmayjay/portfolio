@@ -301,9 +301,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 <Link
                   key={r.slug}
                   href={`/blog/${r.slug}`}
-                  className="rounded-[10px] border border-border bg-bg-card p-4 hover:border-text-faint"
+                  className="group relative overflow-hidden rounded-[10px] border border-border bg-bg-card p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
                 >
-                  <div className="font-display text-sm text-text line-clamp-2">{r.title}</div>
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{
+                      background:
+                        'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
+                    }}
+                  />
+                  <div className="relative font-display text-sm text-text line-clamp-2">{r.title}</div>
                 </Link>
               ))}
             </div>

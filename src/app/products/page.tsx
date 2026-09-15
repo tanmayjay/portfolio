@@ -33,8 +33,16 @@ export default async function ProductsPage() {
           <Link
             key={p.id}
             href={`/products/${p.slug}`}
-            className="rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
+            className="group relative overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-products)_18%,var(--border))]"
           >
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-products) 7%, transparent), transparent 55%)',
+              }}
+            />
             {p.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -47,7 +55,7 @@ export default async function ProductsPage() {
             ) : (
               <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(201,127,209,0.18)] to-bg-raised" />
             )}
-            <div className="p-5">
+            <div className="relative p-5">
               <div className="font-mono text-[10.5px] text-[var(--accent-products)]">
                 {p.status.toUpperCase()}
               </div>

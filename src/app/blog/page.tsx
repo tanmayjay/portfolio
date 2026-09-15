@@ -89,8 +89,16 @@ export default async function BlogPage({
           <Link
             key={post.id}
             href={`/blog/${post.slug}`}
-            className="overflow-hidden rounded-[10px] border border-border bg-bg-card hover:border-text-faint transition-colors"
+            className="group relative overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
           >
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
+              }}
+            />
             {post.featured_image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -103,7 +111,7 @@ export default async function BlogPage({
             ) : (
               <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
             )}
-            <div className="p-5">
+            <div className="relative p-5">
               <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
                 {post.title}
               </div>
