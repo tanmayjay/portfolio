@@ -351,48 +351,83 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
         </div>
         {projects.length > 0 ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((p) => (
-              <Link
-                key={p.id}
-                href={`/projects/${p.slug}`}
-                className="group rounded-[10px] border border-border bg-bg-card overflow-hidden hover:border-text-faint transition-colors"
-              >
-                {p.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={p.image_url}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[140px] w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
-                )}
-                <div className="p-5">
-                  <div className="font-display text-[16px] text-text group-hover:text-white transition-colors">
-                    {p.title}
-                  </div>
-                  {p.short_description && (
-                    <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">
-                      {p.short_description}
-                    </div>
-                  )}
-                  <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-mono text-text-faint">
-                    {p.github_url && <span>GitHub →</span>}
-                    {p.live_url && <span>Live →</span>}
-                    {(p as unknown as { project_url?: string | null }).project_url && (
-                      <span>Link →</span>
+            {projects.map((p) => {
+              const pUrl = (p as unknown as { project_url?: string | null }).project_url?.trim();
+              const via = (
+                p as unknown as { associated_with?: string | null }
+              ).associated_with?.trim();
+              const hasLinks = !!p.github_url?.trim() || !!p.live_url?.trim() || !!pUrl;
+              return (
+                <div
+                  key={p.id}
+                  className="group flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card transition-colors hover:border-text-faint"
+                >
+                  <Link href={`/projects/${p.slug}`} className="block">
+                    {p.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={p.image_url}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-[140px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
+                    )}
+                  </Link>
+                  <div className="flex flex-1 flex-col p-5">
+                    <Link href={`/projects/${p.slug}`} className="block">
+                      <div className="font-display text-[16px] leading-tight text-text transition-colors group-hover:text-white">
+                        {p.title}
+                      </div>
+                    </Link>
+                    {via && (
+                      <div className="mt-1 font-mono text-[11px] text-text-faint">via {via}</div>
+                    )}
+                    {p.short_description && (
+                      <p className="mt-2 line-clamp-2 text-[13.5px] leading-6 text-text-muted">
+                        {p.short_description}
+                      </p>
+                    )}
+                    {hasLinks && (
+                      <div className="mt-auto flex flex-wrap gap-3 border-t border-border pt-4 text-[12px] font-mono">
+                        {p.github_url?.trim() && (
+                          <a
+                            href={p.github_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
+                          >
+                            GitHub <span aria-hidden>↗</span>
+                          </a>
+                        )}
+                        {p.live_url?.trim() && (
+                          <a
+                            href={p.live_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
+                          >
+                            Live <span aria-hidden>↗</span>
+                          </a>
+                        )}
+                        {pUrl && (
+                          <a
+                            href={pUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
+                          >
+                            Link <span aria-hidden>↗</span>
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
-                  {(p as unknown as { associated_with?: string | null }).associated_with && (
-                    <div className="mt-2 text-xs text-text-faint">
-                      via {(p as unknown as { associated_with?: string }).associated_with}
-                    </div>
-                  )}
                 </div>
-              </Link>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <AdminHint text="Projects will appear here once added." href="/admin/projects" />
