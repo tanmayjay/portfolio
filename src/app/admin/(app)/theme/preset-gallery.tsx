@@ -62,6 +62,7 @@ export function PresetGallery({
       setError(null);
       setResult(applied ?? null);
       router.refresh();
+      close();
     });
   };
 
