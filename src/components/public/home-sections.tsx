@@ -226,10 +226,18 @@ function AboutSection({
             <h2 className="text-[28px] leading-tight">
               {profile?.about_heading?.trim() || 'Backend-leaning, but I ship the whole stack.'}
             </h2>
-            <p className="mt-4 max-w-[520px] text-text-muted leading-7">
-              {profile?.bio ??
-                'Currently Senior Software Engineer at Awesome Motive (OptinMonster & WPForms). Previously Tech Lead for WP ERP — an HRM, CRM & Accounting ERP powering 10k+ businesses.'}
-            </p>
+            <div className="mt-4 max-w-[520px] space-y-4 text-text-muted leading-7">
+              {(
+                profile?.bio ??
+                'Currently Senior Software Engineer at Awesome Motive (OptinMonster & WPForms). Previously Tech Lead for WP ERP — an HRM, CRM & Accounting ERP powering 10k+ businesses.'
+              )
+                .split(/\n\s*\n/)
+                .map((para, i) => (
+                  <p key={i} className="whitespace-pre-wrap">
+                    {para.trim()}
+                  </p>
+                ))}
+            </div>
             {profile?.location && (
               <p className="mt-3 text-[13px] text-text-faint">{profile.location}</p>
             )}
