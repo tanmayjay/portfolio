@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { getEducation } from '@/lib/data/education';
 import { getExperiences } from '@/lib/data/experiences';
 import { getNavigationItems } from '@/lib/data/navigation';
+import { getSkillCategories } from '@/lib/data/skill-categories';
 import { getSkillsForEntities } from '@/lib/data/entity-skills';
 import type { Post } from '@/lib/data/posts';
 import { getProfile } from '@/lib/data/profile';
@@ -43,24 +44,26 @@ export default async function Home() {
   } catch {}
 
   // Skills attached to individual entries (never blocks the page).
-  const [experienceSkills, educationSkills, projectSkills, serviceSkills] = await Promise.all([
-    getSkillsForEntities(
-      'experience',
-      experiences.map((e) => e.id),
-    ),
-    getSkillsForEntities(
-      'education',
-      education.map((e) => e.id),
-    ),
-    getSkillsForEntities(
-      'project',
-      projects.map((p) => p.id),
-    ),
-    getSkillsForEntities(
-      'service',
-      services.map((s) => s.id),
-    ),
-  ]);
+  const [experienceSkills, educationSkills, projectSkills, serviceSkills, skillCategories] =
+    await Promise.all([
+      getSkillsForEntities(
+        'experience',
+        experiences.map((e) => e.id),
+      ),
+      getSkillsForEntities(
+        'education',
+        education.map((e) => e.id),
+      ),
+      getSkillsForEntities(
+        'project',
+        projects.map((p) => p.id),
+      ),
+      getSkillsForEntities(
+        'service',
+        services.map((s) => s.id),
+      ),
+      getSkillCategories(),
+    ]);
 
   const profileName = profile?.name ?? 'Tanmay Kirtania';
   const nickname = profile?.nickname?.trim() || null;
@@ -504,6 +507,7 @@ export default async function Home() {
           project: projectSkills,
           service: serviceSkills,
         }}
+        skillCategories={skillCategories}
       />
 
       <SectionSeparator

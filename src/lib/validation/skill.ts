@@ -2,19 +2,8 @@ import { z } from 'zod';
 
 export const skillSchema = z.object({
   name: z.string().trim().min(1).max(100),
-  category: z.enum([
-    'languages',
-    'frontend',
-    'backend',
-    'wordpress',
-    'databases',
-    'architecture',
-    'integration',
-    'performance',
-    'testing',
-    'devops',
-    'ai',
-  ]),
+  // Membership in skill_categories is verified against the DB in actions.
+  category: z.string().trim().min(1).max(50),
   icon: z.string().trim().max(200).optional().or(z.literal('')),
   description: z.string().trim().max(500).optional().or(z.literal('')),
   years_experience: z.coerce.number().min(0).max(50).optional().or(z.literal('')),

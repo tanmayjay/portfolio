@@ -892,6 +892,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      skill_categories: {
+        Row: {
+          created_at: string;
+          display_order: number;
+          label: string;
+          slug: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          display_order?: number;
+          label: string;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          display_order?: number;
+          label?: string;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       skills: {
         Row: {
           category: string;

@@ -6,29 +6,38 @@ export function AdminPageHeader({
   title,
   description,
   action,
+  secondaryAction,
 }: {
   title: string;
   description?: string;
   action?: { label: string; href: string };
+  secondaryAction?: { label: string; href: string };
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
       <div className="min-w-0">
-        <h1 className="font-display text-[22px] leading-tight text-text">
-          {title}
-        </h1>
+        <h1 className="font-display text-[22px] leading-tight text-text">{title}</h1>
         {description && (
-          <p className="mt-1 max-w-[640px] text-[13px] leading-6 text-text-muted">
-            {description}
-          </p>
+          <p className="mt-1 max-w-[640px] text-[13px] leading-6 text-text-muted">{description}</p>
         )}
       </div>
-      {action && (
-        <Link href={action.href}>
-          <Button variant="primary" size="sm">
-            {action.label}
-          </Button>
-        </Link>
+      {(action || secondaryAction) && (
+        <div className="flex items-center gap-2">
+          {secondaryAction && (
+            <Link href={secondaryAction.href}>
+              <Button variant="ghost" size="sm">
+                {secondaryAction.label}
+              </Button>
+            </Link>
+          )}
+          {action && (
+            <Link href={action.href}>
+              <Button variant="primary" size="sm">
+                {action.label}
+              </Button>
+            </Link>
+          )}
+        </div>
       )}
     </div>
   );

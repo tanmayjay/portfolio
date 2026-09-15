@@ -12,6 +12,16 @@ function toNull(s?: string): string | null {
   return !v ? null : v;
 }
 
+async function assertValidCategory(category: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('skill_categories')
+    .select('slug')
+    .eq('slug', category)
+    .maybeSingle();
+  return data ? null : 'Unknown skill category. Manage categories first.';
+}
+
 export async function createSkillAction(prevState: { error: string | null }, formData: FormData) {
   await requireAdmin();
   const raw = {
@@ -26,6 +36,8 @@ export async function createSkillAction(prevState: { error: string | null }, for
   const parsed = skillSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const d = parsed.data;
+  const categoryError = await assertValidCategory(d.category);
+  if (categoryError) return { error: categoryError };
   const supabase = await createClient();
   const { error } = await supabase.from('skills').insert({
     name: d.name,
@@ -63,6 +75,8 @@ export async function updateSkillAction(
   const parsed = skillSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const d = parsed.data;
+  const categoryError = await assertValidCategory(d.category);
+  if (categoryError) return { error: categoryError };
   const supabase = await createClient();
   const { error } = await supabase
     .from('skills')

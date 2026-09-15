@@ -115,20 +115,6 @@ function LinkedName({ name, url }: { name: string; url?: string | null }) {
   return <>{name}</>;
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  languages: 'Languages',
-  frontend: 'Frontend',
-  backend: 'Backend',
-  wordpress: 'WordPress',
-  databases: 'Databases',
-  architecture: 'Architecture',
-  integration: 'Integration',
-  performance: 'Performance',
-  testing: 'Testing',
-  devops: 'DevOps',
-  ai: 'AI',
-};
-
 function SkillIcon({ icon }: { icon: string | null; name: string }) {
   if (!icon?.trim()) return null;
   const v = icon.trim();
@@ -150,6 +136,7 @@ function SkillIcon({ icon }: { icon: string | null; name: string }) {
 
 function SkillPill({
   skill,
+  categoryLabel,
   featured = false,
 }: {
   skill: {
@@ -159,6 +146,7 @@ function SkillPill({
     description?: string | null;
     years_experience: number | null;
   };
+  categoryLabel: string;
   featured?: boolean;
 }) {
   const hasMeta = !!(
@@ -182,7 +170,7 @@ function SkillPill({
         <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-[260px] -translate-x-1/2 rounded-lg border border-border bg-[#0e0e11] p-3 text-left shadow-xl group-hover:block group-focus-within:block">
           <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-text-faint">
             <SkillIcon icon={skill.icon} name={skill.name} />
-            {CATEGORY_LABELS[skill.category] ?? skill.category}
+            {categoryLabel}
             {skill.years_experience != null && (
               <span className="ml-auto font-mono text-[11px] normal-case tracking-normal text-text-muted">
                 {skill.years_experience} {skill.years_experience === 1 ? 'year' : 'years'}
@@ -221,6 +209,7 @@ type HomeSectionsProps = {
   latestPosts: Post[];
   order: SectionKey[];
   entitySkills: EntitySkillMaps;
+  skillCategories: { slug: string; label: string; display_order: number }[];
 };
 
 function AboutSection({
@@ -495,10 +484,14 @@ function SkillsSection({
   hasGroupedSkills,
   goToSkills,
   restGroupedSkills,
+  categoryLabels,
+  categoryOrder,
 }: {
   hasGroupedSkills: boolean;
   goToSkills: Awaited<ReturnType<typeof getSkills>>;
   restGroupedSkills: Record<string, Awaited<ReturnType<typeof getSkills>>>;
+  categoryLabels: Map<string, string>;
+  categoryOrder: Map<string, number>;
 }) {
   return (
     <section id="skills" className="py-[88px]">
@@ -514,7 +507,12 @@ function SkillsSection({
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {goToSkills.map((s) => (
-                    <SkillPill key={s.id} skill={s} featured />
+                    <SkillPill
+                      key={s.id}
+                      skill={s}
+                      categoryLabel={categoryLabels.get(s.category) ?? s.category}
+                      featured
+                    />
                   ))}
                 </div>
               </div>
@@ -522,7 +520,11 @@ function SkillsSection({
             {Object.keys(restGroupedSkills).length > 0 && (
               <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {Object.entries(restGroupedSkills)
-                  .sort(([a], [b]) => a.localeCompare(b))
+                  .sort(
+                    ([a], [b]) =>
+                      (categoryOrder.get(a) ?? Number.MAX_SAFE_INTEGER) -
+                        (categoryOrder.get(b) ?? Number.MAX_SAFE_INTEGER) || a.localeCompare(b),
+                  )
                   .map(([cat, list]) => (
                     <div
                       key={cat}
@@ -530,13 +532,17 @@ function SkillsSection({
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <div className="font-mono text-[11px] uppercase tracking-wide text-text-muted">
-                          {CATEGORY_LABELS[cat] ?? cat}
+                          {categoryLabels.get(cat) ?? cat}
                         </div>
                         <div className="font-mono text-[11px] text-text-faint">{list.length}</div>
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {list.map((s) => (
-                          <SkillPill key={s.id} skill={s} />
+                          <SkillPill
+                            key={s.id}
+                            skill={s}
+                            categoryLabel={categoryLabels.get(s.category) ?? s.category}
+                          />
                         ))}
                       </div>
                     </div>
@@ -740,6 +746,10 @@ export function HomeSections(props: HomeSectionsProps) {
         hasGroupedSkills={hasGroupedSkills}
         goToSkills={goToSkills}
         restGroupedSkills={restGroupedSkills}
+        categoryLabels={new Map(props.skillCategories.map((c) => [c.slug, c.label] as const))}
+        categoryOrder={
+          new Map(props.skillCategories.map((c) => [c.slug, c.display_order] as const))
+        }
       />
     ),
     services: <ServicesSection services={props.services} />,

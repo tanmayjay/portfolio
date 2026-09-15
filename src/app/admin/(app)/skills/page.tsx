@@ -47,6 +47,7 @@ export default async function SkillsAdminPage({
         title="Skills"
         description={`${total} skills`}
         action={{ label: '+ New skill', href: '/admin/skills/new' }}
+        secondaryAction={{ label: 'Manage categories', href: '/admin/skills/categories' }}
       />
       <BulkToolbar
         tableId={TABLE_ID}

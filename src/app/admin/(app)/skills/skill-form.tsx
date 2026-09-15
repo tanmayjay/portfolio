@@ -12,9 +12,11 @@ type State = { error: string | null };
 
 export function SkillForm({
   skill,
+  categories,
   action,
 }: {
   skill?: Skill | null;
+  categories: { slug: string; label: string }[];
   action: (prevState: State, formData: FormData) => Promise<State>;
 }) {
   const [state, formAction, isPending] = useActionState(action, { error: null });
@@ -31,18 +33,16 @@ export function SkillForm({
           <label htmlFor="category" className="mb-1 block text-xs text-text-faint">
             Category *
           </label>
-          <Select id="category" name="category" defaultValue={skill?.category ?? 'backend'}>
-            <option value="languages">Languages</option>
-            <option value="frontend">Frontend</option>
-            <option value="backend">Backend</option>
-            <option value="wordpress">WordPress</option>
-            <option value="databases">Databases</option>
-            <option value="architecture">Architecture</option>
-            <option value="integration">Integration</option>
-            <option value="performance">Performance</option>
-            <option value="testing">Testing</option>
-            <option value="devops">DevOps</option>
-            <option value="ai">AI</option>
+          <Select
+            id="category"
+            name="category"
+            defaultValue={skill?.category ?? categories[0]?.slug ?? ''}
+          >
+            {categories.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.label}
+              </option>
+            ))}
           </Select>
         </div>
       </div>
