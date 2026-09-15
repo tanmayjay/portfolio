@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Container } from '@/components/layout/container';
 import { SectionSeparator } from '@/components/layout/section-separator';
 import { AdminHint } from '@/components/admin/admin-hint';
+import { MasonryGrid } from '@/components/public/masonry-grid';
 import { OrgLogo } from '@/components/public/org-logo';
 import { EntitySkillPills } from '@/components/public/entity-skills';
 import type { Post } from '@/lib/data/posts';
@@ -703,6 +704,22 @@ function EducationSection({
   );
 }
 
+const SKILL_ACCENTS = [
+  'var(--accent-about)',
+  'var(--accent-experience)',
+  'var(--accent-education)',
+  'var(--accent-services)',
+  'var(--accent-products)',
+  'var(--accent-blog)',
+] as const;
+
+/** Stable accent per category slug — survives reordering/new categories. */
+function skillAccentFor(slug: string): (typeof SKILL_ACCENTS)[number] {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i++) hash = (hash * 31 + slug.charCodeAt(i)) >>> 0;
+  return SKILL_ACCENTS[hash % SKILL_ACCENTS.length];
+}
+
 function SkillsSection({
   hasGroupedSkills,
   goToSkills,
@@ -741,23 +758,15 @@ function SkillsSection({
               </div>
             )}
             {Object.keys(restGroupedSkills).length > 0 && (
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <MasonryGrid className="mt-8">
                 {Object.entries(restGroupedSkills)
                   .sort(
                     ([a], [b]) =>
                       (categoryOrder.get(a) ?? Number.MAX_SAFE_INTEGER) -
                         (categoryOrder.get(b) ?? Number.MAX_SAFE_INTEGER) || a.localeCompare(b),
                   )
-                  .map(([cat, list], idx) => {
-                    const SKILL_ACCENTS = [
-                      'var(--accent-about)',
-                      'var(--accent-experience)',
-                      'var(--accent-education)',
-                      'var(--accent-services)',
-                      'var(--accent-products)',
-                      'var(--accent-blog)',
-                    ] as const;
-                    const accent = SKILL_ACCENTS[idx % SKILL_ACCENTS.length];
+                  .map(([cat, list]) => {
+                    const accent = skillAccentFor(cat);
                     return (
                       <div
                         key={cat}
@@ -792,7 +801,7 @@ function SkillsSection({
                       </div>
                     );
                   })}
-              </div>
+              </MasonryGrid>
             )}
           </>
         ) : (
