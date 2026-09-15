@@ -6,6 +6,7 @@ import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
+import { StickyHeader } from '@/components/layout/sticky-header';
 import { HideOnAdmin } from '@/components/layout/hide-on-admin';
 import { BackToTop } from '@/components/public/back-to-top';
 import { CommandPalette } from '@/components/public/command-palette';
@@ -125,6 +126,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-full flex flex-col" style={themeVars as React.CSSProperties}>
         <HideOnAdmin>
           <Header />
+          <StickyHeader />
         </HideOnAdmin>
         <main className="flex-1 flex flex-col">{children}</main>
         <HideOnAdmin>
