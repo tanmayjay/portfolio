@@ -20,7 +20,7 @@ export function SkillCategoryForm({
   return (
     <form
       action={formAction}
-      className="mt-6 max-w-[640px] space-y-3 rounded-[10px] border border-border bg-bg-card p-4"
+      className="mt-6 space-y-3 rounded-[10px] border border-border bg-bg-card p-4"
       onSubmit={() => {
         setLabel('');
         setSlug('');

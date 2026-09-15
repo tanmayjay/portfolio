@@ -25,7 +25,7 @@ export function NavigationForm({
   return (
     <form
       action={formAction}
-      className="mt-4 max-w-[640px] space-y-3 rounded-[10px] border border-border bg-bg-card p-4"
+      className="mt-4 space-y-3 rounded-[10px] border border-border bg-bg-card p-4"
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
