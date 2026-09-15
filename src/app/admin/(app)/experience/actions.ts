@@ -12,6 +12,27 @@ function toNull(s?: string): string | null {
   return s.trim();
 }
 
+function parseSkillIds(formData: FormData): string[] {
+  const raw = formData.get('skill_ids');
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(String(raw));
+    return Array.isArray(arr) ? arr.filter((v) => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+async function syncExperienceSkills(experienceId: string, skillIds: string[]) {
+  const supabase = await createClient();
+  await supabase.from('experience_skills').delete().eq('experience_id', experienceId);
+  if (skillIds.length > 0) {
+    await supabase
+      .from('experience_skills')
+      .insert(skillIds.map((sid) => ({ experience_id: experienceId, skill_id: sid })));
+  }
+}
+
 export async function createExperienceAction(
   prevState: { error: string | null },
   formData: FormData,
@@ -43,25 +64,30 @@ export async function createExperienceAction(
   if (d.is_current) d.end_date = '';
 
   const supabase = await createClient();
-  const { error } = await supabase.from('experiences').insert({
-    company: d.company,
-    position: d.position,
-    employment_type: toNull(d.employment_type),
-    location: toNull(d.location),
-    start_date: d.start_date,
-    end_date: toNull(d.end_date),
-    is_current: !!d.is_current,
-    summary: toNull(d.summary),
-    description: toNull(d.description),
-    company_url: toNull(d.company_url),
-    company_logo_url: toNull(d.company_logo_url),
-    team_name: toNull(d.team_name),
-    team_url: toNull(d.team_url),
-    product_name: toNull(d.product_name),
-    product_url: toNull(d.product_url),
-    display_order: d.display_order,
-  });
+  const { data, error } = await supabase
+    .from('experiences')
+    .insert({
+      company: d.company,
+      position: d.position,
+      employment_type: toNull(d.employment_type),
+      location: toNull(d.location),
+      start_date: d.start_date,
+      end_date: toNull(d.end_date),
+      is_current: !!d.is_current,
+      summary: toNull(d.summary),
+      description: toNull(d.description),
+      company_url: toNull(d.company_url),
+      company_logo_url: toNull(d.company_logo_url),
+      team_name: toNull(d.team_name),
+      team_url: toNull(d.team_url),
+      product_name: toNull(d.product_name),
+      product_url: toNull(d.product_url),
+      display_order: d.display_order,
+    })
+    .select('id')
+    .single();
   if (error) return { error: error.message };
+  await syncExperienceSkills(data.id, parseSkillIds(formData));
   revalidatePath('/');
   revalidatePath('/admin/experience');
   redirect('/admin/experience');
@@ -121,6 +147,7 @@ export async function updateExperienceAction(
     })
     .eq('id', id);
   if (error) return { error: error.message };
+  await syncExperienceSkills(id, parseSkillIds(formData));
   revalidatePath('/');
   revalidatePath('/admin/experience');
   redirect('/admin/experience');

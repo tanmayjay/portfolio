@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ImageField } from '@/components/admin/image-field';
+import { SkillPicker } from '@/components/admin/skill-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Education } from '@/lib/data/education';
@@ -12,9 +13,13 @@ type State = { error: string | null };
 
 export function EducationForm({
   education,
+  skills,
+  initialSkillIds,
   action,
 }: {
   education?: Education | null;
+  skills: { id: string; name: string }[];
+  initialSkillIds?: string[];
   action: (prevState: State, formData: FormData) => Promise<State>;
 }) {
   const [state, formAction, isPending] = useActionState(action, { error: null });
@@ -124,6 +129,7 @@ export function EducationForm({
           defaultValue={education?.description ?? ''}
         />
       </div>
+      <SkillPicker skills={skills} initialIds={initialSkillIds} />
       {state.error && (
         <p
           role="alert"

@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ImageField } from '@/components/admin/image-field';
+import { SkillPicker } from '@/components/admin/skill-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { slugify } from '@/lib/utils/slug';
@@ -13,9 +14,13 @@ type State = { error: string | null };
 
 export function ServiceForm({
   service,
+  skills,
+  initialSkillIds,
   action,
 }: {
   service?: Service | null;
+  skills: { id: string; name: string }[];
+  initialSkillIds?: string[];
   action: (prevState: State, formData: FormData) => Promise<State>;
 }) {
   const [state, formAction, isPending] = useActionState(action, { error: null });
@@ -130,6 +135,7 @@ export function ServiceForm({
           </label>
         </div>
       </div>
+      <SkillPicker skills={skills} initialIds={initialSkillIds} />
       {state.error && (
         <p
           role="alert"

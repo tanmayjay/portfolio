@@ -12,6 +12,27 @@ function toNull(s?: string): string | null {
   return !v ? null : v;
 }
 
+function parseSkillIds(formData: FormData): string[] {
+  const raw = formData.get('skill_ids');
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(String(raw));
+    return Array.isArray(arr) ? arr.filter((v) => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+async function syncEducationSkills(educationId: string, skillIds: string[]) {
+  const supabase = await createClient();
+  await supabase.from('education_skills').delete().eq('education_id', educationId);
+  if (skillIds.length > 0) {
+    await supabase
+      .from('education_skills')
+      .insert(skillIds.map((sid) => ({ education_id: educationId, skill_id: sid })));
+  }
+}
+
 export async function createEducationAction(
   prevState: { error: string | null },
   formData: FormData,
@@ -33,19 +54,24 @@ export async function createEducationAction(
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const d = parsed.data;
   const supabase = await createClient();
-  const { error } = await supabase.from('education').insert({
-    institution: d.institution,
-    degree: d.degree,
-    field: toNull(d.field),
-    location: toNull(d.location),
-    start_date: toNull(d.start_date),
-    end_date: toNull(d.end_date),
-    description: toNull(d.description),
-    institution_url: toNull(d.institution_url),
-    logo_url: toNull(d.logo_url),
-    display_order: d.display_order,
-  });
+  const { data, error } = await supabase
+    .from('education')
+    .insert({
+      institution: d.institution,
+      degree: d.degree,
+      field: toNull(d.field),
+      location: toNull(d.location),
+      start_date: toNull(d.start_date),
+      end_date: toNull(d.end_date),
+      description: toNull(d.description),
+      institution_url: toNull(d.institution_url),
+      logo_url: toNull(d.logo_url),
+      display_order: d.display_order,
+    })
+    .select('id')
+    .single();
   if (error) return { error: error.message };
+  await syncEducationSkills(data.id, parseSkillIds(formData));
   revalidatePath('/');
   revalidatePath('/admin/education');
   redirect('/admin/education');
@@ -89,6 +115,7 @@ export async function updateEducationAction(
     })
     .eq('id', id);
   if (error) return { error: error.message };
+  await syncEducationSkills(id, parseSkillIds(formData));
   revalidatePath('/');
   revalidatePath('/admin/education');
   redirect('/admin/education');

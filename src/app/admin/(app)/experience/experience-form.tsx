@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ImageField } from '@/components/admin/image-field';
+import { SkillPicker } from '@/components/admin/skill-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Experience } from '@/lib/data/experiences';
@@ -12,9 +13,13 @@ type State = { error: string | null };
 
 export function ExperienceForm({
   experience,
+  skills,
+  initialSkillIds,
   action,
 }: {
   experience?: Experience | null;
+  skills: { id: string; name: string }[];
+  initialSkillIds?: string[];
   action: (prevState: State, formData: FormData) => Promise<State>;
 }) {
   const [state, formAction, isPending] = useActionState(action, { error: null });
@@ -207,6 +212,8 @@ export function ExperienceForm({
           className="max-w-[120px]"
         />
       </div>
+
+      <SkillPicker skills={skills} initialIds={initialSkillIds} />
 
       {state.error && (
         <p

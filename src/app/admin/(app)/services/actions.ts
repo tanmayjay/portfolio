@@ -13,6 +13,27 @@ function toNull(s?: string): string | null {
   return !v ? null : v;
 }
 
+function parseSkillIds(formData: FormData): string[] {
+  const raw = formData.get('skill_ids');
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(String(raw));
+    return Array.isArray(arr) ? arr.filter((v) => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+async function syncServiceSkills(serviceId: string, skillIds: string[]) {
+  const supabase = await createClient();
+  await supabase.from('service_skills').delete().eq('service_id', serviceId);
+  if (skillIds.length > 0) {
+    await supabase
+      .from('service_skills')
+      .insert(skillIds.map((sid) => ({ service_id: serviceId, skill_id: sid })));
+  }
+}
+
 export async function createServiceAction(prevState: { error: string | null }, formData: FormData) {
   await requireAdmin();
   const title = String(formData.get('title') ?? '');
@@ -31,18 +52,23 @@ export async function createServiceAction(prevState: { error: string | null }, f
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const d = parsed.data;
   const supabase = await createClient();
-  const { error } = await supabase.from('services').insert({
-    title: d.title,
-    slug: d.slug,
-    description: toNull(d.description),
-    image_url: toNull(d.image_url),
-    cta_label: toNull(d.cta_label),
-    cta_url: toNull(d.cta_url),
-    is_featured: !!d.is_featured,
-    is_visible: d.is_visible ?? true,
-    display_order: d.display_order,
-  });
+  const { data, error } = await supabase
+    .from('services')
+    .insert({
+      title: d.title,
+      slug: d.slug,
+      description: toNull(d.description),
+      image_url: toNull(d.image_url),
+      cta_label: toNull(d.cta_label),
+      cta_url: toNull(d.cta_url),
+      is_featured: !!d.is_featured,
+      is_visible: d.is_visible ?? true,
+      display_order: d.display_order,
+    })
+    .select('id')
+    .single();
   if (error) return { error: error.message };
+  await syncServiceSkills(data.id, parseSkillIds(formData));
   revalidatePath('/');
   revalidatePath('/services');
   revalidatePath('/admin/services');
@@ -86,6 +112,7 @@ export async function updateServiceAction(
     })
     .eq('id', id);
   if (error) return { error: error.message };
+  await syncServiceSkills(id, parseSkillIds(formData));
   revalidatePath('/');
   revalidatePath('/services');
   revalidatePath('/admin/services');

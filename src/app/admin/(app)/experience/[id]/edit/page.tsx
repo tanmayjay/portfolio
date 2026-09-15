@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { getSkills } from '@/lib/data/skills';
 
 import { updateExperienceAction } from '../../actions';
 import { ExperienceForm } from '../../experience-form';
@@ -11,7 +12,11 @@ export default async function EditExperiencePage({ params }: { params: Promise<{
   await requireAdmin();
   const { id } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from('experiences').select('*').eq('id', id).maybeSingle();
+  const [{ data }, skills, { data: experienceSkills }] = await Promise.all([
+    supabase.from('experiences').select('*').eq('id', id).maybeSingle(),
+    getSkills(),
+    supabase.from('experience_skills').select('skill_id').eq('experience_id', id),
+  ]);
   if (!data) notFound();
 
   return (
@@ -20,8 +25,15 @@ export default async function EditExperiencePage({ params }: { params: Promise<{
         ← Experience
       </Link>
       <h1 className="mt-2 font-display text-[20px] text-text">Edit experience</h1>
-      <p className="mt-1 text-[13px] text-text-muted">{data.company} — {data.position}</p>
-      <ExperienceForm experience={data} action={updateExperienceAction.bind(null, id)} />
+      <p className="mt-1 text-[13px] text-text-muted">
+        {data.company} — {data.position}
+      </p>
+      <ExperienceForm
+        experience={data}
+        skills={skills}
+        initialSkillIds={(experienceSkills ?? []).map((r) => r.skill_id)}
+        action={updateExperienceAction.bind(null, id)}
+      />
     </div>
   );
 }

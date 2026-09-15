@@ -13,6 +13,27 @@ function toNull(s?: string): string | null {
   return !v ? null : v;
 }
 
+function parseSkillIds(formData: FormData): string[] {
+  const raw = formData.get('skill_ids');
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(String(raw));
+    return Array.isArray(arr) ? arr.filter((v) => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+async function syncProjectSkills(projectId: string, skillIds: string[]) {
+  const supabase = await createClient();
+  await supabase.from('project_skills').delete().eq('project_id', projectId);
+  if (skillIds.length > 0) {
+    await supabase
+      .from('project_skills')
+      .insert(skillIds.map((sid) => ({ project_id: projectId, skill_id: sid })));
+  }
+}
+
 export async function createProjectAction(prevState: { error: string | null }, formData: FormData) {
   await requireAdmin();
   const title = String(formData.get('title') ?? '');
@@ -35,21 +56,26 @@ export async function createProjectAction(prevState: { error: string | null }, f
   const d = parsed.data;
 
   const supabase = await createClient();
-  const { error } = await supabase.from('projects').insert({
-    title: d.title,
-    slug: d.slug,
-    short_description: toNull(d.short_description),
-    description: toNull(d.description),
-    image_url: toNull(d.image_url),
-    github_url: toNull(d.github_url),
-    live_url: toNull(d.live_url),
-    project_url: toNull(d.project_url),
-    associated_with: toNull(d.associated_with),
-    status: toNull(d.status) ?? 'completed',
-    is_featured: !!d.is_featured,
-    display_order: d.display_order,
-  });
+  const { data, error } = await supabase
+    .from('projects')
+    .insert({
+      title: d.title,
+      slug: d.slug,
+      short_description: toNull(d.short_description),
+      description: toNull(d.description),
+      image_url: toNull(d.image_url),
+      github_url: toNull(d.github_url),
+      live_url: toNull(d.live_url),
+      project_url: toNull(d.project_url),
+      associated_with: toNull(d.associated_with),
+      status: toNull(d.status) ?? 'completed',
+      is_featured: !!d.is_featured,
+      display_order: d.display_order,
+    })
+    .select('id')
+    .single();
   if (error) return { error: error.message };
+  await syncProjectSkills(data.id, parseSkillIds(formData));
   revalidatePath('/');
   revalidatePath('/projects');
   revalidatePath('/admin/projects');
@@ -105,6 +131,7 @@ export async function updateProjectAction(
     })
     .eq('id', id);
   if (error) return { error: error.message };
+  await syncProjectSkills(id, parseSkillIds(formData));
   revalidatePath('/');
   revalidatePath('/projects');
   if (existing?.slug) revalidatePath(`/projects/${existing.slug}`);
