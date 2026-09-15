@@ -128,6 +128,8 @@ export function matchPreset(tokens: Partial<ThemeTokens>): PresetKey | 'custom' 
 export function tokensToVars(tokens: Partial<ThemeTokens>): Record<string, string> {
   // --green follows the CTA so accents stay readable on light themes too.
   const t = { ...THEME_PRESETS.dark.tokens, ...tokens };
+  // Flat --color-* aliases mirror the tokens so Tailwind utilities resolve
+  // against the nearest themed ancestor no matter how @theme compiled them.
   return {
     '--bg-base': t.bg_base,
     '--bg': t.bg,
@@ -145,5 +147,14 @@ export function tokensToVars(tokens: Partial<ThemeTokens>): Record<string, strin
     '--accent-blog': t.accent_blog,
     '--cta-green': t.cta_green,
     '--green': t.cta_green,
+    '--color-bg': t.bg,
+    '--color-bg-raised': t.bg_raised,
+    '--color-bg-card': t.bg_card,
+    '--color-border': t.border,
+    '--color-text': t.text,
+    '--color-text-dim': t.text_dim,
+    '--color-text-muted': t.text_muted,
+    '--color-text-faint': t.text_faint,
+    '--color-green': t.cta_green,
   };
 }
