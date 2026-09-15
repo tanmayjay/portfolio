@@ -48,7 +48,7 @@ export async function Footer() {
                 key={l.label}
                 href={l.href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="me noopener noreferrer"
                 className="hover:text-text-muted transition-colors"
               >
                 {l.label}

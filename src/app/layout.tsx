@@ -49,20 +49,24 @@ export async function generateMetadata(): Promise<Metadata> {
         data.default_seo_description ??
         data.site_description ??
         'Software Engineer — Backend & Infrastructure';
+      const siteName = data.site_name ?? 'Tanmay Kirtania';
       return {
         metadataBase: new URL(siteUrl),
         title: {
           default: title,
-          template: `%s — ${data.site_name ?? 'Tanmay Kirtania'}`,
+          template: `%s — ${siteName}`,
         },
         description,
+        authors: [{ name: siteName, url: siteUrl }],
+        creator: siteName,
         openGraph: {
           title,
           description,
           url: siteUrl,
-          siteName: data.site_name ?? 'Tanmay Kirtania',
+          siteName,
           images: data.default_og_image_url ? [data.default_og_image_url] : undefined,
           type: 'website',
+          locale: 'en_US',
         },
         twitter: {
           card: 'summary_large_image',
@@ -99,6 +103,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Frontend theme vars — fail silently so layout never blocks.
   let themeVars: Record<string, string> | undefined;
+  // Site-wide Person JSON-LD with social sameAs — also fail-safe.
+  let personLd: Record<string, unknown> | null = null;
   try {
     const { tokensToVars } = await import('@/lib/brand/presets');
     const supabase = createStaticClient();
@@ -116,6 +122,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       });
     }
   } catch {}
+  try {
+    const { personJsonLd } = await import('@/lib/seo/social');
+    const supabase = createStaticClient();
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select(
+        'name, nickname, headline, profile_image_url, github_url, linkedin_url, twitter_url, facebook_url, instagram_url, youtube_url, wordpress_url, medium_url, devto_url, stackoverflow_url, dribbble_url, website_url',
+      )
+      .limit(1)
+      .maybeSingle();
+    personLd = personJsonLd(profile, siteUrl);
+  } catch {}
 
   return (
     <html
@@ -123,6 +142,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" style={themeVars as React.CSSProperties}>
+        {personLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
+          />
+        )}
         <HideOnAdmin>
           <Header />
           <StickyHeader />

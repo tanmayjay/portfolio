@@ -29,9 +29,25 @@ export async function generateMetadata({
     .eq('slug', slug)
     .maybeSingle();
   if (!product) return { title: 'Product not found' };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const description = product.description?.slice(0, 160) ?? undefined;
+  const images = product.image_url ? [product.image_url] : undefined;
   return {
     title: product.title,
-    description: product.description?.slice(0, 160) ?? undefined,
+    description,
+    openGraph: {
+      title: product.title,
+      description,
+      images,
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: product.title,
+      description,
+      images,
+    },
+    alternates: { canonical: `${siteUrl}/products/${slug}` },
   };
 }
 

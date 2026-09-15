@@ -12,6 +12,7 @@ import { Container } from '@/components/layout/container';
 import { CodeBlock, CodePre } from '@/components/blog/code-block';
 import { ReadingProgress } from '@/components/blog/reading-progress';
 import { createStaticClient } from '@/lib/supabase/static';
+import { profileSameAs } from '@/lib/seo/social';
 import { readingTime, formatReadingTime } from '@/lib/utils/reading-time';
 
 export const revalidate = 60;
@@ -38,17 +39,26 @@ export async function generateMetadata({
     .eq('status', 'published')
     .maybeSingle();
   if (!data) return { title: 'Post not found' };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   const title = data.seo_title || data.title;
   const description = data.seo_description || data.excerpt || undefined;
+  const images = data.og_image_url ? [data.og_image_url] : undefined;
   return {
     title,
     description,
     openGraph: {
       title,
       description,
-      images: data.og_image_url ? [data.og_image_url] : undefined,
+      images,
+      type: 'article',
     },
-    alternates: data.canonical_url ? { canonical: data.canonical_url } : undefined,
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images,
+    },
+    alternates: { canonical: data.canonical_url ?? `${siteUrl}/blog/${slug}` },
   };
 }
 
@@ -72,7 +82,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   const { data: profile } = await supabase
     .from('profiles')
-    .select('name, nickname, headline, profile_image_url')
+    .select(
+      'name, nickname, headline, profile_image_url, github_url, linkedin_url, twitter_url, website_url',
+    )
     .maybeSingle();
 
   // Related: shared categories/tags (limit 3, exclude self)
@@ -103,6 +115,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   } catch {}
 
   const minutes = readingTime(post.content ?? '');
+  const authorSameAs = profileSameAs(profile);
   const blogPosting = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -115,6 +128,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       '@type': 'Person',
       name: profile?.name ?? 'Tanmay Kirtania',
       alternateName: (profile as { nickname?: string | null })?.nickname ?? undefined,
+      url: siteUrl,
+      sameAs: authorSameAs.length > 0 ? authorSameAs : undefined,
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
   };
@@ -177,7 +192,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={post.featured_image_url}
-            alt=""
+            alt={`${post.title} cover`}
             className="mx-auto mt-8 max-h-[340px] w-full max-w-[720px] rounded-xl object-cover"
           />
         )}

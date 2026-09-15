@@ -31,14 +31,26 @@ export async function generateMetadata({
     .eq('slug', slug)
     .maybeSingle();
   if (!project) return { title: 'Project not found' };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const description =
+    project.short_description ?? project.description?.slice(0, 160) ?? undefined;
+  const images = project.image_url ? [project.image_url] : undefined;
   return {
     title: project.title,
-    description: project.short_description ?? project.description?.slice(0, 160) ?? undefined,
+    description,
     openGraph: {
       title: project.title,
       description: project.short_description ?? undefined,
-      images: project.image_url ? [project.image_url] : undefined,
+      images,
+      type: 'article',
     },
+    twitter: {
+      card: 'summary_large_image',
+      title: project.title,
+      description,
+      images,
+    },
+    alternates: { canonical: `${siteUrl}/projects/${slug}` },
   };
 }
 

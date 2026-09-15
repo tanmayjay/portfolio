@@ -6,6 +6,7 @@ import { OrgLogo } from '@/components/public/org-logo';
 import { Button } from '@/components/ui/button';
 import { PrintButton } from '@/components/cv/print-button';
 import { createStaticClient } from '@/lib/supabase/static';
+import { personJsonLd } from '@/lib/seo/social';
 import { getProfile } from '@/lib/data/profile';
 import { getExperiences } from '@/lib/data/experiences';
 import { getEducation } from '@/lib/data/education';
@@ -209,14 +210,9 @@ export default async function CvPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Person',
-            name: profile?.name ?? 'Tanmay Kirtania',
-            alternateName: (profile as { nickname?: string | null })?.nickname ?? undefined,
-            jobTitle: profile?.headline ?? undefined,
-            url: process.env.NEXT_PUBLIC_SITE_URL ?? undefined,
-          }),
+          __html: JSON.stringify(
+            personJsonLd(profile, process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+          ),
         }}
       />
     </Container>

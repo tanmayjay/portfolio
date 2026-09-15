@@ -32,14 +32,25 @@ export async function generateMetadata({
     .eq('is_visible', true)
     .maybeSingle();
   if (!service) return { title: 'Service not found' };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const description = service.description?.slice(0, 160) ?? undefined;
+  const images = service.image_url ? [service.image_url] : undefined;
   return {
     title: service.title,
-    description: service.description?.slice(0, 160) ?? undefined,
+    description,
     openGraph: {
       title: service.title,
-      description: service.description?.slice(0, 160) ?? undefined,
-      images: service.image_url ? [service.image_url] : undefined,
+      description,
+      images,
+      type: 'article',
     },
+    twitter: {
+      card: 'summary_large_image',
+      title: service.title,
+      description,
+      images,
+    },
+    alternates: { canonical: `${siteUrl}/services/${slug}` },
   };
 }
 
