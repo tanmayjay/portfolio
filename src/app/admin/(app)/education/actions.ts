@@ -23,14 +23,23 @@ function parseSkillIds(formData: FormData): string[] {
   }
 }
 
-async function syncEducationSkills(educationId: string, skillIds: string[]) {
+async function syncEducationSkills(
+  educationId: string,
+  skillIds: string[],
+): Promise<string | null> {
   const supabase = await createClient();
-  await supabase.from('education_skills').delete().eq('education_id', educationId);
+  const { error: deleteError } = await supabase
+    .from('education_skills')
+    .delete()
+    .eq('education_id', educationId);
+  if (deleteError) return deleteError.message;
   if (skillIds.length > 0) {
-    await supabase
+    const { error: insertError } = await supabase
       .from('education_skills')
       .insert(skillIds.map((sid) => ({ education_id: educationId, skill_id: sid })));
+    if (insertError) return insertError.message;
   }
+  return null;
 }
 
 export async function createEducationAction(
@@ -71,7 +80,8 @@ export async function createEducationAction(
     .select('id')
     .single();
   if (error) return { error: error.message };
-  await syncEducationSkills(data.id, parseSkillIds(formData));
+  const createSkillError = await syncEducationSkills(data.id, parseSkillIds(formData));
+  if (createSkillError) return { error: `Saved, but skills failed: ${createSkillError}` };
   revalidatePath('/');
   revalidatePath('/admin/education');
   redirect('/admin/education');
@@ -115,7 +125,8 @@ export async function updateEducationAction(
     })
     .eq('id', id);
   if (error) return { error: error.message };
-  await syncEducationSkills(id, parseSkillIds(formData));
+  const updateSkillError = await syncEducationSkills(id, parseSkillIds(formData));
+  if (updateSkillError) return { error: `Saved, but skills failed: ${updateSkillError}` };
   revalidatePath('/');
   revalidatePath('/admin/education');
   redirect('/admin/education');

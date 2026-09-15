@@ -24,14 +24,20 @@ function parseSkillIds(formData: FormData): string[] {
   }
 }
 
-async function syncProjectSkills(projectId: string, skillIds: string[]) {
+async function syncProjectSkills(projectId: string, skillIds: string[]): Promise<string | null> {
   const supabase = await createClient();
-  await supabase.from('project_skills').delete().eq('project_id', projectId);
+  const { error: deleteError } = await supabase
+    .from('project_skills')
+    .delete()
+    .eq('project_id', projectId);
+  if (deleteError) return deleteError.message;
   if (skillIds.length > 0) {
-    await supabase
+    const { error: insertError } = await supabase
       .from('project_skills')
       .insert(skillIds.map((sid) => ({ project_id: projectId, skill_id: sid })));
+    if (insertError) return insertError.message;
   }
+  return null;
 }
 
 export async function createProjectAction(prevState: { error: string | null }, formData: FormData) {
@@ -75,7 +81,8 @@ export async function createProjectAction(prevState: { error: string | null }, f
     .select('id')
     .single();
   if (error) return { error: error.message };
-  await syncProjectSkills(data.id, parseSkillIds(formData));
+  const createSkillError = await syncProjectSkills(data.id, parseSkillIds(formData));
+  if (createSkillError) return { error: `Saved, but skills failed: ${createSkillError}` };
   revalidatePath('/');
   revalidatePath('/projects');
   revalidatePath('/admin/projects');
@@ -131,7 +138,8 @@ export async function updateProjectAction(
     })
     .eq('id', id);
   if (error) return { error: error.message };
-  await syncProjectSkills(id, parseSkillIds(formData));
+  const updateSkillError = await syncProjectSkills(id, parseSkillIds(formData));
+  if (updateSkillError) return { error: `Saved, but skills failed: ${updateSkillError}` };
   revalidatePath('/');
   revalidatePath('/projects');
   if (existing?.slug) revalidatePath(`/projects/${existing.slug}`);

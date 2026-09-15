@@ -23,14 +23,23 @@ function parseSkillIds(formData: FormData): string[] {
   }
 }
 
-async function syncExperienceSkills(experienceId: string, skillIds: string[]) {
+async function syncExperienceSkills(
+  experienceId: string,
+  skillIds: string[],
+): Promise<string | null> {
   const supabase = await createClient();
-  await supabase.from('experience_skills').delete().eq('experience_id', experienceId);
+  const { error: deleteError } = await supabase
+    .from('experience_skills')
+    .delete()
+    .eq('experience_id', experienceId);
+  if (deleteError) return deleteError.message;
   if (skillIds.length > 0) {
-    await supabase
+    const { error: insertError } = await supabase
       .from('experience_skills')
       .insert(skillIds.map((sid) => ({ experience_id: experienceId, skill_id: sid })));
+    if (insertError) return insertError.message;
   }
+  return null;
 }
 
 export async function createExperienceAction(
@@ -87,7 +96,8 @@ export async function createExperienceAction(
     .select('id')
     .single();
   if (error) return { error: error.message };
-  await syncExperienceSkills(data.id, parseSkillIds(formData));
+  const createSkillError = await syncExperienceSkills(data.id, parseSkillIds(formData));
+  if (createSkillError) return { error: `Saved, but skills failed: ${createSkillError}` };
   revalidatePath('/');
   revalidatePath('/admin/experience');
   redirect('/admin/experience');
@@ -147,7 +157,8 @@ export async function updateExperienceAction(
     })
     .eq('id', id);
   if (error) return { error: error.message };
-  await syncExperienceSkills(id, parseSkillIds(formData));
+  const updateSkillError = await syncExperienceSkills(id, parseSkillIds(formData));
+  if (updateSkillError) return { error: `Saved, but skills failed: ${updateSkillError}` };
   revalidatePath('/');
   revalidatePath('/admin/experience');
   redirect('/admin/experience');
