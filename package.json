@@ -25,6 +25,7 @@
     "@tiptap/react": "^2.27.3",
     "@tiptap/starter-kit": "^2.27.3",
     "@vercel/analytics": "^2.0.1",
+    "downshift": "^9.4.0",
     "embla-carousel-react": "^8.6.0",
     "isomorphic-dompurify": "^4.2.0",
     "lowlight": "^3.3.0",
