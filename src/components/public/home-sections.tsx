@@ -728,10 +728,11 @@ export function HomeSections(props: HomeSectionsProps) {
         (a.display_order ?? 0) - (b.display_order ?? 0),
     )
     .slice(0, 12);
+  // Category cards show the complete toolbox, featured included — a Backend
+  // card without PHP/Laravel/Node would look broken. The Go-to strip above
+  // stays usage-ranked so the section keeps its highlights.
   const restGroupedSkills: typeof groupedSkills = Object.fromEntries(
-    Object.entries(groupedSkills)
-      .map(([cat, list]) => [cat, list.filter((s) => !s.is_featured)] as const)
-      .filter(([, list]) => list.length > 0),
+    Object.entries(groupedSkills).filter(([, list]) => list.length > 0),
   );
 
   const bodies: Record<SectionKey, React.ReactNode> = {
