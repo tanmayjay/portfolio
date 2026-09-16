@@ -1,0 +1,79 @@
+import { getProfile } from '@/lib/data/profile';
+import { createStaticClient } from '@/lib/supabase/static';
+
+import { ContactWidgetDialog, type ContactLink } from './contact-widget-dialog';
+
+// Server wrapper: renders the floating contact-links widget only when
+// explicitly enabled. The card is built from profile data already in the
+// DB — never a third-party embed. Taplink appears here (and on /contact)
+// but never in the footer or hero.
+export async function ContactWidget() {
+  const profile = await getProfile();
+  if (profile?.contact_widget_enabled !== true) return null;
+
+  const supabase = createStaticClient();
+  let favicon: string | null = null;
+  try {
+    const { data } = await supabase
+      .from('site_settings')
+      .select('favicon_url')
+      .limit(1)
+      .maybeSingle();
+    if (data?.favicon_url?.trim()) favicon = data.favicon_url.trim();
+  } catch {}
+
+  // CV download — same source as /cv: direct PDF URL or signed Storage URL.
+  let cvHref: string | null = null;
+  try {
+    const { data: cv } = await supabase
+      .from('cv_settings')
+      .select('pdf_url, pdf_storage_path')
+      .maybeSingle();
+    cvHref = cv?.pdf_url?.trim() || null;
+    if (!cvHref && cv?.pdf_storage_path?.trim()) {
+      const { data } = await supabase.storage
+        .from('documents')
+        .createSignedUrl(cv.pdf_storage_path.replace(/^documents\//, ''), 3600);
+      cvHref = data?.signedUrl ?? null;
+    }
+  } catch {}
+
+  const link = (label: string, href?: string | null): ContactLink | null =>
+    href?.trim() ? { label, href: href.trim() } : null;
+
+  const socials = [
+    link('GitHub', profile?.github_url),
+    link('LinkedIn', profile?.linkedin_url),
+    link('X / Twitter', profile?.twitter_url),
+    link('Facebook', profile?.facebook_url),
+    link('Instagram', profile?.instagram_url),
+    link('YouTube', profile?.youtube_url),
+    link('WordPress', profile?.wordpress_url),
+    link('Medium', profile?.medium_url),
+    link('Stack Overflow', profile?.stackoverflow_url),
+    link('Dev.to', profile?.devto_url),
+    link('Dribbble', profile?.dribbble_url),
+    link('Buy Me a Coffee', profile?.buymeacoffee_url),
+    link('Patreon', profile?.patreon_url),
+    link('GitHub Sponsors', profile?.github_sponsors_url),
+    link('Taplink', profile?.taplink_url),
+    link('Website', profile?.website_url),
+  ].filter((s): s is ContactLink => s !== null);
+
+  const email = profile?.email?.trim() || null;
+  if (!email && socials.length === 0) return null;
+
+  const iconUrl = favicon ?? '/favicon.svg';
+
+  return (
+    <ContactWidgetDialog
+      name={profile?.name ?? 'Tanmay Kirtania'}
+      headline={profile?.headline}
+      avatarUrl={profile?.profile_image_url}
+      fallbackIconUrl={iconUrl}
+      email={email}
+      socials={socials}
+      cvHref={cvHref}
+    />
+  );
+}

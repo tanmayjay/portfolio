@@ -10,8 +10,8 @@ import { StickyHeader } from '@/components/layout/sticky-header';
 import { HideOnAdmin } from '@/components/layout/hide-on-admin';
 import { BackToTop } from '@/components/public/back-to-top';
 import { CommandPalette } from '@/components/public/command-palette';
+import { ContactWidget } from '@/components/public/contact-widget';
 import { HashScroll } from '@/components/public/hash-scroll';
-import { TaplinkWidget } from '@/components/public/taplink-widget';
 import { createStaticClient } from '@/lib/supabase/static';
 
 const fraunces = Fraunces({
@@ -166,7 +166,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <HideOnAdmin>
           <CommandPalette />
           <BackToTop />
-          <TaplinkWidget />
+          <ContactWidget />
         </HideOnAdmin>
         <Analytics />
       </body>
