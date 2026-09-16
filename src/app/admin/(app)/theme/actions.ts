@@ -8,6 +8,8 @@ import { createClient } from '@/lib/supabase/server';
 import { isGreenHue } from '@/lib/utils/colors';
 import { themeSchema } from '@/lib/validation/theme';
 import { navigationSchema } from '@/lib/validation/navigation';
+import { githubDisplaySchema } from '@/lib/validation/github-display';
+import { GITHUB_DISPLAY_KEYS } from '@/lib/data/github-display';
 import { THEME_PRESETS, isPresetKey, matchPreset, type ThemeArea } from '@/lib/brand/presets';
 
 function isArea(v: unknown): v is ThemeArea {
@@ -159,6 +161,35 @@ export async function deleteNavigationAction(id: string) {
   if (error) throw new Error(error.message);
   revalidatePath('/');
   revalidatePath('/admin/theme');
+}
+
+export async function updateGitHubDisplayAction(
+  prevState: { error: string | null },
+  formData: FormData,
+) {
+  await requireAdmin();
+  const raw = Object.fromEntries(GITHUB_DISPLAY_KEYS.map((k) => [k, formData.get(k) === 'on']));
+  const parsed = githubDisplaySchema.safeParse(raw);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from('github_display_settings')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
+  if (existing) {
+    const { error } = await supabase
+      .from('github_display_settings')
+      .update(parsed.data)
+      .eq('id', existing.id);
+    if (error) return { error: error.message };
+  } else {
+    const { error } = await supabase.from('github_display_settings').insert(parsed.data);
+    if (error) return { error: error.message };
+  }
+  revalidatePath('/', 'layout');
+  revalidatePath('/admin/theme');
+  redirect('/admin/theme');
 }
 
 export async function reorderNavigationAction(ids: string[]) {

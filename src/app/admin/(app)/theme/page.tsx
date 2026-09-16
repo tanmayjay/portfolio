@@ -1,6 +1,15 @@
+import Link from 'next/link';
+
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { matchPreset } from '@/lib/brand/presets';
+import { getGitHubConnection } from '@/lib/data/integrations';
+import { getGitHubDashboardData } from '@/lib/data/github-dashboard';
+import {
+  DEFAULT_GITHUB_DISPLAY,
+  getGitHubDisplaySettings,
+  githubDisplayFixture,
+} from '@/lib/data/github-display';
 import { AdminPageHeader } from '@/components/admin/page-header';
 import { DeleteButton } from '@/components/admin/delete-button';
 
@@ -9,24 +18,33 @@ import {
   createNavigationAction,
   deleteNavigationAction,
   reorderNavigationAction,
+  updateGitHubDisplayAction,
   updateNavigationAction,
   updateThemeAction,
 } from './actions';
 import { ThemeForm } from './theme-form';
 import { PresetGallery } from './preset-gallery';
+import { GitHubDisplayForm } from './github-display-form';
 import { NavigationForm } from './navigation-form';
 import { NavigationList } from '@/components/admin/navigation-list';
 
 export default async function ThemeAdminPage() {
   await requireAdmin();
   const supabase = await createClient();
-  const [{ data: themes }, { data: navItems }] = await Promise.all([
+  const [{ data: themes }, { data: navItems }, githubConn, displaySettings] = await Promise.all([
     supabase.from('theme_settings').select('*'),
     supabase.from('navigation_items').select('*').order('display_order'),
+    getGitHubConnection(),
+    getGitHubDisplaySettings(),
   ]);
   const frontendTheme = (themes ?? []).find((t) => t.area === 'frontend') ?? null;
   const adminTheme = (themes ?? []).find((t) => t.area === 'admin') ?? null;
   const items = navItems ?? [];
+  // Preview prefers live data; falls back to the deterministic fixture.
+  const livePreview = githubConn.connected
+    ? await getGitHubDashboardData(DEFAULT_GITHUB_DISPLAY).catch(() => null)
+    : null;
+  const previewData = livePreview ?? githubDisplayFixture();
 
   return (
     <div className="space-y-10">
@@ -60,6 +78,28 @@ export default async function ThemeAdminPage() {
           theme={adminTheme as Record<string, string> | null}
           action={updateThemeAction}
         />
+      </div>
+
+      <div>
+        <AdminPageHeader
+          title="GitHub"
+          description="Choose which blocks show in the homepage panel — preview updates instantly"
+        />
+        {githubConn.connected ? (
+          <GitHubDisplayForm
+            initial={displaySettings}
+            previewData={previewData}
+            previewLive={livePreview !== null}
+            action={updateGitHubDisplayAction}
+          />
+        ) : (
+          <p className="mt-6 text-sm text-text-muted">
+            Connect GitHub first to customize this panel.{' '}
+            <Link href="/admin/integrations" className="underline hover:text-text">
+              Go to Integrations
+            </Link>
+          </p>
+        )}
       </div>
 
       <div>

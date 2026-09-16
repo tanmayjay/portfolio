@@ -1122,6 +1122,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      github_display_settings: {
+        Row: {
+          id: string;
+          show_section: boolean;
+          show_pinned: boolean;
+          show_recent: boolean;
+          show_top: boolean;
+          show_heatmap: boolean;
+          show_languages: boolean;
+          show_pull_requests: boolean;
+          show_activity: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          show_section?: boolean;
+          show_pinned?: boolean;
+          show_recent?: boolean;
+          show_top?: boolean;
+          show_heatmap?: boolean;
+          show_languages?: boolean;
+          show_pull_requests?: boolean;
+          show_activity?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          show_section?: boolean;
+          show_pinned?: boolean;
+          show_recent?: boolean;
+          show_top?: boolean;
+          show_heatmap?: boolean;
+          show_languages?: boolean;
+          show_pull_requests?: boolean;
+          show_activity?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;

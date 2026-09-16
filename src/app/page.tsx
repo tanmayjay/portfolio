@@ -143,6 +143,12 @@ export default async function Home() {
   // Middle homepage sections follow the header navigation order.
   const sectionOrder = resolveSectionOrder(navItems);
 
+  // GitHub panel prefs — request-memoized, shared with the panel wrapper.
+  const { getGitHubDisplaySettings, isGitHubSectionVisible } =
+    await import('@/lib/data/github-display');
+  const githubFields = await getGitHubDisplaySettings();
+  const showGitHubSection = isGitHubSectionVisible(githubFields);
+
   return (
     <>
       {/* Hero — fixed viewport height (fills remaining screen). Content is clamped to that height.
@@ -530,21 +536,25 @@ export default async function Home() {
         skillCategories={skillCategories}
       />
 
-      <SectionSeparator
-        command="gh status --current"
-        label="08 — NOW"
-        accentVar="var(--text-faint)"
-      />
+      {showGitHubSection && (
+        <>
+          <SectionSeparator
+            command="gh status --current"
+            label="08 — NOW"
+            accentVar="var(--text-faint)"
+          />
 
-      {/* Currently building — full-width GitHub */}
-      <section className="py-12">
-        <Container>
-          <div className="text-[13px] text-text-faint">Currently building</div>
-          <div className="mt-4">
-            <GitHubDashboard />
-          </div>
-        </Container>
-      </section>
+          {/* Currently building — full-width GitHub */}
+          <section className="py-12">
+            <Container>
+              <div className="text-[13px] text-text-faint">Currently building</div>
+              <div className="mt-4">
+                <GitHubDashboard fields={githubFields} />
+              </div>
+            </Container>
+          </section>
+        </>
+      )}
 
       <SectionSeparator
         command="echo 'let’s build'"
