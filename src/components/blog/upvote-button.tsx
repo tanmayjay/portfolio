@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 
 import { togglePostUpvote } from '@/app/blog/actions';
 
@@ -30,17 +30,22 @@ export function UpvoteButton({
   votedKnown?: boolean;
 }) {
   const [upvotes, setUpvotes] = useState(initialUpvotes);
+  // First render must match the server output, so `voted` initialises from
+  // props only. A stale localStorage entry (previous visit) is applied in an
+  // effect after hydration — reading it during render is what caused the
+  // "server rendered text didn't match the client" hydration crash on cards.
   // votedKnown (detail page): the server checked this visitor, so its verdict
   // is used as-is — localStorage is never consulted and can't override it.
-  // Cards leave votedKnown false so a previous visit still paints instantly.
-  const [voted, setVoted] = useState(() => {
-    if (votedKnown || initialVoted) return initialVoted;
+  const [voted, setVoted] = useState(initialVoted);
+  useEffect(() => {
+    if (votedKnown || initialVoted) return;
     try {
-      if (typeof window !== 'undefined' && window.localStorage.getItem(storageKey(postId)) === '1')
-        return true;
+      if (window.localStorage.getItem(storageKey(postId)) === '1') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- post-hydration sync from localStorage
+        setVoted(true);
+      }
     } catch {}
-    return false;
-  });
+  }, [postId, votedKnown, initialVoted]);
   const [isPending, startTransition] = useTransition();
 
   const onToggle = (e: React.MouseEvent) => {
