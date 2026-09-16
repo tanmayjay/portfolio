@@ -29,6 +29,11 @@ export async function Footer() {
       href: profile.stackoverflow_url,
     },
     profile?.dribbble_url && { label: 'Dribbble', href: profile.dribbble_url },
+    profile?.buymeacoffee_url && {
+      label: 'Buy Me a Coffee',
+      href: profile.buymeacoffee_url,
+    },
+    profile?.patreon_url && { label: 'Patreon', href: profile.patreon_url },
     profile?.website_url && { label: 'Website', href: profile.website_url },
   ].filter(Boolean) as { label: string; href: string }[];
 

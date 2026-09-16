@@ -92,6 +92,12 @@ const SOCIALS: { id: string; label: string; placeholder: string }[] = [
     placeholder: 'https://dribbble.com/…',
   },
   { id: 'website_url', label: 'Website', placeholder: 'https://…' },
+  {
+    id: 'buymeacoffee_url',
+    label: 'Buy Me a Coffee',
+    placeholder: 'https://buymeacoffee.com/…',
+  },
+  { id: 'patreon_url', label: 'Patreon', placeholder: 'https://patreon.com/…' },
 ];
 
 export function ProfileForm({

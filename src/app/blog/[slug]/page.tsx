@@ -84,7 +84,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const { data: profile } = await supabase
     .from('profiles')
     .select(
-      'name, nickname, headline, profile_image_url, github_url, linkedin_url, twitter_url, website_url',
+      'name, nickname, headline, profile_image_url, github_url, linkedin_url, twitter_url, website_url, buymeacoffee_url, patreon_url',
     )
     .maybeSingle();
 

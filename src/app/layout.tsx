@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/next';
 
 import './globals.css';
 import { Footer } from '@/components/layout/footer';
+import { SupportBanner } from '@/components/public/support-banner';
 import { Header } from '@/components/layout/header';
 import { StickyHeader } from '@/components/layout/sticky-header';
 import { HideOnAdmin } from '@/components/layout/hide-on-admin';
@@ -129,7 +130,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const { data: profile } = await supabase
       .from('profiles')
       .select(
-        'name, nickname, headline, profile_image_url, github_url, linkedin_url, twitter_url, facebook_url, instagram_url, youtube_url, wordpress_url, medium_url, devto_url, stackoverflow_url, dribbble_url, website_url',
+        'name, nickname, headline, profile_image_url, github_url, linkedin_url, twitter_url, facebook_url, instagram_url, youtube_url, wordpress_url, medium_url, devto_url, stackoverflow_url, dribbble_url, website_url, buymeacoffee_url, patreon_url',
       )
       .limit(1)
       .maybeSingle();
@@ -154,6 +155,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </HideOnAdmin>
         <main className="flex-1 flex flex-col">{children}</main>
         <HideOnAdmin>
+          <SupportBanner />
           <Footer />
         </HideOnAdmin>
         <HashScroll />

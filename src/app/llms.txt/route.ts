@@ -42,7 +42,7 @@ export async function GET() {
       supabase
         .from('profiles')
         .select(
-          'name, nickname, headline, bio, short_bio, email, location, github_url, linkedin_url, twitter_url, website_url, facebook_url, instagram_url, youtube_url, wordpress_url, medium_url, devto_url, stackoverflow_url, dribbble_url',
+          'name, nickname, headline, bio, short_bio, email, location, github_url, linkedin_url, twitter_url, website_url, facebook_url, instagram_url, youtube_url, wordpress_url, medium_url, devto_url, stackoverflow_url, dribbble_url, buymeacoffee_url, patreon_url',
         )
         .limit(1)
         .maybeSingle(),
@@ -124,6 +124,8 @@ export async function GET() {
     profile?.wordpress_url ? `WordPress: ${profile.wordpress_url}` : null,
     profile?.medium_url ? `Medium: ${profile.medium_url}` : null,
     profile?.website_url ? `Website: ${profile.website_url}` : null,
+    profile?.buymeacoffee_url ? `Buy Me a Coffee: ${profile.buymeacoffee_url}` : null,
+    profile?.patreon_url ? `Patreon: ${profile.patreon_url}` : null,
   ].filter(Boolean) as string[];
   if (socials.length) {
     lines.push(section('Contact', socials.map((s) => `- ${s}`).join('\n')).trimEnd());

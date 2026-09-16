@@ -18,6 +18,8 @@ type SocialFields = Pick<
   | 'stackoverflow_url'
   | 'dribbble_url'
   | 'website_url'
+  | 'buymeacoffee_url'
+  | 'patreon_url'
 >;
 
 export function profileSameAs(profile: Partial<SocialFields> | null): string[] {
@@ -35,6 +37,8 @@ export function profileSameAs(profile: Partial<SocialFields> | null): string[] {
     profile.stackoverflow_url,
     profile.dribbble_url,
     profile.website_url,
+    profile.buymeacoffee_url,
+    profile.patreon_url,
   ]
     .map((u) => u?.trim())
     .filter((u): u is string => !!u);
@@ -54,8 +58,10 @@ export function socialHandle(url: string | null | undefined): string | null {
 
 /** Site-wide `Person` JSON-LD with social `sameAs` links. */
 export function personJsonLd(
-  profile: (Partial<Pick<Profile, 'name' | 'nickname' | 'headline' | 'profile_image_url'>> &
-    Partial<SocialFields>) | null,
+  profile:
+    | (Partial<Pick<Profile, 'name' | 'nickname' | 'headline' | 'profile_image_url'>> &
+        Partial<SocialFields>)
+    | null,
   siteUrl: string,
 ): Record<string, unknown> {
   const sameAs = profileSameAs(profile);

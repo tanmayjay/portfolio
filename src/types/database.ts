@@ -643,6 +643,7 @@ export type Database = {
         Row: {
           about_heading: string | null;
           bio: string | null;
+          buymeacoffee_url: string | null;
           created_at: string;
           devto_url: string | null;
           display_name: string | null;
@@ -658,6 +659,7 @@ export type Database = {
           medium_url: string | null;
           name: string;
           nickname: string | null;
+          patreon_url: string | null;
           phone: string | null;
           profile_image_storage_path: string | null;
           profile_image_url: string | null;
@@ -673,6 +675,7 @@ export type Database = {
         Insert: {
           about_heading?: string | null;
           bio?: string | null;
+          buymeacoffee_url?: string | null;
           created_at?: string;
           devto_url?: string | null;
           display_name?: string | null;
@@ -688,6 +691,7 @@ export type Database = {
           medium_url?: string | null;
           name: string;
           nickname?: string | null;
+          patreon_url?: string | null;
           phone?: string | null;
           profile_image_storage_path?: string | null;
           profile_image_url?: string | null;
@@ -703,6 +707,7 @@ export type Database = {
         Update: {
           about_heading?: string | null;
           bio?: string | null;
+          buymeacoffee_url?: string | null;
           created_at?: string;
           devto_url?: string | null;
           display_name?: string | null;
@@ -718,6 +723,7 @@ export type Database = {
           medium_url?: string | null;
           name?: string;
           nickname?: string | null;
+          patreon_url?: string | null;
           phone?: string | null;
           profile_image_storage_path?: string | null;
           profile_image_url?: string | null;
