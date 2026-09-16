@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Container } from '@/components/layout/container';
-import { Button } from '@/components/ui/button';
+import { buttonClassName } from '@/components/ui/button';
 import { getProductBySlug } from '@/lib/data/products';
 
 export const revalidate = 60;
@@ -86,9 +86,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           href={product.cta_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 inline-block"
+          className={buttonClassName({ variant: 'primary', className: 'mt-6' })}
         >
-          <Button variant="primary">{product.cta_label}</Button>
+          {product.cta_label}
         </Link>
       )}
     </Container>

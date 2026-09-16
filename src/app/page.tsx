@@ -5,7 +5,7 @@ import { HeroHeadline } from '@/components/public/hero-headline';
 import { HomeSections, resolveSectionOrder } from '@/components/public/home-sections';
 import { Terminal, type TerminalSequence } from '@/components/public/terminal';
 import { AdminHint } from '@/components/admin/admin-hint';
-import { Button } from '@/components/ui/button';
+import { buttonClassName } from '@/components/ui/button';
 import { getEducation } from '@/lib/data/education';
 import { getExperiences } from '@/lib/data/experiences';
 import { getNavigationItems } from '@/lib/data/navigation';
@@ -206,11 +206,11 @@ export default async function Home() {
                   'Building high-scale WordPress plugins and WooCommerce extensions at Awesome Motive. 5+ years shipping to millions of users.'}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link href="#experience">
-                  <Button variant="primary">View my work</Button>
+                <Link href="#experience" className={buttonClassName({ variant: 'primary' })}>
+                  View my work
                 </Link>
-                <Link href="/blog">
-                  <Button variant="ghost">Read the blog</Button>
+                <Link href="/blog" className={buttonClassName({ variant: 'ghost' })}>
+                  Read the blog
                 </Link>
               </div>
               <div className="social-tips mt-5 flex flex-wrap gap-3">
@@ -571,8 +571,11 @@ export default async function Home() {
               <p className="mx-auto mt-3 whitespace-pre text-text-muted max-sm:whitespace-normal">
                 I take on a small number of consulting engagements each quarter.
               </p>
-              <Link href="/contact" className="mt-7 inline-block">
-                <Button variant="primary">Get in touch</Button>
+              <Link
+                href="/contact"
+                className={buttonClassName({ variant: 'primary', className: 'mt-7' })}
+              >
+                Get in touch
               </Link>
             </div>
           </div>

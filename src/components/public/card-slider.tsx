@@ -118,7 +118,7 @@ export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1.5" aria-label="Choose slide">
+        <div className="flex flex-wrap items-center gap-1" aria-label="Choose slide">
           {Array.from({ length: snapCount }).map((_, i) => (
             <button
               key={i}
@@ -126,11 +126,16 @@ export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps
               onClick={() => emblaApi?.scrollTo(i)}
               aria-label={`Go to slide ${i + 1}`}
               aria-current={i === selected}
-              className={cn(
-                'h-1.5 cursor-pointer rounded-full transition-all',
-                i === selected ? 'w-6 bg-green' : 'w-1.5 bg-border hover:bg-text-faint',
-              )}
-            />
+              className="group flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  'h-1.5 rounded-full transition-all',
+                  i === selected ? 'w-6 bg-green' : 'w-1.5 bg-border group-hover:bg-text-faint',
+                )}
+              />
+            </button>
           ))}
         </div>
         <div className="flex shrink-0 items-center gap-2">

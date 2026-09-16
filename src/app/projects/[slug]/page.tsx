@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Container } from '@/components/layout/container';
-import { Button } from '@/components/ui/button';
+import { buttonClassName } from '@/components/ui/button';
 import { EntitySkillPills } from '@/components/public/entity-skills';
 import { getSkillsForEntities } from '@/lib/data/entity-skills';
 import { getProjectBySlug } from '@/lib/data/projects';
@@ -32,8 +32,7 @@ export async function generateMetadata({
     .maybeSingle();
   if (!project) return { title: 'Project not found' };
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const description =
-    project.short_description ?? project.description?.slice(0, 160) ?? undefined;
+  const description = project.short_description ?? project.description?.slice(0, 160) ?? undefined;
   const images = project.image_url ? [project.image_url] : undefined;
   return {
     title: project.title,
@@ -100,18 +99,29 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             href={(project as unknown as { project_url: string }).project_url}
             target="_blank"
             rel="noopener noreferrer"
+            className={buttonClassName({ variant: 'primary' })}
           >
-            <Button variant="primary">View project</Button>
+            View project
           </Link>
         )}
         {project.github_url && (
-          <Link href={project.github_url} target="_blank" rel="noopener noreferrer">
-            <Button variant="ghost">GitHub</Button>
+          <Link
+            href={project.github_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClassName({ variant: 'ghost' })}
+          >
+            GitHub
           </Link>
         )}
         {project.live_url && (
-          <Link href={project.live_url} target="_blank" rel="noopener noreferrer">
-            <Button variant="ghost">Live</Button>
+          <Link
+            href={project.live_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClassName({ variant: 'ghost' })}
+          >
+            Live
           </Link>
         )}
       </div>

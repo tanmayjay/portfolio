@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Button } from '@/components/ui/button';
+import { buttonClassName } from '@/components/ui/button';
 import { Container } from '@/components/layout/container';
 
 export default function NotFound() {
@@ -11,8 +11,8 @@ export default function NotFound() {
       <p className="mt-3 max-w-md text-text-muted">
         The page you are looking for does not exist or has been moved.
       </p>
-      <Link href="/" className="mt-8">
-        <Button variant="primary">Back to home</Button>
+      <Link href="/" className={buttonClassName({ variant: 'primary', className: 'mt-8' })}>
+        Back to home
       </Link>
     </Container>
   );

@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
 import { OrgLogo } from '@/components/public/org-logo';
-import { Button } from '@/components/ui/button';
+import { buttonClassName } from '@/components/ui/button';
 import { PrintButton } from '@/components/cv/print-button';
 import { createStaticClient } from '@/lib/supabase/static';
 import { personJsonLd } from '@/lib/seo/social';
@@ -98,8 +98,13 @@ export default async function CvPage() {
         </div>
         <div className="flex gap-2 print:hidden">
           {pdfHref && (
-            <Link href={pdfHref} target="_blank" rel="noopener noreferrer">
-              <Button variant="primary">Download PDF</Button>
+            <Link
+              href={pdfHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClassName({ variant: 'primary' })}
+            >
+              Download PDF
             </Link>
           )}
           <PrintButton />

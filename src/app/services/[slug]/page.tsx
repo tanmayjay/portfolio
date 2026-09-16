@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Container } from '@/components/layout/container';
-import { Button } from '@/components/ui/button';
+import { buttonClassName } from '@/components/ui/button';
 import { EntitySkillPills } from '@/components/public/entity-skills';
 import { getSkillsForEntities } from '@/lib/data/entity-skills';
 import { getServiceBySlug } from '@/lib/data/services';
@@ -90,9 +90,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           href={service.cta_url}
           target={isContactLink ? undefined : '_blank'}
           rel={isContactLink ? undefined : 'noopener noreferrer'}
-          className="mt-8 inline-block"
+          className={buttonClassName({ variant: 'primary', className: 'mt-8' })}
         >
-          <Button variant="primary">{service.cta_label}</Button>
+          {service.cta_label}
         </Link>
       )}
     </Container>
