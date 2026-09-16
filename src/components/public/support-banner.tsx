@@ -3,18 +3,21 @@ import { getProfile } from '@/lib/data/profile';
 function CoffeeIcon({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="2 8 20 14"
+      viewBox="0 2 24 20"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
       aria-hidden
     >
-      <path d="M5 10h11v4.5A3.5 3.5 0 0 1 12.5 18h-4A3.5 3.5 0 0 1 5 14.5V10z" />
-      <path d="M16 11h1.2a2.3 2.3 0 0 1 0 4.6H16" />
-      <path d="M4 20.5h13" />
+      <path
+        d="M7 10.5h10l-1.2 9a1.5 1.5 0 0 1-1.5 1.3H9.7a1.5 1.5 0 0 1-1.5-1.3L7 10.5z"
+        fill="#FFDD00"
+      />
+      <rect x="8" y="4" width="8" height="3" rx="1" fill="white" />
+      <rect x="4.5" y="7.5" width="15" height="2.6" rx="1.3" fill="white" />
     </svg>
   );
 }
@@ -131,7 +134,7 @@ export async function SupportBanner() {
               label="Become a patron"
               buttonClass="border border-border bg-black text-white"
               icon={<PatreonIcon className="h-4 w-4" />}
-              buttonIcon={<PatreonIcon className="h-4 w-4" />}
+              buttonIcon={<PatreonIcon className="h-4 w-4 text-[#FF424D]" />}
             />
           )}
         </div>
