@@ -76,8 +76,12 @@ export async function generateMetadata(): Promise<Metadata> {
         },
         alternates: { canonical: siteUrl },
         icons: {
-          icon: data.favicon_url ?? '/favicon.svg',
-          apple: '/apple-touch-icon.svg',
+          icon: [
+            { url: data.favicon_url ?? '/favicon.svg' },
+            { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
+          ],
+          shortcut: '/favicon.ico',
+          apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
         },
       };
     }
@@ -96,7 +100,14 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: 'website', siteName: 'Tanmay Kirtania', url: siteUrl },
     twitter: { card: 'summary_large_image' },
     alternates: { canonical: siteUrl },
-    icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.svg' },
+    icons: {
+      icon: [
+        { url: '/favicon.svg' },
+        { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
+      ],
+      shortcut: '/favicon.ico',
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
   };
 }
 
