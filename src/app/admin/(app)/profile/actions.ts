@@ -40,6 +40,9 @@ const FIELDS = [
   'devto_url',
   'stackoverflow_url',
   'dribbble_url',
+  'taplink_url',
+  'qr_image_url',
+  'qr_image_storage_path',
 ] as const;
 
 export async function updateProfileAction(prevState: { error: string | null }, formData: FormData) {
@@ -80,6 +83,9 @@ export async function updateProfileAction(prevState: { error: string | null }, f
     devto_url: toNull(d.devto_url),
     stackoverflow_url: toNull(d.stackoverflow_url),
     dribbble_url: toNull(d.dribbble_url),
+    taplink_url: toNull(d.taplink_url),
+    qr_image_url: toNull(d.qr_image_url),
+    qr_image_storage_path: toNull(d.qr_image_storage_path),
   };
 
   // Progressive fallback for schema cache lag (migrations 007/008 not yet applied in Supabase).

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { Container } from '@/components/layout/container';
+import { ContactQr } from '@/components/public/contact-qr';
 import { getProfile } from '@/lib/data/profile';
 import { getServiceBySlug } from '@/lib/data/services';
 
@@ -134,6 +135,12 @@ export default async function ContactPage({
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {profile?.qr_image_url?.trim() && (
+            <div className="rounded-[10px] border border-border bg-bg-card p-6">
+              <ContactQr src={profile.qr_image_url} />
             </div>
           )}
 

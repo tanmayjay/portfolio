@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { isAllowedTaplinkUrl } from '@/lib/taplink';
+
 const urlField = z.string().trim().url().optional().or(z.literal(''));
 
 export const profileSchema = z.object({
@@ -30,4 +32,9 @@ export const profileSchema = z.object({
   devto_url: urlField,
   stackoverflow_url: urlField,
   dribbble_url: urlField,
+  taplink_url: urlField.refine((v) => isAllowedTaplinkUrl(v ?? ''), {
+    message: 'Taplink URL must be an https://taplink.cc link.',
+  }),
+  qr_image_url: urlField,
+  qr_image_storage_path: z.string().trim().max(500).optional().or(z.literal('')),
 });

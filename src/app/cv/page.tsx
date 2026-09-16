@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
+import { ContactQr } from '@/components/public/contact-qr';
 import { OrgLogo } from '@/components/public/org-logo';
 import { buttonClassName } from '@/components/ui/button';
 import { PrintButton } from '@/components/cv/print-button';
@@ -109,6 +110,7 @@ export default async function CvPage() {
           )}
           <PrintButton />
         </div>
+        {profile?.qr_image_url?.trim() && <ContactQr src={profile.qr_image_url} size="sm" />}
       </div>
 
       {/* For print, we render a plain button that triggers print via client, but SSR fallback is link */}

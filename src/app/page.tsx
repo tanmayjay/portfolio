@@ -20,6 +20,7 @@ import { getServices } from '@/lib/data/services';
 import { getSiteSettings } from '@/lib/data/site-settings';
 import { getSkills } from '@/lib/data/skills';
 import { SectionSeparator } from '@/components/layout/section-separator';
+import { ContactQr } from '@/components/public/contact-qr';
 import { GitHubDashboard } from '@/components/public/github-dashboard';
 import { SupportBanner } from '@/components/public/support-banner';
 
@@ -590,6 +591,9 @@ export default async function Home() {
               >
                 Get in touch
               </Link>
+              {profile?.qr_image_url?.trim() && (
+                <ContactQr src={profile.qr_image_url} size="sm" className="mt-7" />
+              )}
             </div>
           </div>
         </Container>

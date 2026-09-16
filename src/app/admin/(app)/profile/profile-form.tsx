@@ -119,11 +119,18 @@ export function ProfileForm({
     path: string;
     publicUrl: string | null;
   } | null>(null);
+  const [qrUploaded, setQrUploaded] = useState<{
+    path: string;
+    publicUrl: string | null;
+  } | null>(null);
 
   const storedPath =
     (profile as { profile_image_storage_path?: string | null } | null)
       ?.profile_image_storage_path ?? null;
   const effectiveImageUrl = uploaded?.publicUrl ?? profile?.profile_image_url ?? null;
+  const storedQrPath =
+    (profile as { qr_image_storage_path?: string | null } | null)?.qr_image_storage_path ?? null;
+  const effectiveQrUrl = qrUploaded?.publicUrl ?? profile?.qr_image_url ?? null;
 
   const getDefault = (key: string) => {
     const p = profile as Record<string, string | null | undefined> | null | undefined;
@@ -145,6 +152,18 @@ export function ProfileForm({
             type="hidden"
             name="profile_image_url"
             value={uploaded?.publicUrl ?? getDefault('profile_image_url')}
+            readOnly
+          />
+          <input
+            type="hidden"
+            name="qr_image_storage_path"
+            value={qrUploaded?.path ?? storedQrPath ?? ''}
+            readOnly
+          />
+          <input
+            type="hidden"
+            name="qr_image_url"
+            value={qrUploaded?.publicUrl ?? getDefault('qr_image_url')}
             readOnly
           />
 
@@ -248,7 +267,7 @@ export function ProfileForm({
 
           <Section
             title="Contact"
-            description="Public contact details shown on the homepage and contact section."
+            description="Email appears on the homepage and contact page. Phone is stored for your reference and never displayed publicly."
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="email" label="Email">
@@ -339,6 +358,75 @@ export function ProfileForm({
             </div>
           </Section>
 
+          <Section
+            title="Taplink & visiting-card QR"
+            description="Taplink renders as a floating widget button across the site — it never appears in the footer, hero or contact link lists."
+          >
+            <div className="grid gap-4">
+              <Field
+                id="taplink_url"
+                label="Taplink URL"
+                hint="Must be an https://taplink.cc link. Empty hides the widget."
+              >
+                <Input
+                  id="taplink_url"
+                  name="taplink_url"
+                  type="url"
+                  defaultValue={getDefault('taplink_url')}
+                  placeholder="https://taplink.cc/…"
+                />
+              </Field>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              {effectiveQrUrl ? (
+                <Image
+                  src={effectiveQrUrl}
+                  alt="Visiting-card QR code"
+                  width={96}
+                  height={96}
+                  className="h-24 w-24 rounded-xl border border-border object-cover"
+                  unoptimized
+                />
+              ) : (
+                <div className="flex h-24 w-24 items-center justify-center rounded-xl border border-dashed border-border font-mono text-[11px] text-text-faint">
+                  QR
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <Field
+                  id="qr_image_url_visible"
+                  label="QR image URL"
+                  hint="Shown on the homepage contact card, /contact and /cv with a “Scan to save contact” caption."
+                >
+                  <Input
+                    id="qr_image_url_visible"
+                    type="url"
+                    defaultValue={getDefault('qr_image_url')}
+                    placeholder="https://…/qr.png"
+                    onChange={(e) => {
+                      const hidden = document.querySelector<HTMLInputElement>(
+                        'input[name="qr_image_url"]',
+                      );
+                      if (hidden && !qrUploaded) hidden.value = e.target.value;
+                    }}
+                  />
+                </Field>
+                {qrUploaded && (
+                  <p className="mt-1.5 font-mono text-[11px] text-green">
+                    New upload ready: {qrUploaded.path}
+                  </p>
+                )}
+                {storedQrPath && !qrUploaded && (
+                  <p className="mt-1.5 font-mono text-[11px] text-text-faint">
+                    Stored: {storedQrPath}
+                  </p>
+                )}
+              </div>
+            </div>
+            {/* QR uploader lives in the aside (outside this form): ImageUploader
+                renders its own <form> and nested forms break submission. */}
+          </Section>
+
           {state.error && (
             <p
               role="alert"
@@ -372,6 +460,23 @@ export function ProfileForm({
                 currentUrl={profile?.profile_image_url}
                 currentPath={storedPath}
                 onUploaded={(r) => setUploaded(r)}
+              />
+            </div>
+          </div>
+          <div className="rounded-xl border border-border bg-bg-card p-5">
+            <h2 className="font-display text-[15px] text-text">Upload QR</h2>
+            <p className="mt-1 text-[12.5px] leading-5 text-text-muted">
+              Uploads to the <span className="font-mono text-text-faint">avatars</span> bucket under{' '}
+              <span className="font-mono text-text-faint">qr/</span>. After upload, hit Save profile
+              to persist it.
+            </p>
+            <div className="mt-4">
+              <ImageUploader
+                bucket="avatars"
+                pathPrefix="qr"
+                currentUrl={profile?.qr_image_url}
+                currentPath={storedQrPath}
+                onUploaded={(r) => setQrUploaded(r)}
               />
             </div>
           </div>

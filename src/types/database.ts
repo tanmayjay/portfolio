@@ -664,9 +664,12 @@ export type Database = {
           phone: string | null;
           profile_image_storage_path: string | null;
           profile_image_url: string | null;
+          qr_image_storage_path: string | null;
+          qr_image_url: string | null;
           resume_url: string | null;
           short_bio: string | null;
           stackoverflow_url: string | null;
+          taplink_url: string | null;
           twitter_url: string | null;
           updated_at: string;
           website_url: string | null;
@@ -697,9 +700,12 @@ export type Database = {
           phone?: string | null;
           profile_image_storage_path?: string | null;
           profile_image_url?: string | null;
+          qr_image_storage_path?: string | null;
+          qr_image_url?: string | null;
           resume_url?: string | null;
           short_bio?: string | null;
           stackoverflow_url?: string | null;
+          taplink_url?: string | null;
           twitter_url?: string | null;
           updated_at?: string;
           website_url?: string | null;
@@ -730,9 +736,12 @@ export type Database = {
           phone?: string | null;
           profile_image_storage_path?: string | null;
           profile_image_url?: string | null;
+          qr_image_storage_path?: string | null;
+          qr_image_url?: string | null;
           resume_url?: string | null;
           short_bio?: string | null;
           stackoverflow_url?: string | null;
+          taplink_url?: string | null;
           twitter_url?: string | null;
           updated_at?: string;
           website_url?: string | null;
