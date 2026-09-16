@@ -110,7 +110,6 @@ export default async function CvPage() {
           )}
           <PrintButton />
         </div>
-        {profile?.qr_image_url?.trim() && <ContactQr src={profile.qr_image_url} size="sm" />}
       </div>
 
       {/* For print, we render a plain button that triggers print via client, but SSR fallback is link */}
@@ -223,6 +222,12 @@ export default async function CvPage() {
           </p>
         )}
       </div>
+
+      {profile?.qr_enabled === true && profile?.qr_image_url?.trim() && (
+        <div className="mx-auto mt-10 max-w-[760px] rounded-[10px] border border-border bg-bg-card p-6">
+          <ContactQr src={profile.qr_image_url} />
+        </div>
+      )}
 
       <script
         type="application/ld+json"

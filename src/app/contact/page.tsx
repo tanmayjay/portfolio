@@ -138,7 +138,7 @@ export default async function ContactPage({
             </div>
           )}
 
-          {profile?.qr_image_url?.trim() && (
+          {profile?.qr_enabled === true && profile?.qr_image_url?.trim() && (
             <div className="rounded-[10px] border border-border bg-bg-card p-6">
               <ContactQr src={profile.qr_image_url} />
             </div>

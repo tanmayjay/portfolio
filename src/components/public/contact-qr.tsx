@@ -5,10 +5,12 @@ import { cn } from '@/lib/utils/cn';
 export function ContactQr({
   src,
   size = 'md',
+  hideCaption = false,
   className,
 }: {
   src: string;
   size?: 'sm' | 'md';
+  hideCaption?: boolean;
   className?: string;
 }) {
   const dims = size === 'sm' ? 88 : 160;
@@ -21,12 +23,14 @@ export function ContactQr({
         width={dims}
         height={dims}
         loading="lazy"
-        className="rounded-lg border border-border bg-white object-cover"
+        className="rounded-lg border border-border object-cover"
         style={{ width: dims, height: dims }}
       />
-      <figcaption className="font-mono text-[11px] text-text-faint">
-        Scan to save contact
-      </figcaption>
+      {!hideCaption && (
+        <figcaption className="font-mono text-[11px] text-text-faint">
+          Scan to save contact
+        </figcaption>
+      )}
     </figure>
   );
 }
