@@ -29,12 +29,13 @@ function ArrowIcon({ dir }: { dir: 'prev' | 'next' }) {
 
 export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps) {
   const count = children.length;
+  const isGallery = count > 3;
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: 'start',
     containScroll: 'trimSnaps',
     slidesToScroll: 1,
     dragFree: false,
-    loop: count > 1,
+    loop: isGallery,
   });
   const [selected, setSelected] = useState(0);
   const [snapCount, setSnapCount] = useState(count);
@@ -84,7 +85,10 @@ export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps
       onKeyDown={onKeyDown}
     >
       <div className="relative">
-        <div className="overflow-hidden" ref={emblaRef}>
+        <div
+          className={cn('overflow-hidden', isGallery && '-mx-3 px-3 sm:-mx-4 sm:px-4')}
+          ref={emblaRef}
+        >
           <div className="flex items-stretch gap-5 py-1">
             {children.map((child, i) => (
               <div
@@ -100,33 +104,41 @@ export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps
           </div>
         </div>
 
-        {/* Edge fades — hint at the peeking neighbours */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-4 bg-gradient-to-r from-bg to-transparent sm:w-8"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 z-[5] w-4 bg-gradient-to-l from-bg to-transparent sm:w-8"
-        />
+        {/* Edge fades — balanced gallery gutters, only in peek mode */}
+        {isGallery && (
+          <>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-3 bg-gradient-to-r from-bg to-transparent sm:w-6"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 z-[5] w-3 bg-gradient-to-l from-bg to-transparent sm:w-6"
+            />
+          </>
+        )}
 
-        {/* Floating gallery arrows — always visible on touch, reveal on hover on desktop */}
-        <button
-          type="button"
-          aria-label="Previous slide"
-          onClick={() => emblaApi?.scrollPrev()}
-          className="absolute -left-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted shadow-lg backdrop-blur transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green sm:inline-flex lg:-left-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:group-focus-within/slider:opacity-100"
-        >
-          <ArrowIcon dir="prev" />
-        </button>
-        <button
-          type="button"
-          aria-label="Next slide"
-          onClick={() => emblaApi?.scrollNext()}
-          className="absolute -right-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted shadow-lg backdrop-blur transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green sm:inline-flex lg:-right-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:group-focus-within/slider:opacity-100"
-        >
-          <ArrowIcon dir="next" />
-        </button>
+        {/* Floating gallery arrows — gallery mode only (>3 items) */}
+        {isGallery && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous slide"
+              onClick={() => emblaApi?.scrollPrev()}
+              className="absolute -left-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted shadow-lg backdrop-blur transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green sm:inline-flex lg:-left-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:group-focus-within/slider:opacity-100"
+            >
+              <ArrowIcon dir="prev" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next slide"
+              onClick={() => emblaApi?.scrollNext()}
+              className="absolute -right-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted shadow-lg backdrop-blur transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green sm:inline-flex lg:-right-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:group-focus-within/slider:opacity-100"
+            >
+              <ArrowIcon dir="next" />
+            </button>
+          </>
+        )}
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-4">
