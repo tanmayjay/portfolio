@@ -94,55 +94,27 @@ export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps
 
   return (
     <div
-      className="group/slider relative rounded-[10px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-green/50"
+      className="relative rounded-[10px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-green/50"
       role="region"
       aria-roledescription="carousel"
       aria-label={ariaLabel}
       tabIndex={0}
       onKeyDown={onKeyDown}
     >
-      <div className="relative">
-        <div className="overflow-hidden" ref={emblaRef}>
-          <div className="flex items-stretch gap-5 py-1">
-            {children.map((child, i) => (
-              <div
-                key={i}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${i + 1} of ${count}`}
-                className="min-w-0 shrink-0 grow-0 basis-full sm:basis-[calc(50%-10px)] lg:basis-[calc(33.333%-13.34px)]"
-              >
-                {child}
-              </div>
-            ))}
-          </div>
+      <div className="overflow-hidden" ref={emblaRef}>
+        <div className="flex items-stretch gap-5 py-1">
+          {children.map((child, i) => (
+            <div
+              key={i}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${count}`}
+              className="min-w-0 shrink-0 grow-0 basis-full sm:basis-[calc(50%-10px)] lg:basis-[calc(33.333%-13.34px)]"
+            >
+              {child}
+            </div>
+          ))}
         </div>
-
-        {/* Floating gallery arrows — gallery mode only (>3 items), disabled at ends (no loop) */}
-        {isGallery && (
-          <>
-            <button
-              type="button"
-              aria-label="Previous slide"
-              aria-disabled={!canPrev}
-              disabled={!canPrev}
-              onClick={() => emblaApi?.scrollPrev()}
-              className="absolute -left-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted shadow-lg backdrop-blur transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-border disabled:hover:text-text-muted sm:inline-flex lg:-left-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:group-focus-within/slider:opacity-100 lg:disabled:group-hover/slider:opacity-30"
-            >
-              <ArrowIcon dir="prev" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next slide"
-              aria-disabled={!canNext}
-              disabled={!canNext}
-              onClick={() => emblaApi?.scrollNext()}
-              className="absolute -right-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted shadow-lg backdrop-blur transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-border disabled:hover:text-text-muted sm:inline-flex lg:-right-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:group-focus-within/slider:opacity-100 lg:disabled:group-hover/slider:opacity-30"
-            >
-              <ArrowIcon dir="next" />
-            </button>
-          </>
-        )}
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-4">
@@ -161,11 +133,38 @@ export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps
             />
           ))}
         </div>
-        <div
-          aria-hidden
-          className="shrink-0 font-mono text-[11px] tabular-nums tracking-wide text-text-faint"
-        >
-          {pad(counter)} / {pad(count)}
+        <div className="flex shrink-0 items-center gap-2">
+          <div
+            aria-hidden
+            className="mr-1 font-mono text-[11px] tabular-nums tracking-wide text-text-faint"
+          >
+            {pad(counter)} / {pad(count)}
+          </div>
+          {/* Gallery arrows sit below the cards — gallery mode only (>3 items), disabled at ends */}
+          {isGallery && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous slide"
+                aria-disabled={!canPrev}
+                disabled={!canPrev}
+                onClick={() => emblaApi?.scrollPrev()}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-border disabled:hover:text-text-muted"
+              >
+                <ArrowIcon dir="prev" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next slide"
+                aria-disabled={!canNext}
+                disabled={!canNext}
+                onClick={() => emblaApi?.scrollNext()}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-border disabled:hover:text-text-muted"
+              >
+                <ArrowIcon dir="next" />
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
