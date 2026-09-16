@@ -129,6 +129,11 @@ export function matchPreset(tokens: Partial<ThemeTokens>): PresetKey | 'custom' 
   return 'custom';
 }
 
+/** True when two token sets agree on every theme key (case-insensitive). */
+export function sameThemeTokens(a: Partial<ThemeTokens>, b: Partial<ThemeTokens>): boolean {
+  return TOKEN_KEYS.every((k) => (a[k] ?? '').toLowerCase() === (b[k] ?? '').toLowerCase());
+}
+
 /** Map a theme row onto the CSS custom properties consumed by the UI. */
 export function tokensToVars(tokens: Partial<ThemeTokens>): Record<string, string> {
   // --green follows the CTA so accents stay readable on light themes too.

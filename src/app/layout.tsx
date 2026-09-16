@@ -112,26 +112,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Frontend theme vars — fail silently so layout never blocks.
+  // Frontend theme override — undefined when the hardcoded Dark default
+  // applies. Fail silently so layout never blocks.
   let themeVars: Record<string, string> | undefined;
   // Site-wide Person JSON-LD with social sameAs — also fail-safe.
   let personLd: Record<string, unknown> | null = null;
   try {
-    const { tokensToVars } = await import('@/lib/brand/presets');
+    const { frontendThemeVars } = await import('@/lib/brand/theme');
     const supabase = createStaticClient();
     const { data } = await supabase
       .from('theme_settings')
       .select('*')
       .eq('area', 'frontend')
       .maybeSingle();
-    if (data) {
-      // Validate CTA stays green; fallback to token default if invalid.
-      const { assertGreenHue } = await import('@/lib/utils/colors');
-      themeVars = tokensToVars({
-        ...data,
-        cta_green: assertGreenHue(data.cta_green ?? '#3ecf76', '#3ecf76'),
-      });
-    }
+    themeVars = frontendThemeVars(data);
   } catch {}
   try {
     const { personJsonLd } = await import('@/lib/seo/social');
