@@ -5,6 +5,7 @@ import { Container } from '@/components/layout/container';
 import { SectionSeparator } from '@/components/layout/section-separator';
 import { AdminHint } from '@/components/admin/admin-hint';
 import { UpvoteButton } from '@/components/blog/upvote-button';
+import { CardSlider } from '@/components/public/card-slider';
 import { MasonryGrid } from '@/components/public/masonry-grid';
 import { OrgLogo } from '@/components/public/org-logo';
 import { EntitySkillPills } from '@/components/public/entity-skills';
@@ -14,6 +15,7 @@ import type { getExperiences } from '@/lib/data/experiences';
 import type { getProfile } from '@/lib/data/profile';
 import type { getProjects } from '@/lib/data/projects';
 import type { getServices } from '@/lib/data/services';
+import type { getProducts } from '@/lib/data/products';
 import { groupSkillsByCategory, type Skill, type getSkills } from '@/lib/data/skills';
 
 export type EntitySkillMaps = {
@@ -24,7 +26,7 @@ export type EntitySkillMaps = {
 };
 
 export type SectionKey =
-  'about' | 'experience' | 'projects' | 'education' | 'skills' | 'services' | 'blog';
+  'about' | 'experience' | 'projects' | 'education' | 'skills' | 'services' | 'products' | 'blog';
 
 export const CANONICAL_ORDER: SectionKey[] = [
   'about',
@@ -33,6 +35,7 @@ export const CANONICAL_ORDER: SectionKey[] = [
   'education',
   'skills',
   'services',
+  'products',
   'blog',
 ];
 
@@ -54,6 +57,11 @@ const SEPARATORS: Record<SectionKey, { command: string; label: string; accentVar
     command: 'cat services.txt',
     label: 'SERVICES',
     accentVar: 'var(--accent-services)',
+  },
+  products: {
+    command: 'ls ./products',
+    label: 'PRODUCTS',
+    accentVar: 'var(--accent-products)',
   },
   blog: { command: 'tail -n 3 ./blog', label: 'WRITING', accentVar: 'var(--accent-blog)' },
 };
@@ -208,6 +216,7 @@ type HomeSectionsProps = {
   skills: Awaited<ReturnType<typeof getSkills>>;
   projects: Awaited<ReturnType<typeof getProjects>>;
   services: Awaited<ReturnType<typeof getServices>>;
+  products?: Awaited<ReturnType<typeof getProducts>>;
   latestPosts: Post[];
   upvoteCounts?: Map<string, number>;
   order: SectionKey[];
@@ -507,92 +516,94 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
           </Link>
         </div>
         {projects.length > 0 ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((p) => {
-              const pUrl = (p as unknown as { project_url?: string | null }).project_url?.trim();
-              const via = (
-                p as unknown as { associated_with?: string | null }
-              ).associated_with?.trim();
-              const hasLinks = !!p.github_url?.trim() || !!p.live_url?.trim() || !!pUrl;
-              return (
-                <div
-                  key={p.id}
-                  className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_18%,var(--border))]"
-                >
+          <div className="mt-8">
+            <CardSlider ariaLabel="Projects">
+              {projects.map((p) => {
+                const pUrl = (p as unknown as { project_url?: string | null }).project_url?.trim();
+                const via = (
+                  p as unknown as { associated_with?: string | null }
+                ).associated_with?.trim();
+                const hasLinks = !!p.github_url?.trim() || !!p.live_url?.trim() || !!pUrl;
+                return (
                   <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    style={{
-                      background:
-                        'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 7%, transparent), transparent 55%)',
-                    }}
-                  />
-                  <Link href={`/projects/${p.slug}`} className="relative block">
-                    {p.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={p.image_url}
-                        alt={`${p.title} cover`}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-[140px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                      />
-                    ) : (
-                      <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
-                    )}
-                  </Link>
-                  <div className="relative flex flex-1 flex-col p-5">
-                    <Link href={`/projects/${p.slug}`} className="block">
-                      <div className="font-display text-[16px] leading-tight text-text">
-                        {p.title}
-                      </div>
+                    key={p.id}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_18%,var(--border))]"
+                  >
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      style={{
+                        background:
+                          'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 7%, transparent), transparent 55%)',
+                      }}
+                    />
+                    <Link href={`/projects/${p.slug}`} className="relative block">
+                      {p.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={p.image_url}
+                          alt={`${p.title} cover`}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-[140px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                      ) : (
+                        <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
+                      )}
                     </Link>
-                    {via && (
-                      <div className="mt-1 font-mono text-[11px] text-text-faint">via {via}</div>
-                    )}
-                    {p.short_description && (
-                      <p className="mt-2 line-clamp-2 text-[13.5px] leading-6 text-text-muted">
-                        {p.short_description}
-                      </p>
-                    )}
-                    {hasLinks && (
-                      <div className="mt-auto flex flex-wrap gap-3 border-t border-border pt-4 text-[12px] font-mono">
-                        {p.github_url?.trim() && (
-                          <a
-                            href={p.github_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
-                          >
-                            GitHub <span aria-hidden>↗</span>
-                          </a>
-                        )}
-                        {p.live_url?.trim() && (
-                          <a
-                            href={p.live_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
-                          >
-                            Live <span aria-hidden>↗</span>
-                          </a>
-                        )}
-                        {pUrl && (
-                          <a
-                            href={pUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
-                          >
-                            Link <span aria-hidden>↗</span>
-                          </a>
-                        )}
-                      </div>
-                    )}
+                    <div className="relative flex flex-1 flex-col p-5">
+                      <Link href={`/projects/${p.slug}`} className="block">
+                        <div className="font-display text-[16px] leading-tight text-text">
+                          {p.title}
+                        </div>
+                      </Link>
+                      {via && (
+                        <div className="mt-1 font-mono text-[11px] text-text-faint">via {via}</div>
+                      )}
+                      {p.short_description && (
+                        <p className="mt-2 line-clamp-2 text-[13.5px] leading-6 text-text-muted">
+                          {p.short_description}
+                        </p>
+                      )}
+                      {hasLinks && (
+                        <div className="mt-auto flex flex-wrap gap-3 border-t border-border pt-4 text-[12px] font-mono">
+                          {p.github_url?.trim() && (
+                            <a
+                              href={p.github_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
+                            >
+                              GitHub <span aria-hidden>↗</span>
+                            </a>
+                          )}
+                          {p.live_url?.trim() && (
+                            <a
+                              href={p.live_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
+                            >
+                              Live <span aria-hidden>↗</span>
+                            </a>
+                          )}
+                          {pUrl && (
+                            <a
+                              href={pUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
+                            >
+                              Link <span aria-hidden>↗</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </CardSlider>
           </div>
         ) : (
           <AdminHint text="Projects will appear here once added." href="/admin/projects" />
@@ -840,67 +851,137 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
           </Link>
         </div>
         {services.length > 0 ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s) => (
-              <div
-                key={s.id}
-                className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-services)_18%,var(--border))]"
-                style={{ borderTop: '2px solid var(--accent-services)' }}
+          <div className="mt-8">
+            <CardSlider ariaLabel="Services">
+              {services.map((s) => (
+                <div
+                  key={s.id}
+                  className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-services)_18%,var(--border))]"
+                  style={{ borderTop: '2px solid var(--accent-services)' }}
+                >
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{
+                      background:
+                        'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-services) 7%, transparent), transparent 55%)',
+                    }}
+                  />
+                  <Link href={`/services/${s.slug}`} className="relative block">
+                    {s.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={s.image_url}
+                        alt={`${s.title} cover`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-[160px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(108,142,224,0.18)] to-bg-raised" />
+                    )}
+                  </Link>
+                  <div className="relative flex flex-1 flex-col p-6">
+                    <Link href={`/services/${s.slug}`} className="block">
+                      <h3 className="font-display text-[16.5px] leading-tight text-text">
+                        {s.title}
+                      </h3>
+                    </Link>
+                    {s.description && (
+                      <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-[13.5px] leading-6 text-text-muted">
+                        {s.description}
+                      </p>
+                    )}
+                    <div className="mt-auto border-t border-border pt-4">
+                      <Link
+                        href={`/services/${s.slug}`}
+                        className="inline-flex items-center gap-1 text-[13px] text-[var(--accent-services)] transition-colors hover:underline"
+                      >
+                        View details
+                        <span
+                          aria-hidden
+                          className="transition-transform group-hover:translate-x-0.5"
+                        >
+                          →
+                        </span>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </CardSlider>
+          </div>
+        ) : (
+          <AdminHint text="Services will appear here once added." href="/admin/services" />
+        )}
+      </Container>
+    </section>
+  );
+}
+
+function ProductsSection({ products }: Pick<HomeSectionsProps, 'products'>) {
+  if (!products || products.length === 0) return null;
+  return (
+    <section id="products" className="py-[88px]">
+      <Container>
+        <div className="flex items-baseline justify-between">
+          <div>
+            <div className="text-[13px] text-[var(--accent-products)]">Products</div>
+            <h2 className="mt-2 text-[28px]">What I&apos;ve shipped</h2>
+          </div>
+          <Link
+            href="/products"
+            className="group inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text"
+          >
+            View all
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </Link>
+        </div>
+        <div className="mt-8">
+          <CardSlider ariaLabel="Products">
+            {products.map((p) => (
+              <Link
+                key={p.id}
+                href={`/products/${p.slug}`}
+                className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-products)_18%,var(--border))]"
               >
                 <div
                   aria-hidden
                   className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                   style={{
                     background:
-                      'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-services) 7%, transparent), transparent 55%)',
+                      'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-products) 7%, transparent), transparent 55%)',
                   }}
                 />
-                <Link href={`/services/${s.slug}`} className="relative block">
-                  {s.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={s.image_url}
-                      alt={`${s.title} cover`}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-[160px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(108,142,224,0.18)] to-bg-raised" />
-                  )}
-                </Link>
-                <div className="relative flex flex-1 flex-col p-6">
-                  <Link href={`/services/${s.slug}`} className="block">
-                    <h3 className="font-display text-[16.5px] leading-tight text-text">
-                      {s.title}
-                    </h3>
-                  </Link>
-                  {s.description && (
-                    <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-[13.5px] leading-6 text-text-muted">
-                      {s.description}
-                    </p>
-                  )}
-                  <div className="mt-auto border-t border-border pt-4">
-                    <Link
-                      href={`/services/${s.slug}`}
-                      className="inline-flex items-center gap-1 text-[13px] text-[var(--accent-services)] transition-colors hover:underline"
-                    >
-                      View details
-                      <span
-                        aria-hidden
-                        className="transition-transform group-hover:translate-x-0.5"
-                      >
-                        →
-                      </span>
-                    </Link>
+                {p.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={p.image_url}
+                    alt={`${p.title} cover`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[160px] w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(201,127,209,0.18)] to-bg-raised" />
+                )}
+                <div className="relative p-5">
+                  <div className="font-mono text-[10.5px] text-[var(--accent-products)]">
+                    {p.status.toUpperCase()}
                   </div>
+                  <div className="mt-1 font-display text-[16px] text-text">{p.title}</div>
+                  {p.description && (
+                    <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">
+                      {p.description}
+                    </div>
+                  )}
                 </div>
-              </div>
+              </Link>
             ))}
-          </div>
-        ) : (
-          <AdminHint text="Services will appear here once added." href="/admin/services" />
-        )}
+          </CardSlider>
+        </div>
       </Container>
     </section>
   );
@@ -929,67 +1010,69 @@ function BlogSection({
             </span>
           </Link>
         </div>
-        <div className="mt-8 flex gap-4 overflow-x-auto pb-2">
-          {latestPosts.map((post: Post) => (
-            <div
-              key={post.slug}
-              className="group relative flex w-[300px] shrink-0 flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
-            >
+        <div className="mt-8">
+          <CardSlider ariaLabel="Blog posts">
+            {latestPosts.map((post: Post) => (
               <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                style={{
-                  background:
-                    'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
-                }}
-              />
-              <Link href={`/blog/${post.slug}`} className="relative block">
-                {post.featured_image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={post.featured_image_url}
-                    alt={`${post.title} cover`}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[140px] w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
-                )}
-              </Link>
-              <div className="relative flex flex-1 flex-col p-5">
-                <Link href={`/blog/${post.slug}`} className="block">
-                  <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
-                    {post.title}
-                  </div>
-                </Link>
-                {post.excerpt && (
-                  <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
-                    {post.excerpt}
-                  </div>
-                )}
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  {post.published_at ? (
-                    <div className="font-mono text-[11.5px] text-text-faint">
-                      {new Date(post.published_at).toLocaleDateString('en-US', {
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </div>
+                key={post.slug}
+                className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
+              >
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
+                  }}
+                />
+                <Link href={`/blog/${post.slug}`} className="relative block">
+                  {post.featured_image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={post.featured_image_url}
+                      alt={`${post.title} cover`}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-[140px] w-full object-cover"
+                    />
                   ) : (
-                    <span />
+                    <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
                   )}
-                  <UpvoteButton
-                    postId={post.id}
-                    slug={post.slug}
-                    initialUpvotes={upvoteCounts?.get(post.id) ?? 0}
-                    initialVoted={false}
-                    compact
-                  />
+                </Link>
+                <div className="relative flex flex-1 flex-col p-5">
+                  <Link href={`/blog/${post.slug}`} className="block">
+                    <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
+                      {post.title}
+                    </div>
+                  </Link>
+                  {post.excerpt && (
+                    <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
+                      {post.excerpt}
+                    </div>
+                  )}
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    {post.published_at ? (
+                      <div className="font-mono text-[11.5px] text-text-faint">
+                        {new Date(post.published_at).toLocaleDateString('en-US', {
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </div>
+                    ) : (
+                      <span />
+                    )}
+                    <UpvoteButton
+                      postId={post.id}
+                      slug={post.slug}
+                      initialUpvotes={upvoteCounts?.get(post.id) ?? 0}
+                      initialVoted={false}
+                      compact
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </CardSlider>
         </div>
       </Container>
     </section>
@@ -1020,6 +1103,9 @@ export function HomeSections(props: HomeSectionsProps) {
   const restGroupedSkills: typeof groupedSkills = Object.fromEntries(
     Object.entries(groupedSkills).filter(([, list]) => list.length > 0),
   );
+
+  // Products slider is implemented but hidden on the homepage until enabled.
+  const SHOW_PRODUCTS_ON_HOME = false;
 
   const bodies: Record<SectionKey, React.ReactNode> = {
     about: (
@@ -1055,11 +1141,18 @@ export function HomeSections(props: HomeSectionsProps) {
       />
     ),
     services: <ServicesSection services={props.services} />,
+    products: <ProductsSection products={props.products} />,
     blog: <BlogSection latestPosts={latestPosts} upvoteCounts={props.upvoteCounts} />,
   };
 
   // Blog renders nothing without posts — drop it (and its number) entirely.
-  const visible = order.filter((key) => (key === 'blog' ? latestPosts.length > 0 : true));
+  // Products stays hidden until SHOW_PRODUCTS_ON_HOME is flipped.
+  const visible = order.filter((key) => {
+    if (key === 'blog') return latestPosts.length > 0;
+    if (key === 'products')
+      return SHOW_PRODUCTS_ON_HOME && !!props.products && props.products.length > 0;
+    return true;
+  });
 
   return (
     <>

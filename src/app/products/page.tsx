@@ -28,7 +28,7 @@ export default async function ProductsPage() {
     <Container className="py-16">
       <div className="text-[13px] text-[var(--accent-products)]">Products</div>
       <h1 className="mt-2 font-display text-[32px] text-text">What I&apos;ve shipped</h1>
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => (
           <Link
             key={p.id}

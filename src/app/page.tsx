@@ -13,6 +13,7 @@ import { getSkillCategories } from '@/lib/data/skill-categories';
 import { getSkillsForEntities } from '@/lib/data/entity-skills';
 import type { Post } from '@/lib/data/posts';
 import { getProfile } from '@/lib/data/profile';
+import { getProducts } from '@/lib/data/products';
 import { getProjects } from '@/lib/data/projects';
 import { getServices } from '@/lib/data/services';
 import { getSiteSettings } from '@/lib/data/site-settings';
@@ -24,17 +25,27 @@ import { GitHubDashboard } from '@/components/public/github-dashboard';
 export const revalidate = 60;
 
 export default async function Home() {
-  const [profile, experiences, education, skills, projects, services, siteSettings, navItems] =
-    await Promise.all([
-      getProfile(),
-      getExperiences(),
-      getEducation(),
-      getSkills(),
-      getProjects(),
-      getServices(),
-      getSiteSettings(),
-      getNavigationItems(),
-    ]);
+  const [
+    profile,
+    experiences,
+    education,
+    skills,
+    projects,
+    services,
+    products,
+    siteSettings,
+    navItems,
+  ] = await Promise.all([
+    getProfile(),
+    getExperiences(),
+    getEducation(),
+    getSkills(),
+    getProjects(),
+    getServices(),
+    getProducts(),
+    getSiteSettings(),
+    getNavigationItems(),
+  ]);
 
   // Published posts for slider (M6 will expand to embla slider)
   let latestPosts: Post[] = [];
@@ -502,6 +513,7 @@ export default async function Home() {
         skills={skills}
         projects={projects}
         services={services}
+        products={products}
         latestPosts={latestPosts}
         upvoteCounts={upvoteCounts}
         order={sectionOrder}
