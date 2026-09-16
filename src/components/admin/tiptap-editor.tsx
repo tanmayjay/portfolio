@@ -132,7 +132,7 @@ function ToolbarButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'rounded px-2 py-1 text-[12px] font-medium transition-colors',
+        'cursor-pointer rounded px-2 py-1 text-[12px] font-medium transition-colors',
         active ? 'bg-green/15 text-green' : 'text-text-faint hover:bg-bg-raised hover:text-text',
         disabled && 'opacity-40 cursor-not-allowed',
       )}
@@ -166,7 +166,6 @@ export function TiptapEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
-        code: false,
         codeBlock: false,
       }),
       CodeBlockLowlight.extend({
@@ -331,7 +330,7 @@ export function TiptapEditor({
             onClick={() => switchMode(m)}
             aria-pressed={mode === m}
             className={cn(
-              'rounded px-2 py-1 text-[12px] font-medium transition-colors',
+              'cursor-pointer rounded px-2 py-1 text-[12px] font-medium transition-colors',
               mode === m
                 ? 'bg-green/15 text-green'
                 : 'text-text-faint hover:bg-bg-card hover:text-text',
