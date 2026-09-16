@@ -71,20 +71,30 @@ export default async function CvPage() {
   return (
     <Container className="py-10 print:py-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-8">
-        <div>
-          <h1 className="font-display text-[34px] text-text">
-            {cv?.title ?? profile?.name ?? 'Tanmay Kirtania'}
-          </h1>
-          <div className="mt-1 text-[14.5px] text-[var(--accent-about)]">
-            {cv?.subtitle ??
-              profile?.headline ??
-              'Senior Software Engineer — WordPress & WooCommerce'}
-          </div>
-          {profile?.location && (
-            <div className="mt-1 text-sm text-text-faint">
-              {profile.location} · {profile.email}
-            </div>
+        <div className="flex items-center gap-4">
+          {profile?.profile_image_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.profile_image_url}
+              alt={profile.name ?? 'Profile photo'}
+              className="h-28 w-28 shrink-0 rounded-[10px] border border-border object-cover print:h-20 print:w-20"
+            />
           )}
+          <div>
+            <h1 className="font-display text-[34px] text-text">
+              {cv?.title ?? profile?.name ?? 'Tanmay Kirtania'}
+            </h1>
+            <div className="mt-1 text-[14.5px] text-[var(--accent-about)]">
+              {cv?.subtitle ??
+                profile?.headline ??
+                'Senior Software Engineer — WordPress & WooCommerce'}
+            </div>
+            {profile?.location && (
+              <div className="mt-1 text-sm text-text-faint">
+                {profile.location} · {profile.email}
+              </div>
+            )}
+          </div>
         </div>
         <div className="flex gap-2 print:hidden">
           {pdfHref && (
