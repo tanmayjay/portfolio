@@ -13,15 +13,16 @@ type NavItem = {
 
 function handleHashClick(e: React.MouseEvent<HTMLAnchorElement>, hashHref: string) {
   const hash = hashHref.startsWith('#') ? hashHref : `#${hashHref.split('#').pop()}`;
-  const id = hash.slice(1);
-  const el = document.getElementById(id);
-  if (el || hash.startsWith('#')) {
-    e.preventDefault();
-    const url = `/${hash}`;
-    if (window.location.hash !== hash) window.history.pushState(null, '', url);
-    else window.history.replaceState(null, '', url);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  const el = document.getElementById(hash.slice(1));
+  // Section not on this page (e.g. Blog clicked from /cv or /contact):
+  // don't intercept — let the browser navigate to /#id, where the
+  // HashScroll component scrolls to the section on arrival.
+  if (!el) return;
+  e.preventDefault();
+  const url = `/${hash}`;
+  if (window.location.hash !== hash) window.history.pushState(null, '', url);
+  else window.history.replaceState(null, '', url);
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 export function HeaderNav({ items }: { items: NavItem[] }) {
