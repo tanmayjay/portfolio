@@ -20,6 +20,7 @@ import { getSiteSettings } from '@/lib/data/site-settings';
 import { getSkills } from '@/lib/data/skills';
 import { SectionSeparator } from '@/components/layout/section-separator';
 import { GitHubDashboard } from '@/components/public/github-dashboard';
+import { SupportBanner } from '@/components/public/support-banner';
 
 // ISR: public content revalidates without redeploy
 export const revalidate = 60;
@@ -577,6 +578,8 @@ export default async function Home() {
           </div>
         </Container>
       </section>
+
+      <SupportBanner />
     </>
   );
 }

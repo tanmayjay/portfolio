@@ -12,6 +12,7 @@ import { Container } from '@/components/layout/container';
 import { CodeBlock, CodePre } from '@/components/blog/code-block';
 import { ReadingProgress } from '@/components/blog/reading-progress';
 import { UpvoteButton } from '@/components/blog/upvote-button';
+import { SupportBanner } from '@/components/public/support-banner';
 import { createStaticClient } from '@/lib/supabase/static';
 import { profileSameAs } from '@/lib/seo/social';
 import { readingTime, formatReadingTime } from '@/lib/utils/reading-time';
@@ -350,6 +351,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
         )}
       </Container>
+      <SupportBanner />
     </>
   );
 }

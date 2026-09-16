@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
 import { UpvoteButton } from '@/components/blog/upvote-button';
+import { SupportBanner } from '@/components/public/support-banner';
 import { createStaticClient } from '@/lib/supabase/static';
 import { getCategories } from '@/lib/data/categories';
 
@@ -68,110 +69,113 @@ export default async function BlogPage({
   } catch {}
 
   return (
-    <Container className="py-12">
-      <div className="border-b border-border pb-8">
-        <div className="text-[13px] text-[var(--accent-blog)]">Writing</div>
-        <h1 className="mt-2 font-display text-[36px] text-text">Notes from production</h1>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link
-            href="/blog"
-            className={`rounded-full border px-3.5 py-1.5 text-xs ${!categorySlug ? 'bg-[var(--accent-blog)] border-[var(--accent-blog)] text-bg' : 'border-border text-text-muted hover:text-text'}`}
-          >
-            All
-          </Link>
-          {categories.map((c) => (
+    <>
+      <Container className="py-12">
+        <div className="border-b border-border pb-8">
+          <div className="text-[13px] text-[var(--accent-blog)]">Writing</div>
+          <h1 className="mt-2 font-display text-[36px] text-text">Notes from production</h1>
+          <div className="mt-5 flex flex-wrap gap-2">
             <Link
-              key={c.id}
-              href={`/blog?category=${c.slug}`}
-              className={`rounded-full border px-3.5 py-1.5 text-xs ${categorySlug === c.slug ? 'bg-[var(--accent-blog)] border-[var(--accent-blog)] text-bg' : 'border-border text-text-muted hover:text-text'}`}
+              href="/blog"
+              className={`rounded-full border px-3.5 py-1.5 text-xs ${!categorySlug ? 'bg-[var(--accent-blog)] border-[var(--accent-blog)] text-bg' : 'border-border text-text-muted hover:text-text'}`}
             >
-              {c.name}
+              All
             </Link>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {(posts ?? []).map((post) => (
-          <div
-            key={post.id}
-            className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
-          >
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              style={{
-                background:
-                  'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
-              }}
-            />
-            <Link href={`/blog/${post.slug}`} className="relative block">
-              {post.featured_image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={post.featured_image_url}
-                  alt={`${post.title} cover`}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-[160px] w-full object-cover"
-                />
-              ) : (
-                <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
-              )}
-            </Link>
-            <div className="relative flex flex-1 flex-col p-5">
-              <Link href={`/blog/${post.slug}`} className="block">
-                <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
-                  {post.title}
-                </div>
+            {categories.map((c) => (
+              <Link
+                key={c.id}
+                href={`/blog?category=${c.slug}`}
+                className={`rounded-full border px-3.5 py-1.5 text-xs ${categorySlug === c.slug ? 'bg-[var(--accent-blog)] border-[var(--accent-blog)] text-bg' : 'border-border text-text-muted hover:text-text'}`}
+              >
+                {c.name}
               </Link>
-              {post.excerpt && (
-                <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
-                  {post.excerpt}
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {(posts ?? []).map((post) => (
+            <div
+              key={post.id}
+              className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
+            >
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                style={{
+                  background:
+                    'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
+                }}
+              />
+              <Link href={`/blog/${post.slug}`} className="relative block">
+                {post.featured_image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={post.featured_image_url}
+                    alt={`${post.title} cover`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[160px] w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
+                )}
+              </Link>
+              <div className="relative flex flex-1 flex-col p-5">
+                <Link href={`/blog/${post.slug}`} className="block">
+                  <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
+                    {post.title}
+                  </div>
+                </Link>
+                {post.excerpt && (
+                  <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
+                    {post.excerpt}
+                  </div>
+                )}
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <div className="font-mono text-[11.5px] text-text-faint">
+                    {post.published_at
+                      ? new Date(post.published_at).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
+                      : ''}
+                  </div>
+                  <UpvoteButton
+                    postId={post.id}
+                    slug={post.slug}
+                    initialUpvotes={upvoteCounts.get(post.id) ?? 0}
+                    initialVoted={false}
+                    compact
+                  />
                 </div>
-              )}
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <div className="font-mono text-[11.5px] text-text-faint">
-                  {post.published_at
-                    ? new Date(post.published_at).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })
-                    : ''}
-                </div>
-                <UpvoteButton
-                  postId={post.id}
-                  slug={post.slug}
-                  initialUpvotes={upvoteCounts.get(post.id) ?? 0}
-                  initialVoted={false}
-                  compact
-                />
               </div>
             </div>
-          </div>
-        ))}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="mt-10 flex justify-center gap-2 font-mono text-xs">
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <Link
-              key={p}
-              href={`/blog${categorySlug ? `?category=${categorySlug}&` : '?'}page=${p}`}
-              className={`flex h-8 w-8 items-center justify-center rounded-md border ${p === page ? 'bg-[var(--accent-blog)] border-[var(--accent-blog)] text-bg' : 'border-border text-text-muted hover:text-text'}`}
-            >
-              {p}
-            </Link>
           ))}
         </div>
-      )}
 
-      {(posts ?? []).length === 0 && (
-        <div className="mt-8 text-center text-sm text-text-faint">
-          No posts in this category yet.
-        </div>
-      )}
-    </Container>
+        {totalPages > 1 && (
+          <div className="mt-10 flex justify-center gap-2 font-mono text-xs">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <Link
+                key={p}
+                href={`/blog${categorySlug ? `?category=${categorySlug}&` : '?'}page=${p}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-md border ${p === page ? 'bg-[var(--accent-blog)] border-[var(--accent-blog)] text-bg' : 'border-border text-text-muted hover:text-text'}`}
+              >
+                {p}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {(posts ?? []).length === 0 && (
+          <div className="mt-8 text-center text-sm text-text-faint">
+            No posts in this category yet.
+          </div>
+        )}
+      </Container>
+      <SupportBanner />
+    </>
   );
 }
