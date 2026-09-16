@@ -1,6 +1,5 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { Sidebar } from '@/components/admin/sidebar';
-import { Topbar } from '@/components/admin/topbar';
+import { AdminShell } from '@/components/admin/admin-shell';
 import { createClient } from '@/lib/supabase/server';
 
 const env = process.env.VERCEL_ENV ?? 'local';
@@ -51,14 +50,15 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   } catch {}
 
   return (
-    <div className="flex h-screen h-[100dvh] overflow-hidden bg-[var(--bg)]">
-      <Sidebar siteName={siteName} nickname={nickname} unreadMessages={unreadMessages} />
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <Topbar email={user.email ?? ''} env={env} nickname={nickname} displayName={displayName} />
-        <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <div className="mx-auto w-full max-w-[1120px] px-6 py-8 sm:px-8">{children}</div>
-        </div>
-      </div>
-    </div>
+    <AdminShell
+      siteName={siteName}
+      nickname={nickname}
+      displayName={displayName}
+      email={user.email ?? ''}
+      env={env}
+      unreadMessages={unreadMessages}
+    >
+      {children}
+    </AdminShell>
   );
 }

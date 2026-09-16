@@ -168,10 +168,16 @@ export function Sidebar({
   siteName,
   nickname,
   unreadMessages = 0,
+  collapsed = false,
+  onNavigate,
+  onToggleCollapse,
 }: {
   siteName: string;
   nickname?: string | null;
   unreadMessages?: number;
+  collapsed?: boolean;
+  onNavigate?: () => void;
+  onToggleCollapse?: () => void;
 }) {
   const pathname = usePathname();
   const groups = GROUPS.map((group) => ({
@@ -184,33 +190,47 @@ export function Sidebar({
   }));
 
   return (
-    <aside className="flex h-screen h-[100dvh] w-[248px] shrink-0 flex-col overflow-hidden border-r border-border bg-[color-mix(in_srgb,var(--bg)_82%,black)]">
+    <aside
+      className={cn(
+        'flex h-screen h-[100dvh] shrink-0 flex-col overflow-hidden border-r border-border bg-[color-mix(in_srgb,var(--bg)_82%,black)] transition-[width] duration-200',
+        collapsed ? 'w-[68px]' : 'w-[248px]',
+      )}
+    >
       <Link
         href="/"
-        className="group flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-5"
-        title="View homepage"
+        className={cn(
+          'group flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-5',
+          collapsed && 'justify-center px-0',
+        )}
+        title={collapsed ? `${siteName} — View homepage` : 'View homepage'}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-green/15 font-display text-[15px] text-green">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green/15 font-display text-[15px] text-green">
           {(siteName.trim().charAt(0) || 'T').toUpperCase()}
         </span>
-        <span className="min-w-0">
-          <span className="block truncate font-display text-[15px] leading-tight text-text transition-colors group-hover:text-green">
-            {siteName}
+        {!collapsed && (
+          <span className="min-w-0">
+            <span className="block truncate font-display text-[15px] leading-tight text-text transition-colors group-hover:text-green">
+              {siteName}
+            </span>
+            <span className="mt-0.5 block truncate font-mono text-[10px] tracking-wide text-text-faint transition-colors group-hover:text-text-muted">
+              {nickname && nickname.toLowerCase() !== siteName.toLowerCase()
+                ? `aka ${nickname} · View site →`
+                : 'View site →'}
+            </span>
           </span>
-          <span className="mt-0.5 block truncate font-mono text-[10px] tracking-wide text-text-faint transition-colors group-hover:text-text-muted">
-            {nickname && nickname.toLowerCase() !== siteName.toLowerCase()
-              ? `aka ${nickname} · View site →`
-              : 'View site →'}
-          </span>
-        </span>
+        )}
       </Link>
 
       <nav className="flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {groups.map((group, gi) => (
           <div key={group.label} className={gi > 0 ? 'mt-6' : ''}>
-            <div className="px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-text-faint">
-              {group.label}
-            </div>
+            {collapsed ? (
+              <div aria-hidden className="mx-auto mb-2 h-px w-8 bg-border" />
+            ) : (
+              <div className="px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-text-faint">
+                {group.label}
+              </div>
+            )}
             <ul className="space-y-1">
               {group.items.map((item) => {
                 const active =
@@ -221,20 +241,25 @@ export function Sidebar({
                     <Link
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
+                      title={collapsed ? item.label : undefined}
+                      onClick={onNavigate}
                       className={cn(
                         'group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] transition-all',
+                        collapsed && 'justify-center px-0',
                         active
                           ? 'bg-green/[0.10] font-medium text-text'
                           : 'text-text-muted hover:bg-bg-raised hover:text-text',
                       )}
                     >
-                      <span
-                        aria-hidden
-                        className={cn(
-                          'absolute left-0 top-1/2 h-5 w-[2.5px] -translate-y-1/2 rounded-full bg-green transition-opacity',
-                          active ? 'opacity-100' : 'opacity-0',
-                        )}
-                      />
+                      {!collapsed && (
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'absolute left-0 top-1/2 h-5 w-[2.5px] -translate-y-1/2 rounded-full bg-green transition-opacity',
+                            active ? 'opacity-100' : 'opacity-0',
+                          )}
+                        />
+                      )}
                       <span
                         className={cn(
                           active ? 'text-green' : 'text-text-faint group-hover:text-text-muted',
@@ -242,8 +267,8 @@ export function Sidebar({
                       >
                         {item.icon}
                       </span>
-                      {item.label}
-                      {item.badge !== undefined && item.badge > 0 && (
+                      {!collapsed && item.label}
+                      {!collapsed && item.badge !== undefined && item.badge > 0 && (
                         <span
                           aria-label={`${item.badge} unread messages`}
                           className="ml-auto inline-flex min-w-[20px] items-center justify-center rounded-full bg-green px-1.5 py-0.5 font-mono text-[10.5px] font-semibold leading-none !text-[#0d1a12]"
@@ -251,9 +276,19 @@ export function Sidebar({
                           {item.badge > 99 ? '99+' : item.badge}
                         </span>
                       )}
-                      <LinkPendingSpinner
-                        className={item.badge !== undefined && item.badge > 0 ? 'ml-2' : 'ml-auto'}
-                      />
+                      {collapsed && item.badge !== undefined && item.badge > 0 && (
+                        <span
+                          aria-label={`${item.badge} unread messages`}
+                          className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-green"
+                        />
+                      )}
+                      {!collapsed && (
+                        <LinkPendingSpinner
+                          className={
+                            item.badge !== undefined && item.badge > 0 ? 'ml-2' : 'ml-auto'
+                          }
+                        />
+                      )}
                     </Link>
                   </li>
                 );
@@ -263,13 +298,42 @@ export function Sidebar({
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-border px-5 py-4">
-        <Link
-          href="/"
-          className="font-mono text-[11px] text-text-faint transition-colors hover:text-text-muted"
-        >
-          ← Back to website
-        </Link>
+      <div
+        className={cn(
+          'flex shrink-0 items-center gap-2 border-t border-border px-5 py-4',
+          collapsed && 'flex-col px-0',
+        )}
+      >
+        {!collapsed && (
+          <Link
+            href="/"
+            className="font-mono text-[11px] text-text-faint transition-colors hover:text-text-muted"
+          >
+            ← Back to website
+          </Link>
+        )}
+        {onToggleCollapse && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-text-faint transition-colors hover:border-text-faint hover:text-text"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.7}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={cn('h-[15px] w-[15px] transition-transform', collapsed && 'rotate-180')}
+              aria-hidden
+            >
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </button>
+        )}
       </div>
     </aside>
   );
