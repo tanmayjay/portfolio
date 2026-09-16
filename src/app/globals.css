@@ -11,7 +11,7 @@
   --text: #f4f2ec;
   --text-dim: #e5e3dd;
   --text-muted: #a9a7a0;
-  --text-faint: #6f6d68;
+  --text-faint: #9a9892;
   --green: #3ecf76;
   --green-ink: #0d1a12;
 
@@ -297,7 +297,7 @@ body {
 /* Lowlight token mapping — reuse the same palette as sugar-high */
 .tiptap pre .hljs-comment,
 .tiptap pre .hljs-quote {
-  color: #6f6d68;
+  color: var(--text-faint);
   font-style: italic;
 }
 
@@ -344,7 +344,7 @@ body {
   --sh-entity: #6c8ee0;
   --sh-jsxliterals: #e0a458;
   --sh-sign: #a9a7a0;
-  --sh-comment: #6f6d68;
+  --sh-comment: var(--text-faint);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-raised);

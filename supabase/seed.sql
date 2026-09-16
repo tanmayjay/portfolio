@@ -266,8 +266,8 @@ insert into navigation_items (label, href, item_type, display_order, is_visible,
 
 -- ── theme_settings (one Dark row per area, mirrors migration 027) ──
 insert into theme_settings (area, bg_base, accent_about, accent_experience, accent_education, accent_services, accent_products, accent_blog, cta_green, bg, bg_raised, bg_card, border, text, text_dim, text_muted, text_faint) values
-  ('frontend', '#121214', '#7d9c8a', '#e0a458', '#9b8ec4', '#6c8ee0', '#c97fd1', '#5fb8c9', '#3ecf76', '#121214', '#17171a', '#1b1b1e', '#232326', '#f4f2ec', '#e5e3dd', '#a9a7a0', '#6f6d68'),
-  ('admin', '#121214', '#7d9c8a', '#e0a458', '#9b8ec4', '#6c8ee0', '#c97fd1', '#5fb8c9', '#3ecf76', '#121214', '#17171a', '#1b1b1e', '#232326', '#f4f2ec', '#e5e3dd', '#a9a7a0', '#6f6d68');
+  ('frontend', '#121214', '#7d9c8a', '#e0a458', '#9b8ec4', '#6c8ee0', '#c97fd1', '#5fb8c9', '#3ecf76', '#121214', '#17171a', '#1b1b1e', '#232326', '#f4f2ec', '#e5e3dd', '#a9a7a0', '#9a9892'),
+  ('admin', '#121214', '#7d9c8a', '#e0a458', '#9b8ec4', '#6c8ee0', '#c97fd1', '#5fb8c9', '#3ecf76', '#121214', '#17171a', '#1b1b1e', '#232326', '#f4f2ec', '#e5e3dd', '#a9a7a0', '#9a9892');
 
 -- ── cv_settings (singleton, PDF via Supabase Storage documents bucket) ──
 insert into cv_settings (title, subtitle, seo_title, seo_description, is_indexable, pdf_storage_path, pdf_url) values (

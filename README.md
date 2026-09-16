@@ -49,7 +49,7 @@ Dark base with section accents from `prd/design_concept.html:9`:
 
 ```css
 --bg: #121214 --bg-raised: #17171a --bg-card: #1b1b1e --border: #232326 --text: #f4f2ec
-  --text-dim: #e5e3dd --text-muted: #a9a7a0 --text-faint: #6f6d68 --green: #3ecf76
+  --text-dim: #e5e3dd --text-muted: #a9a7a0 --text-faint: #9a9892 --green: #3ecf76
   (CTAs only, validated) --green-ink: #0d1a12 --about: #7d9c8a --experience: #e0a458
   --services: #6c8ee0 --products: #c97fd1 --blog: #5fb8c9;
 ```

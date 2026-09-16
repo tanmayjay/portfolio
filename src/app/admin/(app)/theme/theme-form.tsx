@@ -56,7 +56,7 @@ export function ThemeForm({
           <ColorField id="text" label="Text" value={theme?.text} fallback="#f4f2ec" />
           <ColorField id="text_dim" label="Dim" value={theme?.text_dim} fallback="#e5e3dd" />
           <ColorField id="text_muted" label="Muted" value={theme?.text_muted} fallback="#a9a7a0" />
-          <ColorField id="text_faint" label="Faint" value={theme?.text_faint} fallback="#6f6d68" />
+          <ColorField id="text_faint" label="Faint" value={theme?.text_faint} fallback="#9a9892" />
         </div>
       </div>
       <div>
