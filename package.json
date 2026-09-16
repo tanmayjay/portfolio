@@ -54,5 +54,14 @@
     "prettier": "^3.9.6",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "chrome >= 109",
+    "edge >= 109",
+    "firefox >= 115",
+    "safari >= 16.4",
+    "ios_saf >= 16.4",
+    "samsung >= 22",
+    "opera >= 95"
+  ]
 }
