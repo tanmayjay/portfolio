@@ -92,6 +92,7 @@ const SOCIALS: { id: string; label: string; placeholder: string }[] = [
     placeholder: 'https://dribbble.com/…',
   },
   { id: 'website_url', label: 'Website', placeholder: 'https://…' },
+  { id: 'taplink_url', label: 'Taplink', placeholder: 'https://taplink.cc/…' },
   {
     id: 'buymeacoffee_url',
     label: 'Buy Me a Coffee',
@@ -341,7 +342,7 @@ export function ProfileForm({
 
           <Section
             title="Socials & links"
-            description="Only filled fields appear on the homepage, footer and contact section."
+            description="Only filled fields appear across the site. Taplink shows only in the contact links widget and on the contact page — never in the footer or hero."
           >
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {SOCIALS.map((s) => (
@@ -359,23 +360,31 @@ export function ProfileForm({
           </Section>
 
           <Section
-            title="Taplink & visiting-card QR"
-            description="Taplink renders as a floating widget button across the site — it never appears in the footer, hero or contact link lists."
+            title="Contact links widget & visiting-card QR"
+            description="The floating widget renders your own visiting card — photo, email and social links from the data above. It never appears in the footer or hero."
           >
             <div className="grid gap-4">
-              <Field
-                id="taplink_url"
-                label="Taplink URL"
-                hint="Must be an https://taplink.cc link. Empty hides the widget."
-              >
-                <Input
-                  id="taplink_url"
-                  name="taplink_url"
-                  type="url"
-                  defaultValue={getDefault('taplink_url')}
-                  placeholder="https://taplink.cc/…"
+              <div className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  id="contact_widget_enabled"
+                  name="contact_widget_enabled"
+                  defaultChecked={
+                    (profile as { contact_widget_enabled?: boolean | null } | null)
+                      ?.contact_widget_enabled ?? false
+                  }
+                  className="mt-1 h-4 w-4 cursor-pointer"
                 />
-              </Field>
+                <label
+                  htmlFor="contact_widget_enabled"
+                  className="cursor-pointer text-sm text-text-muted"
+                >
+                  Show contact links widget
+                  <span className="mt-0.5 block text-[12px] text-text-faint">
+                    When off, the floating button is never rendered.
+                  </span>
+                </label>
+              </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               {effectiveQrUrl ? (
@@ -396,7 +405,7 @@ export function ProfileForm({
                 <Field
                   id="qr_image_url_visible"
                   label="QR image URL"
-                  hint="Shown on the homepage contact card, /contact and /cv with a “Scan to save contact” caption."
+                  hint="Shown on /contact and /cv with a “Scan to save contact” caption."
                 >
                   <Input
                     id="qr_image_url_visible"
@@ -422,6 +431,23 @@ export function ProfileForm({
                   </p>
                 )}
               </div>
+            </div>
+            <div className="mt-4 flex items-start gap-2">
+              <input
+                type="checkbox"
+                id="qr_enabled"
+                name="qr_enabled"
+                defaultChecked={
+                  (profile as { qr_enabled?: boolean | null } | null)?.qr_enabled ?? false
+                }
+                className="mt-1 h-4 w-4 cursor-pointer"
+              />
+              <label htmlFor="qr_enabled" className="cursor-pointer text-sm text-text-muted">
+                Show QR publicly
+                <span className="mt-0.5 block text-[12px] text-text-faint">
+                  When off, the QR renders nowhere — homepage, /contact and /cv all skip it.
+                </span>
+              </label>
             </div>
             {/* QR uploader lives in the aside (outside this form): ImageUploader
                 renders its own <form> and nested forms break submission. */}

@@ -49,13 +49,15 @@ export async function updateProfileAction(prevState: { error: string | null }, f
   await requireAdmin();
   const raw: Record<string, unknown> = {};
   for (const key of FIELDS) raw[key] = formData.get(key);
+  raw.contact_widget_enabled = formData.get('contact_widget_enabled') === 'on';
+  raw.qr_enabled = formData.get('qr_enabled') === 'on';
   const parsed = profileSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
   const d = parsed.data;
   const supabase = await createClient();
   const { data: existing } = await supabase.from('profiles').select('id').limit(1).maybeSingle();
 
-  const fullPayload: Record<string, string | null> = {
+  const fullPayload: Record<string, string | boolean | null> = {
     name: d.name,
     nickname: toNull(d.nickname),
     display_name: toNull(d.display_name),
@@ -84,13 +86,15 @@ export async function updateProfileAction(prevState: { error: string | null }, f
     stackoverflow_url: toNull(d.stackoverflow_url),
     dribbble_url: toNull(d.dribbble_url),
     taplink_url: toNull(d.taplink_url),
+    contact_widget_enabled: d.contact_widget_enabled ?? false,
     qr_image_url: toNull(d.qr_image_url),
     qr_image_storage_path: toNull(d.qr_image_storage_path),
+    qr_enabled: d.qr_enabled ?? false,
   };
 
   // Progressive fallback for schema cache lag (migrations 007/008 not yet applied in Supabase).
   // If PostgREST reports a missing column, strip that column and retry.
-  const payload: Record<string, string | null> = { ...fullPayload };
+  const payload: Record<string, string | boolean | null> = { ...fullPayload };
   for (let attempt = 0; attempt < 4; attempt++) {
     let error: { message: string } | null = null;
     if (existing) {
