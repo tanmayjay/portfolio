@@ -355,6 +355,7 @@ export async function GitHubDashboard() {
                   href={`${user.html_url}?tab=repositories`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="View all repositories on GitHub"
                   className="font-mono text-[11px] text-text-faint transition-colors hover:text-text hover:underline"
                 >
                   View all →
@@ -379,6 +380,7 @@ export async function GitHubDashboard() {
                   href={`${user.html_url}?tab=repositories`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="View all repositories on GitHub"
                   className="font-mono text-[11px] text-text-faint transition-colors hover:text-text hover:underline"
                 >
                   View all →
@@ -403,6 +405,7 @@ export async function GitHubDashboard() {
                   href={`${user.html_url}?tab=repositories&q=&type=&language=&sort=stargazers`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="View most-starred repositories on GitHub"
                   className="font-mono text-[11px] text-text-faint transition-colors hover:text-text hover:underline"
                 >
                   View all →
@@ -430,6 +433,7 @@ export async function GitHubDashboard() {
                   href={`${user.html_url}?tab=repositories`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="View all repositories on GitHub"
                   className="font-mono text-[11px] text-text-faint transition-colors hover:text-text hover:underline"
                 >
                   View all →
@@ -454,6 +458,7 @@ export async function GitHubDashboard() {
                   href={`${user.html_url}?tab=repositories&q=&type=&language=&sort=stargazers`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="View most-starred repositories on GitHub"
                   className="font-mono text-[11px] text-text-faint transition-colors hover:text-text hover:underline"
                 >
                   View all →

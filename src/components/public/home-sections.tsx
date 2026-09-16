@@ -507,6 +507,7 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
           </div>
           <Link
             href="/projects"
+            aria-label="View all projects"
             className="group inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text"
           >
             View all
@@ -842,6 +843,7 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
           </div>
           <Link
             href="/services"
+            aria-label="View all services"
             className="group inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text"
           >
             View all
@@ -931,6 +933,7 @@ function ProductsSection({ products }: Pick<HomeSectionsProps, 'products'>) {
           </div>
           <Link
             href="/products"
+            aria-label="View all products"
             className="group inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text"
           >
             View all
@@ -1002,6 +1005,7 @@ function BlogSection({
           </div>
           <Link
             href="/blog"
+            aria-label="View all blog posts"
             className="group inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text"
           >
             View all
