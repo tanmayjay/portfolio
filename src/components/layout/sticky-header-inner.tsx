@@ -59,7 +59,8 @@ export function StickyHeaderInner({
                 width={64}
                 height={64}
                 className="h-8 w-8 shrink-0"
-                unoptimized
+                // SVGs bypass the optimizer; keep them unoptimized.
+                unoptimized={/\.svg($|[?#])/i.test(logoUrl as string)}
               />
             )}
             {showName && (

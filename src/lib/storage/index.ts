@@ -40,6 +40,8 @@ export async function uploadToBucket(
 
   const { error } = await supabase.storage.from(bucket).upload(key, bytes, {
     contentType: file.type,
+    // Keys are UUIDs (immutable), so a year-long edge/browser cache is safe.
+    cacheControl: '31536000',
     upsert: false,
   });
   if (error) throw new Error(error.message);

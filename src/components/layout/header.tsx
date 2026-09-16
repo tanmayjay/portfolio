@@ -58,7 +58,8 @@ export async function Header() {
               width={80}
               height={80}
               className="h-10 w-10 shrink-0"
-              unoptimized
+              // SVGs bypass the optimizer; keep them unoptimized.
+              unoptimized={/\.svg($|[?#])/i.test(logoUrl as string)}
               priority
             />
           )}

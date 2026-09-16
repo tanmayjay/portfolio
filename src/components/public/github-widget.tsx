@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { getGitHubUser } from '@/lib/github';
@@ -24,19 +25,22 @@ export async function GitHubWidget() {
         }}
       />
       <div className="relative flex items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={user.avatar_url}
           alt={`${user.login} avatar`}
-          width={40}
-          height={40}
+          width={80}
+          height={80}
+          sizes="40px"
           className="h-10 w-10 rounded-full"
         />
         <div>
           <div className="text-sm font-medium text-text">{user.name ?? user.login}</div>
           <span className="font-mono text-xs text-text-faint">GitHub · @{user.login}</span>
         </div>
-        <span aria-hidden className="ml-auto shrink-0 text-text-faint transition-transform group-hover:translate-x-0.5">
+        <span
+          aria-hidden
+          className="ml-auto shrink-0 text-text-faint transition-transform group-hover:translate-x-0.5"
+        >
           ↗
         </span>
       </div>

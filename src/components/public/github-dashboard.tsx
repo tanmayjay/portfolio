@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { getGitHubDashboardData } from '@/lib/data/github-dashboard';
@@ -233,12 +234,12 @@ export async function GitHubDashboard() {
       {/* header */}
       <div className="relative flex flex-wrap items-start gap-4 p-5 sm:p-6">
         <div className="flex items-center gap-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={user.avatar_url}
             alt={`${user.login} avatar`}
-            width={48}
-            height={48}
+            width={96}
+            height={96}
+            sizes="48px"
             className="h-12 w-12 rounded-full border border-border object-cover"
           />
           <div>

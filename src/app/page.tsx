@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
@@ -480,10 +481,12 @@ export default async function Home() {
             {coverImageUrl && (
               <div className="relative hidden min-h-0 self-stretch lg:block" aria-hidden>
                 <div className="absolute inset-0 overflow-hidden rounded-2xl lg:inset-y-4 lg:left-6 lg:right-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={coverImageUrl}
                     alt=""
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 566px, 0px"
                     className="h-full w-full object-cover object-[center_top]"
                     style={{
                       WebkitMaskImage:

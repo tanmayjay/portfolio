@@ -1,4 +1,19 @@
+import Image from 'next/image';
+
 import { cn } from '@/lib/utils/cn';
+
+/**
+ * Hosts covered by images.remotePatterns in next.config.ts. Anything else
+ * (e.g. a legacy external URL) falls back to a plain <img> so a single
+ * unconfigured host can't break logo rendering.
+ */
+function isOptimizable(src: string): boolean {
+  return (
+    src.startsWith('/') ||
+    /\.supabase\.co\//i.test(src) ||
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(src)
+  );
+}
 
 /**
  * Square logo frame for companies / institutions. Shows the uploaded logo
@@ -24,13 +39,25 @@ export function OrgLogo({
       )}
     >
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
-          alt={`${name} logo`}
-          className="h-full w-full object-contain"
-          loading="lazy"
-        />
+        isOptimizable(src) ? (
+          <Image
+            src={src}
+            alt={`${name} logo`}
+            width={80}
+            height={80}
+            sizes="40px"
+            className="h-full w-full object-contain"
+            loading="lazy"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={`${name} logo`}
+            className="h-full w-full object-contain"
+            loading="lazy"
+          />
+        )
       ) : variant === 'company' ? (
         <svg
           viewBox="0 0 24 24"
