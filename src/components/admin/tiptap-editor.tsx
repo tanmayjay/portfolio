@@ -28,12 +28,34 @@ function markdownToHtml(md: string): string {
   // (e.g. <ul>, <div>) through untouched. A blanket "looks like HTML, skip"
   // check here breaks mixed docs — one HTML block would bypass conversion
   // for the entire paste.
+  //
+  // TipTap serializes the document as a single line of HTML, so <pre> opens
+  // mid-line — and marked only treats <pre> as a raw block from a line start.
+  // Otherwise blank lines inside code split the block on edit (first line
+  // stays code, the rest become paragraphs — emphasis parsed, so *...* lines
+  // diverge) and switching to Markdown mode can then drop those lines
+  // entirely. Break complete <pre>…</pre> elements onto their own lines first.
   try {
-    const html = marked.parse(md, { async: false }) as string;
+    const html = marked.parse(looksLikeHtml(md) ? normalizePreTags(md) : md, {
+      async: false,
+    }) as string;
     return html;
   } catch {
     return `<p>${md}</p>`;
   }
+}
+
+// Fenced code spans — excluded from normalizePreTags so literal <pre>
+// examples inside ``` / ~~~ fences stay byte-identical.
+const FENCE_RE = /(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$))/g;
+
+function normalizePreTags(md: string): string {
+  return md
+    .split(FENCE_RE)
+    .map((part, i) =>
+      i % 2 === 1 ? part : part.replace(/<pre(\s[^>]*)?>[\s\S]*?<\/pre\s*>/gi, (m) => `\n\n${m}\n`),
+    )
+    .join('');
 }
 
 function looksLikeHtml(text: string): boolean {
