@@ -3,9 +3,12 @@ import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
 import { UpvoteButton } from '@/components/blog/upvote-button';
+import { EditorCard } from '@/components/public/editor-card';
 import { SupportBanner } from '@/components/public/support-banner';
 import { createStaticClient } from '@/lib/supabase/static';
 import { getCategories } from '@/lib/data/categories';
+import { getTagsForPosts } from '@/lib/data/post-taxonomies';
+import { resolveCardFilename } from '@/lib/card-filename';
 
 export const revalidate = 60;
 
@@ -28,9 +31,12 @@ export default async function BlogPage({
   const supabase = createStaticClient();
   let query = supabase
     .from('posts')
-    .select('id, slug, title, excerpt, featured_image_url, published_at, created_at', {
-      count: 'exact',
-    })
+    .select(
+      'id, slug, title, excerpt, featured_image_url, published_at, created_at, card_filename, show_image',
+      {
+        count: 'exact',
+      },
+    )
     .eq('status', 'published');
 
   // Category filter via join table
@@ -68,6 +74,8 @@ export default async function BlogPage({
     upvoteCounts = await getUpvoteCounts((posts ?? []).map((p) => p.id));
   } catch {}
 
+  const tagsByPost = await getTagsForPosts((posts ?? []).map((p) => p.id));
+
   return (
     <>
       <Container className="py-12">
@@ -95,63 +103,39 @@ export default async function BlogPage({
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {(posts ?? []).map((post) => (
-            <div
+            <EditorCard
               key={post.id}
-              className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
-            >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                style={{
-                  background:
-                    'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
-                }}
-              />
-              <Link href={`/blog/${post.slug}`} className="relative block">
-                {post.featured_image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={post.featured_image_url}
-                    alt={`${post.title} cover`}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[160px] w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
-                )}
-              </Link>
-              <div className="relative flex flex-1 flex-col p-5">
-                <Link href={`/blog/${post.slug}`} className="block">
-                  <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
-                    {post.title}
-                  </div>
-                </Link>
-                {post.excerpt && (
-                  <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
-                    {post.excerpt}
-                  </div>
-                )}
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <div className="font-mono text-[11.5px] text-text-faint">
-                    {post.published_at
-                      ? new Date(post.published_at).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })
-                      : ''}
-                  </div>
-                  <UpvoteButton
-                    postId={post.id}
-                    slug={post.slug}
-                    initialUpvotes={upvoteCounts.get(post.id) ?? 0}
-                    initialVoted={false}
-                    compact
-                  />
+              filename={resolveCardFilename(post.card_filename, post.slug)}
+              title={post.title}
+              href={`/blog/${post.slug}`}
+              description={post.excerpt}
+              descriptionLines={2}
+              imageUrl={post.featured_image_url}
+              artSeed={post.slug}
+              accentVar="var(--accent-blog)"
+              showImage={post.show_image}
+              chips={(tagsByPost.get(post.id) ?? []).map((t) => t.name)}
+              meta={
+                <div className="mt-1.5 font-mono text-[11.5px] text-text-faint">
+                  {post.published_at
+                    ? new Date(post.published_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })
+                    : ''}
                 </div>
-              </div>
-            </div>
+              }
+              footerExtra={
+                <UpvoteButton
+                  postId={post.id}
+                  slug={post.slug}
+                  initialUpvotes={upvoteCounts.get(post.id) ?? 0}
+                  initialVoted={false}
+                  compact
+                />
+              }
+            />
           ))}
         </div>
 

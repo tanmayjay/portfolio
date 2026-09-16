@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
+import { EditorCard } from '@/components/public/editor-card';
 import { getProjects } from '@/lib/data/projects';
+import { getSkillsForEntities } from '@/lib/data/entity-skills';
+import { resolveCardFilename } from '@/lib/card-filename';
 
 export const revalidate = 60;
 
@@ -13,6 +15,10 @@ export const metadata: Metadata = {
 
 export default async function ProjectsPage() {
   const projects = await getProjects();
+  const skillsById = await getSkillsForEntities(
+    'project',
+    projects.map((p) => p.id),
+  );
 
   if (projects.length === 0) {
     return (
@@ -34,83 +40,50 @@ export default async function ProjectsPage() {
         {projects.map((p) => {
           const pUrl = (p as unknown as { project_url?: string | null }).project_url?.trim();
           const via = (p as unknown as { associated_with?: string | null }).associated_with?.trim();
-          const hasLinks = !!p.github_url?.trim() || !!p.live_url?.trim() || !!pUrl;
+          const skills = skillsById.get(p.id) ?? [];
+          const links = [
+            p.github_url?.trim() ? { label: 'GitHub', href: p.github_url.trim() } : null,
+            p.live_url?.trim() ? { label: 'Live', href: p.live_url.trim() } : null,
+            pUrl ? { label: 'Link', href: pUrl } : null,
+          ].filter((l): l is { label: string; href: string } => l !== null);
           return (
-            <div
+            <EditorCard
               key={p.id}
-              className="group relative flex flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_18%,var(--border))]"
-            >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                style={{
-                  background:
-                    'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 7%, transparent), transparent 55%)',
-                }}
-              />
-              <Link href={`/projects/${p.slug}`} className="relative block">
-                {p.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={p.image_url}
-                    alt={`${p.title} cover`}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[160px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                ) : (
-                  <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
-                )}
-              </Link>
-              <div className="relative flex flex-1 flex-col p-5">
-                <Link href={`/projects/${p.slug}`} className="block">
-                  <div className="font-display text-[16px] leading-tight text-text">{p.title}</div>
-                </Link>
-                {via && <div className="mt-1 font-mono text-[11px] text-text-faint">via {via}</div>}
-                {p.short_description && (
-                  <p className="mt-2 line-clamp-2 text-[13.5px] leading-6 text-text-muted">
-                    {p.short_description}
-                  </p>
-                )}
-                {p.status && (
-                  <div className="mt-2 font-mono text-[11px] text-text-faint">{p.status}</div>
-                )}
-                {hasLinks && (
-                  <div className="mt-auto flex flex-wrap gap-3 border-t border-border pt-4 text-[12px] font-mono">
-                    {p.github_url?.trim() && (
+              filename={resolveCardFilename(p.card_filename, p.slug, skills[0]?.name)}
+              title={p.title}
+              href={`/projects/${p.slug}`}
+              description={p.short_description}
+              descriptionLines={2}
+              imageUrl={p.image_url}
+              artSeed={p.slug}
+              accentVar="var(--accent-about)"
+              showImage={p.show_image}
+              chips={skills.map((s) => s.name)}
+              meta={
+                via ? (
+                  <div className="mt-1 font-mono text-[11px] text-text-faint">via {via}</div>
+                ) : p.status ? (
+                  <div className="mt-1 font-mono text-[11px] text-text-faint">{p.status}</div>
+                ) : undefined
+              }
+              footerExtra={
+                links.length > 0 ? (
+                  <span className="flex flex-wrap gap-3 font-mono text-[12px]">
+                    {links.map((l) => (
                       <a
-                        href={p.github_url}
+                        key={l.label}
+                        href={l.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
                       >
-                        GitHub <span aria-hidden>↗</span>
+                        {l.label} <span aria-hidden>↗</span>
                       </a>
-                    )}
-                    {p.live_url?.trim() && (
-                      <a
-                        href={p.live_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
-                      >
-                        Live <span aria-hidden>↗</span>
-                      </a>
-                    )}
-                    {pUrl && (
-                      <a
-                        href={pUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
-                      >
-                        Link <span aria-hidden>↗</span>
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
+                    ))}
+                  </span>
+                ) : undefined
+              }
+            />
           );
         })}
       </div>

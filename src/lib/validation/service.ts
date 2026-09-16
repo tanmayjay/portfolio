@@ -8,6 +8,14 @@ export const serviceSchema = z.object({
     .min(1)
     .max(80)
     .regex(/^[a-z0-9-]+$/, 'lowercase alphanumeric + hyphens only'),
+  card_filename: z
+    .string()
+    .trim()
+    .max(80)
+    .regex(/^[a-zA-Z0-9._-]+$/, 'e.g. saas.ts')
+    .optional()
+    .or(z.literal('')),
+  show_image: z.boolean().optional(),
   description: z.string().trim().max(5000).optional().or(z.literal('')),
   image_url: z.string().trim().url().optional().or(z.literal('')),
   cta_label: z.string().trim().max(100).optional().or(z.literal('')),

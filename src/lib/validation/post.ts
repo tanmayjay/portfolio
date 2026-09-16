@@ -8,6 +8,14 @@ export const postSchema = z.object({
     .min(1)
     .max(80)
     .regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
+  card_filename: z
+    .string()
+    .trim()
+    .max(80)
+    .regex(/^[a-zA-Z0-9._-]+$/, 'e.g. saas.ts')
+    .optional()
+    .or(z.literal('')),
+  show_image: z.boolean().optional(),
   excerpt: z.string().trim().max(500).optional().or(z.literal('')),
   content: z.string().trim().max(100000).optional().or(z.literal('')),
   featured_image_url: z.string().trim().url().optional().or(z.literal('')),

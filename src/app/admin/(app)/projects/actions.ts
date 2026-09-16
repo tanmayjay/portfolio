@@ -46,6 +46,8 @@ export async function createProjectAction(prevState: { error: string | null }, f
   const raw = {
     title,
     slug: String(formData.get('slug') ?? '').trim() || slugify(title),
+    card_filename: formData.get('card_filename'),
+    show_image: formData.get('show_image') === 'on',
     short_description: formData.get('short_description'),
     description: formData.get('description'),
     image_url: formData.get('image_url'),
@@ -67,6 +69,8 @@ export async function createProjectAction(prevState: { error: string | null }, f
     .insert({
       title: d.title,
       slug: d.slug,
+      card_filename: toNull(d.card_filename),
+      show_image: d.show_image ?? true,
       short_description: toNull(d.short_description),
       description: toNull(d.description),
       image_url: toNull(d.image_url),
@@ -99,6 +103,8 @@ export async function updateProjectAction(
   const raw = {
     title,
     slug: String(formData.get('slug') ?? '').trim() || slugify(title),
+    card_filename: formData.get('card_filename'),
+    show_image: formData.get('show_image') === 'on',
     short_description: formData.get('short_description'),
     description: formData.get('description'),
     image_url: formData.get('image_url'),
@@ -125,6 +131,8 @@ export async function updateProjectAction(
     .update({
       title: d.title,
       slug: d.slug,
+      card_filename: toNull(d.card_filename),
+      show_image: d.show_image ?? true,
       short_description: toNull(d.short_description),
       description: toNull(d.description),
       image_url: toNull(d.image_url),

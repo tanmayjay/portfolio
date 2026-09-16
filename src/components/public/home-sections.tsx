@@ -8,6 +8,7 @@ import { UpvoteButton } from '@/components/blog/upvote-button';
 import { CardSlider } from '@/components/public/card-slider';
 import { MasonryGrid } from '@/components/public/masonry-grid';
 import { OrgLogo } from '@/components/public/org-logo';
+import { EditorCard } from '@/components/public/editor-card';
 import { EntitySkillPills } from '@/components/public/entity-skills';
 import type { Post } from '@/lib/data/posts';
 import type { getEducation } from '@/lib/data/education';
@@ -17,6 +18,8 @@ import type { getProjects } from '@/lib/data/projects';
 import type { getServices } from '@/lib/data/services';
 import type { getProducts } from '@/lib/data/products';
 import { groupSkillsByCategory, type Skill, type getSkills } from '@/lib/data/skills';
+import type { PostTag } from '@/lib/data/post-taxonomies';
+import { resolveCardFilename } from '@/lib/card-filename';
 
 export type EntitySkillMaps = {
   experience: Map<string, Skill[]>;
@@ -219,6 +222,7 @@ type HomeSectionsProps = {
   products?: Awaited<ReturnType<typeof getProducts>>;
   latestPosts: Post[];
   upvoteCounts?: Map<string, number>;
+  tagsByPost: Map<string, PostTag[]>;
   order: SectionKey[];
   entitySkills: EntitySkillMaps;
   skillCategories: { slug: string; label: string; display_order: number }[];
@@ -496,7 +500,10 @@ function ExperienceSection({
   );
 }
 
-function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
+function ProjectsSection({
+  projects,
+  skillsById,
+}: Pick<HomeSectionsProps, 'projects'> & { skillsById: Map<string, Skill[]> }) {
   return (
     <section id="projects" className="py-[88px]">
       <Container>
@@ -525,83 +532,48 @@ function ProjectsSection({ projects }: Pick<HomeSectionsProps, 'projects'>) {
                   p as unknown as { associated_with?: string | null }
                 ).associated_with?.trim();
                 const hasLinks = !!p.github_url?.trim() || !!p.live_url?.trim() || !!pUrl;
+                const skills = skillsById.get(p.id) ?? [];
+                const links = [
+                  p.github_url?.trim() ? { label: 'GitHub', href: p.github_url.trim() } : null,
+                  p.live_url?.trim() ? { label: 'Live', href: p.live_url.trim() } : null,
+                  pUrl ? { label: 'Link', href: pUrl } : null,
+                ].filter((l): l is { label: string; href: string } => l !== null);
                 return (
-                  <div
+                  <EditorCard
                     key={p.id}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-about)_18%,var(--border))]"
-                  >
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                      style={{
-                        background:
-                          'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-about) 7%, transparent), transparent 55%)',
-                      }}
-                    />
-                    <Link href={`/projects/${p.slug}`} className="relative block">
-                      {p.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={p.image_url}
-                          alt={`${p.title} cover`}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-[140px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                        />
-                      ) : (
-                        <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(255,255,255,0.06)] to-bg-raised" />
-                      )}
-                    </Link>
-                    <div className="relative flex flex-1 flex-col p-5">
-                      <Link href={`/projects/${p.slug}`} className="block">
-                        <div className="font-display text-[16px] leading-tight text-text">
-                          {p.title}
-                        </div>
-                      </Link>
-                      {via && (
+                    filename={resolveCardFilename(p.card_filename, p.slug, skills[0]?.name)}
+                    title={p.title}
+                    href={`/projects/${p.slug}`}
+                    description={p.short_description}
+                    descriptionLines={2}
+                    imageUrl={p.image_url}
+                    artSeed={p.slug}
+                    accentVar="var(--accent-about)"
+                    showImage={p.show_image}
+                    chips={skills.map((s) => s.name)}
+                    meta={
+                      via ? (
                         <div className="mt-1 font-mono text-[11px] text-text-faint">via {via}</div>
-                      )}
-                      {p.short_description && (
-                        <p className="mt-2 line-clamp-2 text-[13.5px] leading-6 text-text-muted">
-                          {p.short_description}
-                        </p>
-                      )}
-                      {hasLinks && (
-                        <div className="mt-auto flex flex-wrap gap-3 border-t border-border pt-4 text-[12px] font-mono">
-                          {p.github_url?.trim() && (
+                      ) : undefined
+                    }
+                    footerExtra={
+                      hasLinks ? (
+                        <span className="flex flex-wrap gap-3 font-mono text-[12px]">
+                          {links.map((l) => (
                             <a
-                              href={p.github_url}
+                              key={l.label}
+                              href={l.href}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
                             >
-                              GitHub <span aria-hidden>↗</span>
+                              {l.label} <span aria-hidden>↗</span>
                             </a>
-                          )}
-                          {p.live_url?.trim() && (
-                            <a
-                              href={p.live_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
-                            >
-                              Live <span aria-hidden>↗</span>
-                            </a>
-                          )}
-                          {pUrl && (
-                            <a
-                              href={pUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-text-faint transition-colors hover:text-text"
-                            >
-                              Link <span aria-hidden>↗</span>
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                          ))}
+                        </span>
+                      ) : undefined
+                    }
+                  />
                 );
               })}
             </CardSlider>
@@ -832,7 +804,10 @@ function SkillsSection({
   );
 }
 
-function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
+function ServicesSection({
+  services,
+  skillsById,
+}: Pick<HomeSectionsProps, 'services'> & { skillsById: Map<string, Skill[]> }) {
   return (
     <section id="services" className="py-[88px]">
       <Container>
@@ -855,62 +830,23 @@ function ServicesSection({ services }: Pick<HomeSectionsProps, 'services'>) {
         {services.length > 0 ? (
           <div className="mt-8">
             <CardSlider ariaLabel="Services">
-              {services.map((s) => (
-                <div
-                  key={s.id}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-services)_18%,var(--border))]"
-                  style={{ borderTop: '2px solid var(--accent-services)' }}
-                >
-                  <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    style={{
-                      background:
-                        'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-services) 7%, transparent), transparent 55%)',
-                    }}
+              {services.map((s) => {
+                const skills = skillsById.get(s.id) ?? [];
+                return (
+                  <EditorCard
+                    key={s.id}
+                    filename={resolveCardFilename(s.card_filename, s.slug, skills[0]?.name)}
+                    title={s.title}
+                    href={`/services/${s.slug}`}
+                    description={s.description}
+                    imageUrl={s.image_url}
+                    artSeed={s.slug}
+                    accentVar="var(--accent-services)"
+                    showImage={s.show_image}
+                    chips={skills.map((skill) => skill.name)}
                   />
-                  <Link href={`/services/${s.slug}`} className="relative block">
-                    {s.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={s.image_url}
-                        alt={`${s.title} cover`}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-[160px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                      />
-                    ) : (
-                      <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(108,142,224,0.18)] to-bg-raised" />
-                    )}
-                  </Link>
-                  <div className="relative flex flex-1 flex-col p-6">
-                    <Link href={`/services/${s.slug}`} className="block">
-                      <h3 className="font-display text-[16.5px] leading-tight text-text">
-                        {s.title}
-                      </h3>
-                    </Link>
-                    {s.description && (
-                      <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-[13.5px] leading-6 text-text-muted">
-                        {s.description}
-                      </p>
-                    )}
-                    <div className="mt-auto border-t border-border pt-4">
-                      <Link
-                        href={`/services/${s.slug}`}
-                        className="inline-flex items-center gap-1 text-[13px] text-[var(--accent-services)] transition-colors hover:underline"
-                      >
-                        View details
-                        <span
-                          aria-hidden
-                          className="transition-transform group-hover:translate-x-0.5"
-                        >
-                          →
-                        </span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </CardSlider>
           </div>
         ) : (
@@ -945,43 +881,23 @@ function ProductsSection({ products }: Pick<HomeSectionsProps, 'products'>) {
         <div className="mt-8">
           <CardSlider ariaLabel="Products">
             {products.map((p) => (
-              <Link
+              <EditorCard
                 key={p.id}
+                filename={resolveCardFilename(p.card_filename, p.slug)}
+                title={p.title}
                 href={`/products/${p.slug}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-products)_18%,var(--border))]"
-              >
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  style={{
-                    background:
-                      'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-products) 7%, transparent), transparent 55%)',
-                  }}
-                />
-                {p.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={p.image_url}
-                    alt={`${p.title} cover`}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[160px] w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-[160px] w-full bg-gradient-to-br from-[rgba(201,127,209,0.18)] to-bg-raised" />
-                )}
-                <div className="relative p-5">
-                  <div className="font-mono text-[10.5px] text-[var(--accent-products)]">
+                description={p.description}
+                descriptionLines={2}
+                imageUrl={p.image_url}
+                artSeed={p.slug}
+                accentVar="var(--accent-products)"
+                showImage={p.show_image}
+                meta={
+                  <div className="mt-1.5 font-mono text-[10.5px] text-[var(--accent-products)]">
                     {p.status.toUpperCase()}
                   </div>
-                  <div className="mt-1 font-display text-[16px] text-text">{p.title}</div>
-                  {p.description && (
-                    <div className="mt-1.5 line-clamp-2 text-[13.5px] text-text-muted">
-                      {p.description}
-                    </div>
-                  )}
-                </div>
-              </Link>
+                }
+              />
             ))}
           </CardSlider>
         </div>
@@ -993,7 +909,10 @@ function ProductsSection({ products }: Pick<HomeSectionsProps, 'products'>) {
 function BlogSection({
   latestPosts,
   upvoteCounts,
-}: Pick<HomeSectionsProps, 'latestPosts' | 'upvoteCounts'>) {
+  tagsByPost,
+}: Pick<HomeSectionsProps, 'latestPosts' | 'upvoteCounts'> & {
+  tagsByPost: Map<string, PostTag[]>;
+}) {
   if (latestPosts.length === 0) return null;
   return (
     <section id="blog" className="py-[88px]">
@@ -1017,64 +936,38 @@ function BlogSection({
         <div className="mt-8">
           <CardSlider ariaLabel="Blog posts">
             {latestPosts.map((post: Post) => (
-              <div
+              <EditorCard
                 key={post.slug}
-                className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-border bg-bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-[color-mix(in_srgb,var(--accent-blog)_18%,var(--border))]"
-              >
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  style={{
-                    background:
-                      'radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--accent-blog) 7%, transparent), transparent 55%)',
-                  }}
-                />
-                <Link href={`/blog/${post.slug}`} className="relative block">
-                  {post.featured_image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={post.featured_image_url}
-                      alt={`${post.title} cover`}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-[140px] w-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-[140px] w-full bg-gradient-to-br from-[rgba(95,184,201,0.18)] to-bg-raised" />
-                  )}
-                </Link>
-                <div className="relative flex flex-1 flex-col p-5">
-                  <Link href={`/blog/${post.slug}`} className="block">
-                    <div className="font-display text-[15.5px] leading-snug text-text line-clamp-2">
-                      {post.title}
+                filename={resolveCardFilename(post.card_filename, post.slug)}
+                title={post.title}
+                href={`/blog/${post.slug}`}
+                description={post.excerpt}
+                descriptionLines={2}
+                imageUrl={post.featured_image_url}
+                artSeed={post.slug}
+                accentVar="var(--accent-blog)"
+                showImage={post.show_image}
+                chips={(tagsByPost.get(post.id) ?? []).map((t) => t.name)}
+                meta={
+                  post.published_at ? (
+                    <div className="mt-1.5 font-mono text-[11.5px] text-text-faint">
+                      {new Date(post.published_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        year: 'numeric',
+                      })}
                     </div>
-                  </Link>
-                  {post.excerpt && (
-                    <div className="mt-2 line-clamp-2 text-[13.5px] text-text-muted">
-                      {post.excerpt}
-                    </div>
-                  )}
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    {post.published_at ? (
-                      <div className="font-mono text-[11.5px] text-text-faint">
-                        {new Date(post.published_at).toLocaleDateString('en-US', {
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </div>
-                    ) : (
-                      <span />
-                    )}
-                    <UpvoteButton
-                      postId={post.id}
-                      slug={post.slug}
-                      initialUpvotes={upvoteCounts?.get(post.id) ?? 0}
-                      initialVoted={false}
-                      compact
-                    />
-                  </div>
-                </div>
-              </div>
+                  ) : undefined
+                }
+                footerExtra={
+                  <UpvoteButton
+                    postId={post.id}
+                    slug={post.slug}
+                    initialUpvotes={upvoteCounts?.get(post.id) ?? 0}
+                    initialVoted={false}
+                    compact
+                  />
+                }
+              />
             ))}
           </CardSlider>
         </div>
@@ -1129,7 +1022,7 @@ export function HomeSections(props: HomeSectionsProps) {
         skillsById={props.entitySkills.experience}
       />
     ),
-    projects: <ProjectsSection projects={props.projects} />,
+    projects: <ProjectsSection projects={props.projects} skillsById={props.entitySkills.project} />,
     education: (
       <EducationSection education={props.education} skillsById={props.entitySkills.education} />
     ),
@@ -1144,9 +1037,15 @@ export function HomeSections(props: HomeSectionsProps) {
         }
       />
     ),
-    services: <ServicesSection services={props.services} />,
+    services: <ServicesSection services={props.services} skillsById={props.entitySkills.service} />,
     products: <ProductsSection products={props.products} />,
-    blog: <BlogSection latestPosts={latestPosts} upvoteCounts={props.upvoteCounts} />,
+    blog: (
+      <BlogSection
+        latestPosts={latestPosts}
+        upvoteCounts={props.upvoteCounts}
+        tagsByPost={props.tagsByPost}
+      />
+    ),
   };
 
   // Blog renders nothing without posts — drop it (and its number) entirely.

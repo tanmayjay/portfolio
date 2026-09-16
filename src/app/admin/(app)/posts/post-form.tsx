@@ -24,6 +24,8 @@ type PostLike = {
   seo_description: string | null;
   og_image_url: string | null;
   canonical_url: string | null;
+  card_filename: string | null;
+  show_image: boolean | null;
 };
 
 type State = { error: string | null };
@@ -86,6 +88,20 @@ export function PostForm({
           />
         </div>
       </div>
+      <div>
+        <label htmlFor="card_filename" className="mb-1 block text-xs text-text-faint">
+          Card filename
+        </label>
+        <Input
+          id="card_filename"
+          name="card_filename"
+          defaultValue={post?.card_filename ?? ''}
+          placeholder="saas.ts"
+        />
+        <p className="mt-1 text-xs text-text-faint">
+          Title-bar filename. Empty falls back to slug + extension.
+        </p>
+      </div>
 
       <div>
         <label htmlFor="excerpt" className="mb-1 block text-xs text-text-faint">
@@ -117,6 +133,23 @@ export function PostForm({
             <option value="archived">Archived</option>
           </Select>
           <p className="mt-1 text-xs text-text-faint">Published sets published_at once.</p>
+        </div>
+      </div>
+      <div className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          id="show_image"
+          name="show_image"
+          defaultChecked={post?.show_image ?? true}
+          className="mt-0.5 h-4 w-4 cursor-pointer"
+        />
+        <div>
+          <label htmlFor="show_image" className="cursor-pointer text-sm text-text-muted">
+            Show cover image on card
+          </label>
+          <p className="text-xs text-text-faint">
+            When off, the card shows the generative line-art even if a featured image is uploaded.
+          </p>
         </div>
       </div>
 

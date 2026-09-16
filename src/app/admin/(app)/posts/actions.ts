@@ -47,6 +47,8 @@ export async function createPostAction(prevState: { error: string | null }, form
   const raw = {
     title,
     slug: slugInput || slugify(title),
+    card_filename: formData.get('card_filename'),
+    show_image: formData.get('show_image') === 'on',
     excerpt: formData.get('excerpt'),
     content: formData.get('content'),
     featured_image_url: formData.get('featured_image_url'),
@@ -69,6 +71,8 @@ export async function createPostAction(prevState: { error: string | null }, form
     .insert({
       title: d.title,
       slug: d.slug,
+      card_filename: toNull(d.card_filename),
+      show_image: d.show_image ?? true,
       excerpt: toNull(d.excerpt),
       content: toNull(d.content),
       featured_image_url: toNull(d.featured_image_url),
@@ -157,6 +161,8 @@ export async function updatePostAction(
   const raw = {
     title: String(formData.get('title') ?? ''),
     slug: String(formData.get('slug') ?? '').trim() || slugify(String(formData.get('title') ?? '')),
+    card_filename: formData.get('card_filename'),
+    show_image: formData.get('show_image') === 'on',
     excerpt: formData.get('excerpt'),
     content: formData.get('content'),
     featured_image_url: formData.get('featured_image_url'),
@@ -188,6 +194,8 @@ export async function updatePostAction(
   const payload = {
     title: d.title,
     slug: d.slug,
+    card_filename: toNull(d.card_filename),
+    show_image: d.show_image ?? true,
     excerpt: toNull(d.excerpt),
     content: toNull(d.content),
     featured_image_url: toNull(d.featured_image_url),

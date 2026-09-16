@@ -19,6 +19,8 @@ export async function createProductAction(prevState: { error: string | null }, f
   const raw = {
     title,
     slug: String(formData.get('slug') ?? '').trim() || slugify(title),
+    card_filename: formData.get('card_filename'),
+    show_image: formData.get('show_image') === 'on',
     description: formData.get('description'),
     image_url: formData.get('image_url'),
     cta_label: formData.get('cta_label'),
@@ -34,6 +36,8 @@ export async function createProductAction(prevState: { error: string | null }, f
   const { error } = await supabase.from('products').insert({
     title: d.title,
     slug: d.slug,
+    card_filename: toNull(d.card_filename),
+    show_image: d.show_image ?? true,
     description: toNull(d.description),
     image_url: toNull(d.image_url),
     cta_label: toNull(d.cta_label),
@@ -59,6 +63,8 @@ export async function updateProductAction(
   const raw = {
     title,
     slug: String(formData.get('slug') ?? '').trim() || slugify(title),
+    card_filename: formData.get('card_filename'),
+    show_image: formData.get('show_image') === 'on',
     description: formData.get('description'),
     image_url: formData.get('image_url'),
     cta_label: formData.get('cta_label'),
@@ -81,6 +87,8 @@ export async function updateProductAction(
     .update({
       title: d.title,
       slug: d.slug,
+      card_filename: toNull(d.card_filename),
+      show_image: d.show_image ?? true,
       description: toNull(d.description),
       image_url: toNull(d.image_url),
       cta_label: toNull(d.cta_label),

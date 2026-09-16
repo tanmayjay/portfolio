@@ -546,6 +546,7 @@ export type Database = {
       posts: {
         Row: {
           canonical_url: string | null;
+          card_filename: string | null;
           content: string | null;
           created_at: string;
           excerpt: string | null;
@@ -556,12 +557,14 @@ export type Database = {
           seo_description: string | null;
           seo_title: string | null;
           slug: string;
+          show_image: boolean;
           status: string;
           title: string;
           updated_at: string;
         };
         Insert: {
           canonical_url?: string | null;
+          card_filename?: string | null;
           content?: string | null;
           created_at?: string;
           excerpt?: string | null;
@@ -572,12 +575,14 @@ export type Database = {
           seo_description?: string | null;
           seo_title?: string | null;
           slug: string;
+          show_image?: boolean;
           status?: string;
           title: string;
           updated_at?: string;
         };
         Update: {
           canonical_url?: string | null;
+          card_filename?: string | null;
           content?: string | null;
           created_at?: string;
           excerpt?: string | null;
@@ -588,6 +593,7 @@ export type Database = {
           seo_description?: string | null;
           seo_title?: string | null;
           slug?: string;
+          show_image?: boolean;
           status?: string;
           title?: string;
           updated_at?: string;
@@ -596,6 +602,7 @@ export type Database = {
       };
       products: {
         Row: {
+          card_filename: string | null;
           created_at: string;
           cta_label: string | null;
           cta_url: string | null;
@@ -605,11 +612,13 @@ export type Database = {
           image_url: string | null;
           is_featured: boolean;
           slug: string;
+          show_image: boolean;
           status: string;
           title: string;
           updated_at: string;
         };
         Insert: {
+          card_filename?: string | null;
           created_at?: string;
           cta_label?: string | null;
           cta_url?: string | null;
@@ -619,11 +628,13 @@ export type Database = {
           image_url?: string | null;
           is_featured?: boolean;
           slug: string;
+          show_image?: boolean;
           status?: string;
           title: string;
           updated_at?: string;
         };
         Update: {
+          card_filename?: string | null;
           created_at?: string;
           cta_label?: string | null;
           cta_url?: string | null;
@@ -633,6 +644,7 @@ export type Database = {
           image_url?: string | null;
           is_featured?: boolean;
           slug?: string;
+          show_image?: boolean;
           status?: string;
           title?: string;
           updated_at?: string;
@@ -759,6 +771,7 @@ export type Database = {
       projects: {
         Row: {
           associated_with: string | null;
+          card_filename: string | null;
           created_at: string;
           description: string | null;
           display_order: number;
@@ -771,6 +784,7 @@ export type Database = {
           project_url: string | null;
           short_description: string | null;
           slug: string;
+          show_image: boolean;
           start_date: string | null;
           status: string;
           title: string;
@@ -778,6 +792,7 @@ export type Database = {
         };
         Insert: {
           associated_with?: string | null;
+          card_filename?: string | null;
           created_at?: string;
           description?: string | null;
           display_order?: number;
@@ -790,6 +805,7 @@ export type Database = {
           project_url?: string | null;
           short_description?: string | null;
           slug: string;
+          show_image?: boolean;
           start_date?: string | null;
           status?: string;
           title: string;
@@ -797,6 +813,7 @@ export type Database = {
         };
         Update: {
           associated_with?: string | null;
+          card_filename?: string | null;
           created_at?: string;
           description?: string | null;
           display_order?: number;
@@ -809,6 +826,7 @@ export type Database = {
           project_url?: string | null;
           short_description?: string | null;
           slug?: string;
+          show_image?: boolean;
           start_date?: string | null;
           status?: string;
           title?: string;
@@ -848,6 +866,7 @@ export type Database = {
       };
       services: {
         Row: {
+          card_filename: string | null;
           created_at: string;
           cta_label: string | null;
           cta_url: string | null;
@@ -858,10 +877,12 @@ export type Database = {
           is_featured: boolean;
           is_visible: boolean;
           slug: string;
+          show_image: boolean;
           title: string;
           updated_at: string;
         };
         Insert: {
+          card_filename?: string | null;
           created_at?: string;
           cta_label?: string | null;
           cta_url?: string | null;
@@ -872,10 +893,12 @@ export type Database = {
           is_featured?: boolean;
           is_visible?: boolean;
           slug: string;
+          show_image?: boolean;
           title: string;
           updated_at?: string;
         };
         Update: {
+          card_filename?: string | null;
           created_at?: string;
           cta_label?: string | null;
           cta_url?: string | null;
@@ -886,6 +909,7 @@ export type Database = {
           is_featured?: boolean;
           is_visible?: boolean;
           slug?: string;
+          show_image?: boolean;
           title?: string;
           updated_at?: string;
         };

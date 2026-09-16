@@ -52,11 +52,14 @@ export default async function Home() {
   // Published posts for slider (M6 will expand to embla slider)
   let latestPosts: Post[] = [];
   let upvoteCounts = new Map<string, number>();
+  let postTags = new Map<string, { id: string; name: string; slug: string }[]>();
   try {
     const { getPublishedPosts } = await import('@/lib/data/posts');
     latestPosts = await getPublishedPosts(4);
     const { getUpvoteCounts } = await import('@/lib/data/upvotes');
     upvoteCounts = await getUpvoteCounts(latestPosts.map((p) => p.id));
+    const { getTagsForPosts } = await import('@/lib/data/post-taxonomies');
+    postTags = await getTagsForPosts(latestPosts.map((p) => p.id));
   } catch {}
 
   // Skills attached to individual entries (never blocks the page).
@@ -526,6 +529,7 @@ export default async function Home() {
         products={products}
         latestPosts={latestPosts}
         upvoteCounts={upvoteCounts}
+        tagsByPost={postTags}
         order={sectionOrder}
         entitySkills={{
           experience: experienceSkills,

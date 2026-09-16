@@ -57,6 +57,20 @@ export function ProductForm({
         </div>
       </div>
       <div>
+        <label htmlFor="card_filename" className="mb-1 block text-xs text-text-faint">
+          Card filename
+        </label>
+        <Input
+          id="card_filename"
+          name="card_filename"
+          defaultValue={product?.card_filename ?? ''}
+          placeholder="saas.ts"
+        />
+        <p className="mt-1 text-xs text-text-faint">
+          Title-bar filename. Empty falls back to slug + extension.
+        </p>
+      </div>
+      <div>
         <label htmlFor="description" className="mb-1 block text-xs text-text-faint">
           Description
         </label>
@@ -74,6 +88,23 @@ export function ProductForm({
         label="Cover image"
         defaultUrl={product?.image_url ?? null}
       />
+      <div className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          id="show_image"
+          name="show_image"
+          defaultChecked={product?.show_image ?? true}
+          className="mt-0.5 h-4 w-4 cursor-pointer"
+        />
+        <div>
+          <label htmlFor="show_image" className="cursor-pointer text-sm text-text-muted">
+            Show cover image on card
+          </label>
+          <p className="text-xs text-text-faint">
+            When off, the card shows the generative line-art even if a cover image is uploaded.
+          </p>
+        </div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="cta_label" className="mb-1 block text-xs text-text-faint">
