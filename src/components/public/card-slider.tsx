@@ -3,6 +3,8 @@
 import useEmblaCarousel from 'embla-carousel-react';
 import { useCallback, useEffect, useState } from 'react';
 
+import { cn } from '@/lib/utils/cn';
+
 type CardSliderProps = {
   children: React.ReactNode[];
   ariaLabel?: string;
@@ -26,19 +28,21 @@ function ArrowIcon({ dir }: { dir: 'prev' | 'next' }) {
 }
 
 export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps) {
+  const count = children.length;
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: 'start',
     containScroll: 'trimSnaps',
     slidesToScroll: 1,
     dragFree: false,
+    loop: count > 1,
   });
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(false);
+  const [selected, setSelected] = useState(0);
+  const [snapCount, setSnapCount] = useState(count);
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
-    setCanPrev(emblaApi.canScrollPrev());
-    setCanNext(emblaApi.canScrollNext());
+    setSelected(emblaApi.selectedScrollSnap());
+    setSnapCount(emblaApi.scrollSnapList().length);
   }, [emblaApi]);
 
   useEffect(() => {
@@ -53,46 +57,101 @@ export function CardSlider({ children, ariaLabel = 'Carousel' }: CardSliderProps
     };
   }, [emblaApi, onSelect]);
 
-  // Single item still renders without chrome; 3-or-fewer still show controls disabled.
-  const showControls = children.length > 1;
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      emblaApi?.scrollPrev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      emblaApi?.scrollNext();
+    }
+  }
+
+  // Single item renders static — no carousel chrome needed.
+  if (count <= 1) {
+    return <div>{children}</div>;
+  }
+
+  const pad = (n: number) => String(n).padStart(2, '0');
 
   return (
-    <div className="relative" role="region" aria-roledescription="carousel" aria-label={ariaLabel}>
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex gap-5">
-          {children.map((child, i) => (
-            <div
-              key={i}
-              className="min-w-0 shrink-0 grow-0 basis-full sm:basis-[calc(50%-10px)] lg:basis-[calc(33.333%-14px)]"
-            >
-              {child}
-            </div>
-          ))}
+    <div
+      className="group/slider relative rounded-[10px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-green/50"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={ariaLabel}
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+    >
+      <div className="relative">
+        <div className="overflow-hidden" ref={emblaRef}>
+          <div className="flex items-stretch gap-5 py-1">
+            {children.map((child, i) => (
+              <div
+                key={i}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${count}`}
+                className="min-w-0 shrink-0 grow-0 basis-[82%] sm:basis-[46%] lg:basis-[31%]"
+              >
+                {child}
+              </div>
+            ))}
+          </div>
         </div>
+
+        {/* Edge fades — hint at the peeking neighbours */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-4 bg-gradient-to-r from-bg to-transparent sm:w-8"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 z-[5] w-4 bg-gradient-to-l from-bg to-transparent sm:w-8"
+        />
+
+        {/* Floating gallery arrows — always visible on touch, reveal on hover on desktop */}
+        <button
+          type="button"
+          aria-label="Previous slide"
+          onClick={() => emblaApi?.scrollPrev()}
+          className="absolute -left-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted shadow-lg backdrop-blur transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green sm:inline-flex lg:-left-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:group-focus-within/slider:opacity-100"
+        >
+          <ArrowIcon dir="prev" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next slide"
+          onClick={() => emblaApi?.scrollNext()}
+          className="absolute -right-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-raised/90 text-text-muted shadow-lg backdrop-blur transition-all hover:border-green hover:text-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green sm:inline-flex lg:-right-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:group-focus-within/slider:opacity-100"
+        >
+          <ArrowIcon dir="next" />
+        </button>
       </div>
 
-      {showControls && (
-        <div className="mt-5 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            aria-label="Previous slide"
-            disabled={!canPrev}
-            onClick={() => emblaApi?.scrollPrev()}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg-card text-text-muted transition-colors hover:border-text-faint hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ArrowIcon dir="prev" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next slide"
-            disabled={!canNext}
-            onClick={() => emblaApi?.scrollNext()}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg-card text-text-muted transition-colors hover:border-text-faint hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ArrowIcon dir="next" />
-          </button>
+      <div className="mt-4 flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="Choose slide">
+          {Array.from({ length: snapCount }).map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => emblaApi?.scrollTo(i)}
+              aria-label={`Go to slide ${i + 1}`}
+              aria-current={i === selected}
+              className={cn(
+                'h-1.5 cursor-pointer rounded-full transition-all',
+                i === selected ? 'w-6 bg-green' : 'w-1.5 bg-border hover:bg-text-faint',
+              )}
+            />
+          ))}
         </div>
-      )}
+        <div
+          aria-hidden
+          className="shrink-0 font-mono text-[11px] tabular-nums tracking-wide text-text-faint"
+        >
+          {pad(selected + 1)} / {pad(snapCount)}
+        </div>
+      </div>
     </div>
   );
 }
