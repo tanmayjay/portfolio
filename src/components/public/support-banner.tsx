@@ -101,7 +101,7 @@ export async function SupportBanner() {
   const two = Boolean(bmc && patreon);
 
   return (
-    <section aria-label="Support my work" className="border-t border-border">
+    <section aria-label="Support my work" className="bg-bg-raised">
       <div className="mx-auto max-w-[1100px] px-6 py-12 sm:px-8 lg:px-10">
         <div className="mb-6">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">
