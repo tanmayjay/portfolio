@@ -651,6 +651,7 @@ export type Database = {
           email: string | null;
           facebook_url: string | null;
           github_url: string | null;
+          github_sponsors_url: string | null;
           headline: string | null;
           id: string;
           instagram_url: string | null;
@@ -683,6 +684,7 @@ export type Database = {
           email?: string | null;
           facebook_url?: string | null;
           github_url?: string | null;
+          github_sponsors_url?: string | null;
           headline?: string | null;
           id?: string;
           instagram_url?: string | null;
@@ -715,6 +717,7 @@ export type Database = {
           email?: string | null;
           facebook_url?: string | null;
           github_url?: string | null;
+          github_sponsors_url?: string | null;
           headline?: string | null;
           id?: string;
           instagram_url?: string | null;

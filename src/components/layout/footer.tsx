@@ -34,6 +34,10 @@ export async function Footer() {
       href: profile.buymeacoffee_url,
     },
     profile?.patreon_url && { label: 'Patreon', href: profile.patreon_url },
+    profile?.github_sponsors_url && {
+      label: 'GitHub Sponsors',
+      href: profile.github_sponsors_url,
+    },
     profile?.website_url && { label: 'Website', href: profile.website_url },
   ].filter(Boolean) as { label: string; href: string }[];
 

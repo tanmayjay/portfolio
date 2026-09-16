@@ -98,6 +98,11 @@ const SOCIALS: { id: string; label: string; placeholder: string }[] = [
     placeholder: 'https://buymeacoffee.com/…',
   },
   { id: 'patreon_url', label: 'Patreon', placeholder: 'https://patreon.com/…' },
+  {
+    id: 'github_sponsors_url',
+    label: 'GitHub Sponsors',
+    placeholder: 'https://github.com/sponsors/…',
+  },
 ];
 
 export function ProfileForm({

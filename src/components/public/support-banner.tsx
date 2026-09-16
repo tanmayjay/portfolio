@@ -31,6 +31,14 @@ function PatreonIcon({ className }: { className?: string }) {
   );
 }
 
+function SponsorIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+    </svg>
+  );
+}
+
 function SupportCard({
   href,
   accent,
@@ -97,8 +105,9 @@ export async function SupportBanner() {
   const profile = await getProfile();
   const bmc = profile?.buymeacoffee_url?.trim() || null;
   const patreon = profile?.patreon_url?.trim() || null;
-  if (!bmc && !patreon) return null;
-  const two = Boolean(bmc && patreon);
+  const sponsors = profile?.github_sponsors_url?.trim() || null;
+  if (!bmc && !patreon && !sponsors) return null;
+  const supportCount = [bmc, patreon, sponsors].filter(Boolean).length;
 
   return (
     <section aria-label="Support my work" className="bg-bg-raised">
@@ -112,7 +121,9 @@ export async function SupportBanner() {
             what I build next
           </h2>
         </div>
-        <div className={`grid items-stretch gap-4 ${two ? 'sm:grid-cols-2' : 'sm:max-w-[520px]'}`}>
+        <div
+          className={`grid items-stretch gap-4 ${supportCount > 2 ? 'sm:grid-cols-2 lg:grid-cols-3' : supportCount > 1 ? 'sm:grid-cols-2' : 'sm:max-w-[520px]'}`}
+        >
           {bmc && (
             <SupportCard
               href={bmc}
@@ -122,7 +133,7 @@ export async function SupportBanner() {
               label="Buy me a coffee"
               buttonClass="bg-[#FFDD00] text-black"
               icon={<CoffeeIcon className="h-4 w-4" />}
-              buttonIcon={<CoffeeIcon className="h-5 w-5" />}
+              buttonIcon={<CoffeeIcon className="h-6 w-6" />}
             />
           )}
           {patreon && (
@@ -135,6 +146,18 @@ export async function SupportBanner() {
               buttonClass="border border-border bg-black text-white"
               icon={<PatreonIcon className="h-4 w-4" />}
               buttonIcon={<PatreonIcon className="h-4 w-4 text-[#FF424D]" />}
+            />
+          )}
+          {sponsors && (
+            <SupportCard
+              href={sponsors}
+              accent="#EA4AAA"
+              title="Fund open source"
+              blurb="Back my open-source work with one-time or monthly tiers."
+              label="Sponsor"
+              buttonClass="bg-[#EA4AAA] text-white"
+              icon={<SponsorIcon className="h-4 w-4" />}
+              buttonIcon={<SponsorIcon className="h-5 w-5" />}
             />
           )}
         </div>

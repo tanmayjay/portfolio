@@ -21,6 +21,7 @@ export const profileSchema = z.object({
   website_url: urlField,
   buymeacoffee_url: urlField,
   patreon_url: urlField,
+  github_sponsors_url: urlField,
   facebook_url: urlField,
   instagram_url: urlField,
   youtube_url: urlField,

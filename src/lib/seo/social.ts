@@ -20,6 +20,7 @@ type SocialFields = Pick<
   | 'website_url'
   | 'buymeacoffee_url'
   | 'patreon_url'
+  | 'github_sponsors_url'
 >;
 
 export function profileSameAs(profile: Partial<SocialFields> | null): string[] {
@@ -39,6 +40,7 @@ export function profileSameAs(profile: Partial<SocialFields> | null): string[] {
     profile.website_url,
     profile.buymeacoffee_url,
     profile.patreon_url,
+    profile.github_sponsors_url,
   ]
     .map((u) => u?.trim())
     .filter((u): u is string => !!u);

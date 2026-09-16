@@ -129,7 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const { data: profile } = await supabase
       .from('profiles')
       .select(
-        'name, nickname, headline, profile_image_url, github_url, linkedin_url, twitter_url, facebook_url, instagram_url, youtube_url, wordpress_url, medium_url, devto_url, stackoverflow_url, dribbble_url, website_url, buymeacoffee_url, patreon_url',
+        'name, nickname, headline, profile_image_url, github_url, linkedin_url, twitter_url, facebook_url, instagram_url, youtube_url, wordpress_url, medium_url, devto_url, stackoverflow_url, dribbble_url, website_url, buymeacoffee_url, patreon_url, github_sponsors_url',
       )
       .limit(1)
       .maybeSingle();
