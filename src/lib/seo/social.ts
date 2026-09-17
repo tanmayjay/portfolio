@@ -78,3 +78,22 @@ export function personJsonLd(
     sameAs: sameAs.length > 0 ? sameAs : undefined,
   };
 }
+
+export function organizationJsonLd(siteUrl: string, logoUrl: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Tanmay Kirtania',
+    url: siteUrl,
+    logo: logoUrl,
+  };
+}
+
+export function websiteJsonLd(siteUrl: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Tanmay Kirtania',
+    url: siteUrl,
+  };
+}

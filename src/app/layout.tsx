@@ -34,6 +34,11 @@ const jetbrains = JetBrains_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const fbAppId = process.env.NEXT_PUBLIC_FB_APP_ID?.trim() || undefined;
+  const ogImage = (url: string | null | undefined) =>
+    url?.trim()
+      ? [{ url: url.trim(), width: 1200, height: 630, alt: 'Tanmay Kirtania — Software Engineer' }]
+      : undefined;
   try {
     const supabase = createStaticClient();
     const { data } = await supabase
@@ -65,7 +70,7 @@ export async function generateMetadata(): Promise<Metadata> {
           description,
           url: siteUrl,
           siteName,
-          images: data.default_og_image_url ? [data.default_og_image_url] : undefined,
+          images: ogImage(data.default_og_image_url),
           type: 'website',
           locale: 'en_US',
         },
@@ -73,17 +78,21 @@ export async function generateMetadata(): Promise<Metadata> {
           card: 'summary_large_image',
           title,
           description,
-          images: data.default_og_image_url ? [data.default_og_image_url] : undefined,
+          images: data.default_og_image_url?.trim()
+            ? [data.default_og_image_url.trim()]
+            : undefined,
         },
         alternates: { canonical: siteUrl },
         icons: {
           icon: [
-            { url: data.favicon_url ?? '/favicon.svg' },
+            { url: data.favicon_url?.trim() || '/favicon.svg' },
             { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
           ],
           shortcut: '/favicon.ico',
           apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
         },
+        manifest: '/site.webmanifest',
+        ...(fbAppId ? { other: { 'fb:app_id': fbAppId } } : {}),
       };
     }
   } catch {
@@ -109,6 +118,8 @@ export async function generateMetadata(): Promise<Metadata> {
       shortcut: '/favicon.ico',
       apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
+    manifest: '/site.webmanifest',
+    ...(fbAppId ? { other: { 'fb:app_id': fbAppId } } : {}),
   };
 }
 
@@ -116,8 +127,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Frontend theme override — undefined when the hardcoded Dark default
   // applies. Fail silently so layout never blocks.
   let themeVars: Record<string, string> | undefined;
-  // Site-wide Person JSON-LD with social sameAs — also fail-safe.
+  // Site-wide Person/Organization/WebSite JSON-LD — fail-safe.
   let personLd: Record<string, unknown> | null = null;
+  let orgLd: Record<string, unknown> | null = null;
+  let websiteLd: Record<string, unknown> | null = null;
   try {
     const { frontendThemeVars } = await import('@/lib/brand/theme');
     const supabase = createStaticClient();
@@ -129,7 +142,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     themeVars = frontendThemeVars(data);
   } catch {}
   try {
-    const { personJsonLd } = await import('@/lib/seo/social');
+    const { personJsonLd, organizationJsonLd, websiteJsonLd } = await import('@/lib/seo/social');
     const supabase = createStaticClient();
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
     const { data: profile } = await supabase
@@ -140,6 +153,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       .limit(1)
       .maybeSingle();
     personLd = personJsonLd(profile, siteUrl);
+    orgLd = organizationJsonLd(siteUrl, `${siteUrl}/apple-touch-icon.png`);
+    websiteLd = websiteJsonLd(siteUrl);
   } catch {}
 
   return (
@@ -152,6 +167,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
+          />
+        )}
+        {orgLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }}
+          />
+        )}
+        {websiteLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
           />
         )}
         <HideOnAdmin>
