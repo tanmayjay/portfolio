@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { Container } from '@/components/layout/container';
+import { SocialIcon } from '@/components/layout/social-icons';
 import { HeroHeadline } from '@/components/public/hero-headline';
 import { HomeSections, resolveSectionOrder } from '@/components/public/home-sections';
 import { Terminal, type TerminalSequence } from '@/components/public/terminal';
@@ -232,15 +233,7 @@ export default async function Home() {
                     aria-label="GitHub"
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      className="h-4 w-4"
-                    >
-                      <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.1-.5 2V21" />
-                    </svg>
+                    <SocialIcon name="github" size={16} />
                   </Link>
                 )}
                 {profile?.linkedin_url && (
@@ -251,19 +244,7 @@ export default async function Home() {
                     aria-label="LinkedIn"
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-4 w-4"
-                    >
-                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                      <rect width="4" height="12" x="2" y="9" />
-                      <circle cx="4" cy="4" r="2" />
-                    </svg>
+                    <SocialIcon name="linkedin" size={16} />
                   </Link>
                 )}
                 {profile?.twitter_url && (
@@ -274,188 +255,7 @@ export default async function Home() {
                     aria-label="X"
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      className="h-3.5 w-3.5"
-                    >
-                      <path d="M4 4l16 16M20 4L4 20" />
-                    </svg>
-                  </Link>
-                )}
-                {profile?.facebook_url && (
-                  <Link
-                    href={profile.facebook_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-4 w-4"
-                    >
-                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                    </svg>
-                  </Link>
-                )}
-                {profile?.instagram_url && (
-                  <Link
-                    href={profile.instagram_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-4 w-4"
-                    >
-                      <rect width="20" height="20" x="2" y="2" rx="5" />
-                      <circle cx="12" cy="12" r="4" />
-                      <circle cx="17.5" cy="6.5" r="0.5" />
-                    </svg>
-                  </Link>
-                )}
-                {profile?.youtube_url && (
-                  <Link
-                    href={profile.youtube_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="YouTube"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-4 w-4"
-                    >
-                      <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-                      <path d="m10 15 5-3-5-3z" />
-                    </svg>
-                  </Link>
-                )}
-                {profile?.wordpress_url && (
-                  <Link
-                    href={profile.wordpress_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="WordPress"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-4 w-4"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M7 8.5 10 16l2.5-5.5L15 16l3-7.5M4.5 9.5h3M16.5 9.5h3" />
-                    </svg>
-                  </Link>
-                )}
-                {profile?.medium_url && (
-                  <Link
-                    href={profile.medium_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Medium"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
-                      <path d="M4 7v10l4-1 4 1V7l-4-1-4 1zm9.5 9.5c-2 0-3.5-2-3.5-4.5S11.5 7.5 13.5 7.5s3.5 2 3.5 4.5-1.5 4.5-3.5 4.5zM20 15c-.8 0-1.5-1.3-1.5-3s.7-3 1.5-3 1.5 1.3 1.5 3-.7 3-1.5 3z" />
-                    </svg>
-                  </Link>
-                )}
-                {profile?.devto_url && (
-                  <Link
-                    href={profile.devto_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Dev.to"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised font-mono text-[11px] text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    DEV
-                  </Link>
-                )}
-                {profile?.stackoverflow_url && (
-                  <Link
-                    href={profile.stackoverflow_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Stack Overflow"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-4 w-4"
-                    >
-                      <path d="M4 20h16M6 16l9.5-1 1-4.5L7 11.5 6 16zM8.5 11.5 16 5l2.5 3.5L11 15l-2.5-3.5zM15 3l4 2" />
-                    </svg>
-                  </Link>
-                )}
-                {profile?.dribbble_url && (
-                  <Link
-                    href={profile.dribbble_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Dribbble"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      className="h-4 w-4"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M19.1 5.5c-2 2.5-5 4-8.6 4.5M4 10c3.5 0 7 1 9.5 3.5M12 2c2 3 3.5 6.5 4 10" />
-                    </svg>
-                  </Link>
-                )}
-                {profile?.website_url && (
-                  <Link
-                    href={profile.website_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Website"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-raised text-text-faint transition-all hover:scale-110 hover:border-green/40 hover:bg-green/10 hover:text-green"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      className="h-4 w-4"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
-                    </svg>
+                    <SocialIcon name="x" size={16} />
                   </Link>
                 )}
                 {profile?.email && (
@@ -479,10 +279,7 @@ export default async function Home() {
                 {!profile?.github_url &&
                   !profile?.linkedin_url &&
                   !profile?.twitter_url &&
-                  !profile?.website_url &&
-                  !profile?.email &&
-                  !profile?.facebook_url &&
-                  !profile?.instagram_url && (
+                  !profile?.email && (
                     <AdminHint text="No social links yet." href="/admin/profile" />
                   )}
               </div>
