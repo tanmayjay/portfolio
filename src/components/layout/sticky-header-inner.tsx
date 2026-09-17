@@ -73,7 +73,7 @@ export function StickyHeaderInner({
           </Link>
           <Link
             href="/contact"
-            className="ml-auto inline-flex items-center rounded-full bg-green px-[18px] py-[9px] text-[13.5px] font-semibold leading-none !text-[#0d1a12] transition-all hover:shadow-[0_0_24px_rgba(62,207,118,0.45)] motion-safe:hover:scale-[1.03]"
+            className="ml-auto inline-flex items-center rounded-full bg-green px-[18px] py-[9px] text-[13.5px] font-semibold leading-none on-green transition-all hover:shadow-[0_0_24px_rgba(62,207,118,0.45)] motion-safe:hover:scale-[1.03]"
           >
             Contact
           </Link>

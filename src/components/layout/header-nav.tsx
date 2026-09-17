@@ -47,7 +47,7 @@ export function HeaderNav({ items }: { items: NavItem[] }) {
               aria-current={isActive ? 'page' : undefined}
               className={
                 isActive
-                  ? 'hidden sm:inline-flex items-center rounded-full border border-green bg-green px-[18px] py-[9px] text-[13.5px] font-semibold leading-none !text-[#0d1a12] transition-colors'
+                  ? 'hidden sm:inline-flex items-center rounded-full border border-green bg-green px-[18px] py-[9px] text-[13.5px] font-semibold leading-none on-green transition-colors'
                   : 'hidden sm:inline-flex items-center rounded-full border border-border px-[18px] py-[9px] text-[13.5px] leading-none text-text-dim transition-colors hover:border-green/50 hover:bg-green/10 hover:!text-green'
               }
             >
@@ -98,7 +98,7 @@ export function HeaderNav({ items }: { items: NavItem[] }) {
               aria-current={isActive ? 'page' : undefined}
               className={
                 isActive
-                  ? 'inline-flex sm:hidden items-center rounded-full border border-green bg-green px-4 py-2 text-[13px] font-semibold leading-none !text-[#0d1a12]'
+                  ? 'inline-flex sm:hidden items-center rounded-full border border-green bg-green px-4 py-2 text-[13px] font-semibold leading-none on-green'
                   : 'inline-flex sm:hidden items-center rounded-full border border-border px-4 py-2 text-[13px] leading-none text-text-dim transition-colors hover:border-green/50 hover:bg-green/10 hover:!text-green'
               }
             >

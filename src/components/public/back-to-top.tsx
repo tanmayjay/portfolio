@@ -52,7 +52,7 @@ export function BackToTop() {
       </span>
       {/* arrow */}
       <span
-        className={`inline-flex h-5 w-5 items-center justify-center rounded-full bg-green text-green-ink text-[11px] leading-none transition-transform ${reduced ? '' : 'group-hover:-translate-y-0.5'}`}
+        className={`inline-flex h-5 w-5 items-center justify-center rounded-full bg-green on-green text-[11px] leading-none transition-transform ${reduced ? '' : 'group-hover:-translate-y-0.5'}`}
         aria-hidden
       >
         ↑

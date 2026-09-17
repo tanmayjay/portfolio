@@ -136,13 +136,13 @@ export function CommandPalette() {
                 key={c.href}
                 onClick={() => navigate(c.href)}
                 onMouseEnter={() => setActive(i)}
-                className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm ${i === active ? 'bg-green text-green-ink' : 'text-text-muted hover:bg-bg-card hover:text-text'}`}
+                className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm ${i === active ? 'bg-green on-green' : 'text-text-muted hover:bg-bg-card hover:text-text'}`}
                 role="option"
                 aria-selected={i === active}
               >
                 <span>{c.label}</span>
                 <span
-                  className={`font-mono text-xs ${i === active ? 'text-green-ink/70' : 'text-text-faint'}`}
+                  className={`font-mono text-xs ${i === active ? 'on-green opacity-70' : 'text-text-faint'}`}
                 >
                   {c.href}
                 </span>

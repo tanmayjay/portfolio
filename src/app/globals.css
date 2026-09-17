@@ -455,3 +455,29 @@ body {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Ink on solid green surfaces. A scheme variable (not a selector) so
+   the nearest data-scheme ancestor wins — body carries the frontend
+   scheme, the admin wrapper carries the admin scheme. Lives after
+   utilities so it wins ties with text-* classes on the same element. */
+:root {
+  --on-green: var(--green-ink);
+}
+[data-scheme='light'] {
+  --on-green: #fff;
+}
+[data-scheme='dark'] {
+  --on-green: var(--green-ink);
+}
+@layer utilities {
+  .on-green {
+    color: var(--on-green);
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+[data-scheme='light'] {
+  color-scheme: light;
+}

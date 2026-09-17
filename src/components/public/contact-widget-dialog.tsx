@@ -237,7 +237,7 @@ export function ContactWidgetDialog({
               type="button"
               onClick={close}
               aria-label="Close contact links"
-              className="absolute right-3 top-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 text-text-muted transition-colors hover:border-text-faint hover:text-text"
+              className="absolute right-3 top-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-text-muted transition-colors hover:border-text-faint hover:text-text"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -258,11 +258,11 @@ export function ContactWidgetDialog({
               width={80}
               height={80}
               loading="lazy"
-              className="mx-auto h-20 w-20 rounded-full border-2 border-white/10 object-cover"
+              className="mx-auto h-20 w-20 rounded-full border-2 border-border object-cover"
             />
-            <div className="mt-3 font-display text-[20px] leading-tight text-white">{name}</div>
+            <div className="mt-3 font-display text-[20px] leading-tight text-text">{name}</div>
             {headline?.trim() && (
-              <div className="mx-auto mt-1 max-w-[280px] text-[12.5px] leading-5 text-white/60">
+              <div className="mx-auto mt-1 max-w-[280px] text-[12.5px] leading-5 text-text-muted">
                 {headline}
               </div>
             )}
@@ -301,11 +301,11 @@ export function ContactWidgetDialog({
               {groups.map((g) => (
                 <li key={g.prompt} className="pt-1">
                   <div aria-hidden className="flex items-center gap-3 px-1 pb-2 pt-1">
-                    <span className="h-px flex-1 bg-white/10" />
+                    <span className="h-px flex-1 bg-border" />
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-text-faint">
                       {g.prompt}
                     </span>
-                    <span className="h-px flex-1 bg-white/10" />
+                    <span className="h-px flex-1 bg-border" />
                   </div>
                   <ul className="space-y-2">
                     {g.links.map((s) => (

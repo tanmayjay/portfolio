@@ -127,12 +127,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Frontend theme override — undefined when the hardcoded Dark default
   // applies. Fail silently so layout never blocks.
   let themeVars: Record<string, string> | undefined;
+  let colorScheme: 'light' | 'dark' = 'dark';
   // Site-wide Person/Organization/WebSite JSON-LD — fail-safe.
   let personLd: Record<string, unknown> | null = null;
   let orgLd: Record<string, unknown> | null = null;
   let websiteLd: Record<string, unknown> | null = null;
   try {
-    const { frontendThemeVars } = await import('@/lib/brand/theme');
+    const { frontendThemeVars, themeScheme } = await import('@/lib/brand/theme');
     const supabase = createStaticClient();
     const { data } = await supabase
       .from('theme_settings')
@@ -140,6 +141,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       .eq('area', 'frontend')
       .maybeSingle();
     themeVars = frontendThemeVars(data);
+    colorScheme = themeScheme(data);
   } catch {}
   try {
     const { personJsonLd, organizationJsonLd, websiteJsonLd } = await import('@/lib/seo/social');
@@ -162,7 +164,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col" style={themeVars as React.CSSProperties}>
+      <body
+        className="min-h-full flex flex-col"
+        style={themeVars as React.CSSProperties}
+        data-scheme={colorScheme}
+      >
         {personLd && (
           <script
             type="application/ld+json"

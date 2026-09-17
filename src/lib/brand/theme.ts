@@ -16,6 +16,14 @@ export function isDefaultTheme(row: ThemeRow | null | undefined): boolean {
   return !row || matchPreset(row) === 'dark';
 }
 
+/** 'light' when the frontend override is a light-scheme preset, else 'dark'. */
+export function themeScheme(row: ThemeRow | null | undefined): 'light' | 'dark' {
+  if (!row || isDefaultTheme(row)) return 'dark';
+  const match = matchPreset(row);
+  if (match === 'custom') return 'dark';
+  return THEME_PRESETS[match].scheme;
+}
+
 /**
  * Inline vars for the frontend `<body>`, or `undefined` when the
  * hardcoded Dark default applies. Keeps the green-hue guard on the CTA.
@@ -44,4 +52,22 @@ export function adminThemeVars(
   const adminEffective: ThemeRow = isDefaultTheme(adminRow) ? DARK_TOKENS : adminRow;
   if (sameThemeTokens(adminEffective, frontEffective)) return undefined;
   return tokensToVars(adminEffective);
+}
+
+/**
+ * Scheme for the admin wrapper. Mirrors adminThemeVars so the wrapper's
+ * data-scheme always matches the vars it carries — the nearest
+ * data-scheme ancestor wins for inherited scheme variables.
+ */
+export function adminScheme(
+  adminRow: ThemeRow | null | undefined,
+  frontRow: ThemeRow | null | undefined,
+): 'light' | 'dark' {
+  if (!adminRow) return themeScheme(frontRow);
+  const frontEffective: ThemeRow = !frontRow || isDefaultTheme(frontRow) ? DARK_TOKENS : frontRow;
+  const adminEffective: ThemeRow = isDefaultTheme(adminRow) ? DARK_TOKENS : adminRow;
+  if (sameThemeTokens(adminEffective, frontEffective)) return themeScheme(frontRow);
+  const match = matchPreset(adminRow);
+  if (match === 'custom') return 'dark';
+  return THEME_PRESETS[match].scheme;
 }

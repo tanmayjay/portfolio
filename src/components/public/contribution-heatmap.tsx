@@ -92,7 +92,7 @@ export function ContributionHeatmap({
                 onClick={() => setSelected(y.year)}
                 className={
                   y.year === selected
-                    ? 'cursor-pointer rounded-full bg-green px-2.5 py-1 font-mono text-[11px] text-[#0d1a12]'
+                    ? 'cursor-pointer rounded-full bg-green px-2.5 py-1 font-mono text-[11px] on-green'
                     : 'cursor-pointer rounded-full border border-border bg-bg-card px-2.5 py-1 font-mono text-[11px] text-text-muted hover:border-green/30 hover:text-text'
                 }
               >
