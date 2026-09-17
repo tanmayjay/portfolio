@@ -5,6 +5,7 @@ import { getNavigationItems } from '@/lib/data/navigation';
 import { getProfile } from '@/lib/data/profile';
 import { createStaticClient } from '@/lib/supabase/static';
 import { TITLE_FONTS, isScriptFont, isTitleFontKey } from '@/lib/brand/title-fonts';
+import { HeaderChrome } from './header-chrome';
 import { HeaderNav } from './header-nav';
 import { AdminShortcut } from './admin-shortcut';
 
@@ -44,7 +45,7 @@ export async function Header() {
   const showName = brandMode === 'name' || brandMode === 'both' || !showLogo;
 
   return (
-    <header className="border-b border-border">
+    <HeaderChrome>
       <nav className="mx-auto flex max-w-[1100px] items-center gap-4 px-6 py-6 sm:px-8 lg:px-10">
         <Link
           href="/"
@@ -77,6 +78,6 @@ export async function Header() {
           <AdminShortcut />
         </div>
       </nav>
-    </header>
+    </HeaderChrome>
   );
 }

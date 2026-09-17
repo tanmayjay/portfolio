@@ -211,11 +211,11 @@ export default async function Home() {
                   className="line-clamp-4 font-display text-[clamp(32px,5.2vw,44px)] leading-[1.12] text-text"
                 />
               </div>
-              <p className="mt-3 max-w-[520px] line-clamp-3 text-[15px] leading-6 text-text-muted sm:text-[15.5px] sm:leading-7">
+              <p className="mt-4 max-w-[520px] line-clamp-3 text-[15px] leading-6 text-text-muted sm:mt-5 sm:text-[15.5px] sm:leading-7">
                 {profile?.short_bio ??
                   'Building high-scale WordPress plugins and WooCommerce extensions at Awesome Motive. 5+ years shipping to millions of users.'}
               </p>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
                 <Link href="#experience" className={buttonClassName({ variant: 'primary' })}>
                   View my work
                 </Link>
@@ -223,7 +223,7 @@ export default async function Home() {
                   Read the blog
                 </Link>
               </div>
-              <div className="social-tips mt-5 flex flex-wrap gap-3">
+              <div className="social-tips mt-8 flex flex-wrap gap-3 sm:mt-10">
                 {profile?.github_url && (
                   <Link
                     href={profile.github_url}

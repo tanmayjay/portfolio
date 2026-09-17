@@ -250,34 +250,37 @@ export function GitHubPanel({
       />
 
       {/* header */}
-      <div className="relative flex flex-wrap items-start gap-4 p-5 sm:p-6">
-        <div className="flex items-center gap-4">
+      <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+        <div className="flex gap-4">
           <Image
             src={user.avatar_url}
             alt={`${user.login} avatar`}
             width={96}
             height={96}
             sizes="48px"
-            className="h-12 w-12 rounded-full border border-border object-cover"
+            className="h-12 w-12 shrink-0 rounded-full border border-border object-cover"
           />
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-display text-[17px] leading-none text-text">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap font-display text-[17px] leading-tight text-text">
                 {user.name ?? user.login}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-green/30 bg-green/[0.08] px-2 py-0.5 font-mono text-[10px] tracking-wide text-green">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green" aria-hidden />
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-green/30 bg-green/[0.08] px-2 py-0.5 font-mono text-[10px] tracking-wide text-green">
+                <span
+                  className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-green"
+                  aria-hidden
+                />
                 building in public
               </span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-text-faint">
-              <span>@{user.login}</span>
-              <span className="h-1 w-1 rounded-full bg-border" aria-hidden />
+              <span className="shrink-0">@{user.login}</span>
+              <span className="h-1 w-1 shrink-0 rounded-full bg-border" aria-hidden />
               <a
                 href={user.html_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-text-muted transition-colors hover:text-text hover:underline"
+                className="inline-flex items-center gap-1 break-all text-text-muted transition-colors hover:text-text hover:underline"
               >
                 github.com/{user.login} <span aria-hidden>↗</span>
               </a>
@@ -292,7 +295,7 @@ export function GitHubPanel({
           href={user.html_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-raised px-3.5 py-1.5 font-mono text-xs text-text-muted transition-colors hover:border-green/30 hover:bg-green/10 hover:text-green"
+          className="inline-flex shrink-0 items-center gap-1.5 self-end rounded-full border border-border bg-bg-raised px-3.5 py-1.5 font-mono text-xs text-text-muted transition-colors hover:border-green/30 hover:bg-green/10 hover:text-green sm:ml-auto sm:self-start"
         >
           <svg
             viewBox="0 0 24 24"
