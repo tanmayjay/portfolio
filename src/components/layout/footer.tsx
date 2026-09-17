@@ -44,15 +44,15 @@ export async function Footer() {
   ].filter(Boolean) as { key: string; label: string; href: string }[];
 
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-4 px-6 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10 text-[13px] text-text-faint">
-        <div>
+    <footer id="site-footer" className="border-t border-border">
+      <div className="mx-auto flex max-w-[1100px] flex-col items-center gap-5 px-6 py-12 text-center text-[13px] text-text-faint sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-8 sm:text-left lg:px-10">
+        <div className="text-[16px]">
           © {year} {name}
           {nickname && nickname.toLowerCase() !== name.toLowerCase() && (
             <span className="text-text-faint"> · aka {nickname}</span>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:justify-end sm:gap-x-4 sm:gap-y-2">
           {links.length > 0 ? (
             links.map((l) => (
               <Link

@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils/cn';
 
+import { useFooterOverlap } from './use-footer-overlap';
+
 export type ContactLink = { label: string; href: string };
 export type ContactGroup = { prompt: string; links: ContactLink[] };
 
@@ -156,6 +158,7 @@ export function ContactWidgetDialog({
   cvHref?: string | null;
 }) {
   const [open, setOpen] = useState(false);
+  const overlap = useFooterOverlap();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
 
@@ -192,7 +195,8 @@ export function ContactWidgetDialog({
         aria-label={open ? 'Close contact links' : 'Open contact links'}
         aria-expanded={open}
         title={open ? 'Close links' : 'Links'}
-        className="fixed bottom-[88px] right-6 z-50 inline-flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#0e0e11] shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+        className="fixed bottom-[88px] right-6 z-50 inline-flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#0e0e11] shadow-lg transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+        style={{ marginBottom: overlap }}
       >
         {open ? (
           <svg
@@ -225,7 +229,8 @@ export function ContactWidgetDialog({
           role="dialog"
           aria-label="Contact links"
           tabIndex={-1}
-          className="fixed bottom-[160px] right-6 z-50 flex max-h-[70dvh] w-[min(375px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--green)_22%,var(--border))] bg-[var(--bg-card)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_48px_-12px_rgba(0,0,0,0.65)] focus:outline-none supports-[backdrop-filter]:bg-[color-mix(in_srgb,var(--green)_6%,var(--bg-card))] supports-[backdrop-filter]:backdrop-blur-sm"
+          style={{ marginBottom: overlap }}
+          className="fixed bottom-[160px] right-6 z-50 flex max-h-[70dvh] w-[min(375px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--green)_22%,var(--border))] bg-[var(--bg-card)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_48px_-12px_rgba(0,0,0,0.65)] transition-all focus:outline-none supports-[backdrop-filter]:bg-[color-mix(in_srgb,var(--green)_6%,var(--bg-card))] supports-[backdrop-filter]:backdrop-blur-sm"
         >
           <div className="relative shrink-0 px-6 pb-5 pt-6 text-center">
             <button
