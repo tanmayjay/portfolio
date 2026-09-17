@@ -1,7 +1,7 @@
 import { getProfile } from '@/lib/data/profile';
 import { createStaticClient } from '@/lib/supabase/static';
 
-import { ContactWidgetDialog, type ContactLink } from './contact-widget-dialog';
+import { ContactWidgetDialog, type ContactGroup, type ContactLink } from './contact-widget-dialog';
 
 // Server wrapper: renders the floating contact-links widget only when
 // explicitly enabled. The card is built from profile data already in the
@@ -41,6 +41,18 @@ export async function ContactWidget() {
   const link = (label: string, href?: string | null): ContactLink | null =>
     href?.trim() ? { label, href: href.trim() } : null;
 
+  // Widget groups in display order. Resume/Email render above as
+  // headerless top actions; links missing from every group fall into
+  // the last group ($ more) so new platforms never silently vanish.
+  const GROUP_ORDER: { prompt: string; labels: string[] }[] = [
+    { prompt: 'code', labels: ['GitHub', 'WordPress'] },
+    { prompt: 'social', labels: ['LinkedIn', 'X / Twitter', 'Facebook', 'Instagram'] },
+    { prompt: 'writing', labels: ['Dev.to', 'Stack Overflow', 'Medium'] },
+    { prompt: 'freelance', labels: ['Upwork', 'Freelancer', 'Fiverr', 'Dribbble'] },
+    { prompt: 'support', labels: ['Buy Me a Coffee', 'Patreon', 'GitHub Sponsors'] },
+    { prompt: 'more', labels: ['YouTube', 'Taplink', 'Website'] },
+  ];
+
   const socials = [
     link('GitHub', profile?.github_url),
     link('LinkedIn', profile?.linkedin_url),
@@ -63,8 +75,17 @@ export async function ContactWidget() {
     link('Website', profile?.website_url),
   ].filter((s): s is ContactLink => s !== null);
 
+  const groups: ContactGroup[] = GROUP_ORDER.map((g) => ({
+    prompt: g.prompt,
+    links: g.labels.flatMap((label) => socials.filter((s) => s.label === label)),
+  }));
+  const grouped = new Set(groups.flatMap((g) => g.links.map((l) => l.label)));
+  const leftovers = socials.filter((s) => !grouped.has(s.label));
+  if (leftovers.length > 0) groups[groups.length - 1].links.push(...leftovers);
+  const visibleGroups = groups.filter((g) => g.links.length > 0);
+
   const email = profile?.email?.trim() || null;
-  if (!email && socials.length === 0) return null;
+  if (!email && visibleGroups.length === 0) return null;
 
   const iconUrl = favicon ?? '/favicon.svg';
 
@@ -75,7 +96,7 @@ export async function ContactWidget() {
       avatarUrl={profile?.profile_image_url}
       fallbackIconUrl={iconUrl}
       email={email}
-      socials={socials}
+      groups={visibleGroups}
       cvHref={cvHref}
     />
   );

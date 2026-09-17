@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 export type ContactLink = { label: string; href: string };
+export type ContactGroup = { prompt: string; links: ContactLink[] };
 
 // Brand icons live in public/social/<slug>.png. Missing files hide
 // gracefully via onError so the button still renders.
@@ -143,7 +144,7 @@ export function ContactWidgetDialog({
   avatarUrl,
   fallbackIconUrl,
   email,
-  socials,
+  groups,
   cvHref,
 }: {
   name: string;
@@ -151,7 +152,7 @@ export function ContactWidgetDialog({
   avatarUrl?: string | null;
   fallbackIconUrl: string;
   email?: string | null;
-  socials: ContactLink[];
+  groups: ContactGroup[];
   cvHref?: string | null;
 }) {
   const [open, setOpen] = useState(false);
@@ -292,14 +293,27 @@ export function ContactWidgetDialog({
                   />
                 </li>
               )}
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <ActionButton
-                    href={s.href}
-                    label={s.label}
-                    icon={<BrandIcon label={s.label} />}
-                    brandClass={BRAND_CLASS[s.label] ?? 'bg-bg-raised text-text'}
-                  />
+              {groups.map((g) => (
+                <li key={g.prompt} className="pt-1">
+                  <div aria-hidden className="flex items-center gap-3 px-1 pb-2 pt-1">
+                    <span className="h-px flex-1 bg-white/10" />
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-text-faint">
+                      {g.prompt}
+                    </span>
+                    <span className="h-px flex-1 bg-white/10" />
+                  </div>
+                  <ul className="space-y-2">
+                    {g.links.map((s) => (
+                      <li key={s.label}>
+                        <ActionButton
+                          href={s.href}
+                          label={s.label}
+                          icon={<BrandIcon label={s.label} />}
+                          brandClass={BRAND_CLASS[s.label] ?? 'bg-bg-raised text-text'}
+                        />
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
