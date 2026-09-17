@@ -31,19 +31,11 @@ export default async function ContactPage({
     }
   }
   const email = profile?.email?.trim() || 'jktanmay@gmail.com';
+  // Only platforms someone can actually reach out on — fixed order.
   const socials = [
-    { label: 'GitHub', href: profile?.github_url },
     { label: 'LinkedIn', href: profile?.linkedin_url },
     { label: 'X / Twitter', href: profile?.twitter_url },
     { label: 'Facebook', href: profile?.facebook_url },
-    { label: 'Instagram', href: profile?.instagram_url },
-    { label: 'YouTube', href: profile?.youtube_url },
-    { label: 'WordPress', href: profile?.wordpress_url },
-    { label: 'Medium', href: profile?.medium_url },
-    { label: 'Dev.to', href: profile?.devto_url },
-    { label: 'Stack Overflow', href: profile?.stackoverflow_url },
-    { label: 'Dribbble', href: profile?.dribbble_url },
-    { label: 'Website', href: profile?.website_url },
   ].filter((s): s is { label: string; href: string } => !!s.href?.trim());
 
   return (
