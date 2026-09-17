@@ -230,7 +230,7 @@ export function ContactWidgetDialog({
           aria-label="Contact links"
           tabIndex={-1}
           style={{ marginBottom: overlap }}
-          className="fixed bottom-[160px] right-6 z-50 flex max-h-[70dvh] w-[min(375px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--green)_22%,var(--border))] bg-[var(--bg-card)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_48px_-12px_rgba(0,0,0,0.65)] transition-all focus:outline-none supports-[backdrop-filter]:bg-[color-mix(in_srgb,var(--green)_6%,var(--bg-card))] supports-[backdrop-filter]:backdrop-blur-sm"
+          className="fixed bottom-[160px] right-6 z-50 flex max-h-[70dvh] w-[min(375px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border border-border/60 bg-[var(--bg-base, #121214)]/70 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.7)] ring-1 ring-white/10 backdrop-blur-md transition-all focus:outline-none"
         >
           <div className="relative shrink-0 px-6 pb-5 pt-6 text-center">
             <button
