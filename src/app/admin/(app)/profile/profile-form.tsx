@@ -4,12 +4,14 @@ import { useActionState, useState } from 'react';
 import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { ImageUploader } from '@/components/admin/image-uploader';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Profile } from '@/lib/data/profile';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
-type State = { error: string | null };
+type State = FormErrorState;
 
 function Field({
   id,
@@ -91,6 +93,17 @@ const SOCIALS: { id: string; label: string; placeholder: string }[] = [
     label: 'Dribbble',
     placeholder: 'https://dribbble.com/…',
   },
+  {
+    id: 'upwork_url',
+    label: 'Upwork',
+    placeholder: 'https://upwork.com/freelancers/…',
+  },
+  {
+    id: 'freelancer_url',
+    label: 'Freelancer',
+    placeholder: 'https://freelancer.com/u/…',
+  },
+  { id: 'fiverr_url', label: 'Fiverr', placeholder: 'https://fiverr.com/…' },
   { id: 'website_url', label: 'Website', placeholder: 'https://…' },
   { id: 'taplink_url', label: 'Taplink', placeholder: 'https://taplink.cc/…' },
   {
@@ -105,6 +118,26 @@ const SOCIALS: { id: string; label: string; placeholder: string }[] = [
     placeholder: 'https://github.com/sponsors/…',
   },
 ];
+
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Name',
+  nickname: 'Nickname',
+  display_name: 'Display name',
+  headline: 'Headline',
+  location: 'Location',
+  short_bio: 'Short bio',
+  about_heading: 'About heading',
+  bio: 'Bio',
+  email: 'Email',
+  phone: 'Phone',
+  profile_image_url: 'Image URL',
+  profile_image_storage_path: 'Image URL',
+  qr_image_url: 'QR image URL',
+  qr_image_storage_path: 'QR image URL',
+  contact_widget_enabled: 'Show contact links widget',
+  qr_enabled: 'Show QR publicly',
+  ...Object.fromEntries(SOCIALS.map((s) => [s.id, s.label])),
+};
 
 export function ProfileForm({
   profile,
@@ -453,14 +486,7 @@ export function ProfileForm({
                 renders its own <form> and nested forms break submission. */}
           </Section>
 
-          {state.error && (
-            <p
-              role="alert"
-              className="rounded-lg border border-[#e0a458]/40 bg-[#e0a458]/10 px-4 py-3 text-sm text-[#e0a458]"
-            >
-              {state.error}
-            </p>
-          )}
+          <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
 
           <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-[#0e0e11]/95 p-4 backdrop-blur">
             <Button type="submit" disabled={isPending}>

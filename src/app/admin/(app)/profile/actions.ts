@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 import { profileSchema } from '@/lib/validation/profile';
 
 function toNull(s?: string): string | null {
@@ -40,19 +41,22 @@ const FIELDS = [
   'devto_url',
   'stackoverflow_url',
   'dribbble_url',
+  'upwork_url',
+  'freelancer_url',
+  'fiverr_url',
   'taplink_url',
   'qr_image_url',
   'qr_image_storage_path',
 ] as const;
 
-export async function updateProfileAction(prevState: { error: string | null }, formData: FormData) {
+export async function updateProfileAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw: Record<string, unknown> = {};
   for (const key of FIELDS) raw[key] = formData.get(key);
   raw.contact_widget_enabled = formData.get('contact_widget_enabled') === 'on';
   raw.qr_enabled = formData.get('qr_enabled') === 'on';
   const parsed = profileSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const supabase = await createClient();
   const { data: existing } = await supabase.from('profiles').select('id').limit(1).maybeSingle();
@@ -85,6 +89,9 @@ export async function updateProfileAction(prevState: { error: string | null }, f
     devto_url: toNull(d.devto_url),
     stackoverflow_url: toNull(d.stackoverflow_url),
     dribbble_url: toNull(d.dribbble_url),
+    upwork_url: toNull(d.upwork_url),
+    freelancer_url: toNull(d.freelancer_url),
+    fiverr_url: toNull(d.fiverr_url),
     taplink_url: toNull(d.taplink_url),
     contact_widget_enabled: d.contact_widget_enabled ?? false,
     qr_image_url: toNull(d.qr_image_url),

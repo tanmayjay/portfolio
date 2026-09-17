@@ -17,6 +17,9 @@ type SocialFields = Pick<
   | 'devto_url'
   | 'stackoverflow_url'
   | 'dribbble_url'
+  | 'upwork_url'
+  | 'freelancer_url'
+  | 'fiverr_url'
   | 'website_url'
   | 'buymeacoffee_url'
   | 'patreon_url'
@@ -37,6 +40,9 @@ export function profileSameAs(profile: Partial<SocialFields> | null): string[] {
     profile.devto_url,
     profile.stackoverflow_url,
     profile.dribbble_url,
+    profile.upwork_url,
+    profile.freelancer_url,
+    profile.fiverr_url,
     profile.website_url,
     profile.buymeacoffee_url,
     profile.patreon_url,

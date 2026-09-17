@@ -662,6 +662,8 @@ export type Database = {
           dribbble_url: string | null;
           email: string | null;
           facebook_url: string | null;
+          fiverr_url: string | null;
+          freelancer_url: string | null;
           github_url: string | null;
           github_sponsors_url: string | null;
           headline: string | null;
@@ -686,6 +688,7 @@ export type Database = {
           taplink_url: string | null;
           twitter_url: string | null;
           updated_at: string;
+          upwork_url: string | null;
           website_url: string | null;
           wordpress_url: string | null;
           youtube_url: string | null;
@@ -700,6 +703,8 @@ export type Database = {
           dribbble_url?: string | null;
           email?: string | null;
           facebook_url?: string | null;
+          fiverr_url?: string | null;
+          freelancer_url?: string | null;
           github_url?: string | null;
           github_sponsors_url?: string | null;
           headline?: string | null;
@@ -724,6 +729,7 @@ export type Database = {
           taplink_url?: string | null;
           twitter_url?: string | null;
           updated_at?: string;
+          upwork_url?: string | null;
           website_url?: string | null;
           wordpress_url?: string | null;
           youtube_url?: string | null;
@@ -738,6 +744,8 @@ export type Database = {
           dribbble_url?: string | null;
           email?: string | null;
           facebook_url?: string | null;
+          fiverr_url?: string | null;
+          freelancer_url?: string | null;
           github_url?: string | null;
           github_sponsors_url?: string | null;
           headline?: string | null;
@@ -762,6 +770,7 @@ export type Database = {
           taplink_url?: string | null;
           twitter_url?: string | null;
           updated_at?: string;
+          upwork_url?: string | null;
           website_url?: string | null;
           wordpress_url?: string | null;
           youtube_url?: string | null;

@@ -34,6 +34,13 @@ export async function Footer() {
       href: profile.stackoverflow_url,
     },
     profile?.dribbble_url && { key: 'dribbble', label: 'Dribbble', href: profile.dribbble_url },
+    profile?.upwork_url && { key: 'upwork', label: 'Upwork', href: profile.upwork_url },
+    profile?.freelancer_url && {
+      key: 'freelancer',
+      label: 'Freelancer',
+      href: profile.freelancer_url,
+    },
+    profile?.fiverr_url && { key: 'fiverr', label: 'Fiverr', href: profile.fiverr_url },
   ].filter(Boolean) as { key: string; label: string; href: string }[];
 
   return (
