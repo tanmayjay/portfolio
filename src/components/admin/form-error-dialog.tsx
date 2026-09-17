@@ -39,10 +39,12 @@ export function FormErrorDialog({
   }, [open]);
 
   if (!open || !error) return null;
-
   const labelFor = (field: string) => fieldLabels?.[field] ?? (field ? humanizeField(field) : '');
   const fieldIssues = (issues ?? []).filter((i) => i.field);
   const generalIssues = (issues ?? []).filter((i) => !i.field);
+  // The summary is the first issue's message — skip it when a field row
+  // already says the same thing.
+  const showSummary = !fieldIssues.some((i) => i.message === error);
 
   return (
     <div
@@ -53,16 +55,18 @@ export function FormErrorDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="form-error-title"
-        aria-describedby="form-error-desc"
+        aria-describedby={showSummary ? 'form-error-desc' : undefined}
         className="w-full max-w-md rounded-[10px] border border-red-500/40 bg-bg-card p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="form-error-title" className="font-display text-[16px] text-red-400">
-          Couldn&apos;t save
+          Something went wrong!
         </h2>
-        <p id="form-error-desc" className="mt-2 text-[13px] leading-6 text-text-muted">
-          {error}
-        </p>
+        {showSummary && (
+          <p id="form-error-desc" className="mt-2 text-[13px] leading-6 text-text-muted">
+            {error}
+          </p>
+        )}
         {(fieldIssues.length > 0 || generalIssues.length > 0) && (
           <ul className="mt-3 space-y-1.5 border-t border-border pt-3 text-[13px] leading-6">
             {fieldIssues.map((issue) => (
