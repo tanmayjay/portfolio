@@ -4,6 +4,8 @@ import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { GitHubPanel } from '@/components/public/github-panel';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
+import type { FormErrorState } from '@/lib/validation/form-error';
 import {
   DEFAULT_GITHUB_DISPLAY,
   GITHUB_BLOCKS,
@@ -12,7 +14,18 @@ import {
 } from '@/lib/data/github-display';
 import type { GitHubDashboardData } from '@/lib/data/github-dashboard';
 
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  show_section: 'Show GitHub section',
+  show_pinned: 'Pinned repositories',
+  show_recent: 'Recently created',
+  show_top: 'Most starred',
+  show_heatmap: 'Contribution heatmap',
+  show_languages: 'Languages',
+  show_pull_requests: 'Recent pull requests',
+  show_activity: 'Recent activity',
+};
 
 export function GitHubDisplayForm({
   initial,
@@ -77,14 +90,7 @@ export function GitHubDisplayForm({
             ))}
           </div>
         </div>
-        {state.error && (
-          <p
-            role="alert"
-            className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-          >
-            {state.error}
-          </p>
-        )}
+        <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
         <Button type="submit" disabled={isPending}>
           {isPending ? 'Saving…' : 'Save GitHub display'}
         </Button>

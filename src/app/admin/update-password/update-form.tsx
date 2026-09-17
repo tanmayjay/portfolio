@@ -4,10 +4,16 @@ import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 
 import { updatePasswordAction, type PasswordUpdateState } from './actions';
 
 const initialState: PasswordUpdateState = { error: null };
+
+const FIELD_LABELS: Record<string, string> = {
+  password: 'New password',
+  confirmPassword: 'Confirm password',
+};
 
 export function UpdatePasswordForm() {
   const [state, formAction, isPending] = useActionState(updatePasswordAction, initialState);
@@ -42,14 +48,7 @@ export function UpdatePasswordForm() {
         />
       </div>
 
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-[13px] text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
 
       <Button type="submit" disabled={isPending} className="mt-1 w-full">
         {isPending ? 'Updating…' : 'Update password'}

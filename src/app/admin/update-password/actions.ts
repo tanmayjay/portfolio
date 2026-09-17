@@ -4,10 +4,9 @@ import { redirect } from 'next/navigation';
 
 import { createClient } from '@/lib/supabase/server';
 import { passwordUpdateSchema } from '@/lib/validation/auth';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 
-export type PasswordUpdateState = {
-  error: string | null;
-};
+export type PasswordUpdateState = FormErrorState;
 
 export async function updatePasswordAction(
   prevState: PasswordUpdateState,
@@ -19,7 +18,7 @@ export async function updatePasswordAction(
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? 'Invalid password.' };
+    return zodFormError(parsed.error, 'Invalid password.');
   }
 
   const supabase = await createClient();

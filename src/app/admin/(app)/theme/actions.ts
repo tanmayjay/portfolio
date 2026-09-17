@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isGreenHue } from '@/lib/utils/colors';
 import { themeSchema } from '@/lib/validation/theme';
 import { navigationSchema } from '@/lib/validation/navigation';
+import { zodFormError, type FieldIssue, type FormErrorState } from '@/lib/validation/form-error';
 import { githubDisplaySchema } from '@/lib/validation/github-display';
 import { GITHUB_DISPLAY_KEYS } from '@/lib/data/github-display';
 import { THEME_PRESETS, isPresetKey, matchPreset, type ThemeArea } from '@/lib/brand/presets';
@@ -22,7 +23,7 @@ function revalidateThemes() {
   revalidatePath('/admin/theme');
 }
 
-export async function updateThemeAction(prevState: { error: string | null }, formData: FormData) {
+export async function updateThemeAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const area = formData.get('area');
   if (!isArea(area)) return { error: 'Invalid theme area.' };
@@ -45,7 +46,7 @@ export async function updateThemeAction(prevState: { error: string | null }, for
     cta_green: formData.get('cta_green'),
   };
   const parsed = themeSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid color.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid color.');
   if (!isGreenHue(parsed.data.cta_green)) return { error: 'CTA color must be green (hue 95-170).' };
   const supabase = await createClient();
   const { data: existing } = await supabase
@@ -70,7 +71,11 @@ export async function updateThemeAction(prevState: { error: string | null }, for
 export async function applyThemePresetAction(
   preset: string,
   scope: string,
-): Promise<{ error: string | null; applied?: { frontend: string; admin: string } }> {
+): Promise<{
+  error: string | null;
+  issues?: FieldIssue[];
+  applied?: { frontend: string; admin: string };
+}> {
   await requireAdmin();
   if (!isPresetKey(preset)) return { error: 'Unknown preset.' };
   if (scope !== 'both' && !isArea(scope)) return { error: 'Invalid scope.' };
@@ -95,10 +100,7 @@ export async function applyThemePresetAction(
   };
 }
 
-export async function createNavigationAction(
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function createNavigationAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = {
     label: formData.get('label'),
@@ -109,7 +111,7 @@ export async function createNavigationAction(
     open_in_new_tab: formData.get('open_in_new_tab') === 'on',
   };
   const parsed = navigationSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
   // New items append at the end; ordering is managed via drag-and-drop.
   const { data: last } = await supabase
@@ -129,7 +131,7 @@ export async function createNavigationAction(
 
 export async function updateNavigationAction(
   id: string,
-  prevState: { error: string | null },
+  prevState: FormErrorState,
   formData: FormData,
 ) {
   await requireAdmin();
@@ -142,7 +144,7 @@ export async function updateNavigationAction(
     open_in_new_tab: formData.get('open_in_new_tab') === 'on',
   };
   const parsed = navigationSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
   // display_order is managed via drag-and-drop — never overwritten here.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -163,14 +165,11 @@ export async function deleteNavigationAction(id: string) {
   revalidatePath('/admin/theme');
 }
 
-export async function updateGitHubDisplayAction(
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function updateGitHubDisplayAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = Object.fromEntries(GITHUB_DISPLAY_KEYS.map((k) => [k, formData.get(k) === 'on']));
   const parsed = githubDisplaySchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from('github_display_settings')

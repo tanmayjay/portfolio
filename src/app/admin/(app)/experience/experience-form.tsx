@@ -3,13 +3,35 @@
 import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { ImageField } from '@/components/admin/image-field';
 import { SkillPicker } from '@/components/admin/skill-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Experience } from '@/lib/data/experiences';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  company: 'Company',
+  position: 'Position',
+  employment_type: 'Employment type',
+  location: 'Location',
+  start_date: 'Start date',
+  end_date: 'End date',
+  is_current: 'Current',
+  company_url: 'Company URL',
+  company_logo_url: 'Company logo',
+  team_name: 'Team',
+  team_url: 'Team URL',
+  product_name: 'Product',
+  product_url: 'Product URL',
+  summary: 'Summary',
+  description: 'Description',
+  display_order: 'Display order',
+  skill_ids: 'Skills',
+};
 
 export function ExperienceForm({
   experience,
@@ -215,14 +237,7 @@ export function ExperienceForm({
 
       <SkillPicker skills={skills} initialIds={initialSkillIds} />
 
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-[13px] text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
 
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Saving…' : experience ? 'Save changes' : 'Create experience'}

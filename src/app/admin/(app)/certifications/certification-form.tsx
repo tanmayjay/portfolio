@@ -3,12 +3,25 @@
 import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Tables } from '@/types/database';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
 type Cert = Tables<'certifications'>;
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Name',
+  issuer: 'Issuer',
+  issue_date: 'Issue date',
+  expiry_date: 'Expiry date',
+  credential_url: 'Credential URL',
+  credential_id: 'Credential ID',
+  description: 'Description',
+  display_order: 'Display order',
+};
 
 export function CertificationForm({
   cert,
@@ -99,14 +112,7 @@ export function CertificationForm({
           className="max-w-[120px]"
         />
       </div>
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Saving…' : cert ? 'Save changes' : 'Create certification'}
       </Button>

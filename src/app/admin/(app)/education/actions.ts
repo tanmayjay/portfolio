@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { educationSchema } from '@/lib/validation/education';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 
 function toNull(s?: string): string | null {
   const v = s?.trim();
@@ -42,10 +43,7 @@ async function syncEducationSkills(
   return null;
 }
 
-export async function createEducationAction(
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function createEducationAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = {
     institution: formData.get('institution'),
@@ -62,7 +60,7 @@ export async function createEducationAction(
     gpa_scale: formData.get('gpa_scale'),
   };
   const parsed = educationSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const supabase = await createClient();
   const gpa = d.gpa ?? null;
@@ -95,7 +93,7 @@ export async function createEducationAction(
 
 export async function updateEducationAction(
   id: string,
-  prevState: { error: string | null },
+  prevState: FormErrorState,
   formData: FormData,
 ) {
   await requireAdmin();
@@ -114,7 +112,7 @@ export async function updateEducationAction(
     gpa_scale: formData.get('gpa_scale'),
   };
   const parsed = educationSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const supabase = await createClient();
   const gpa = d.gpa ?? null;
@@ -178,7 +176,7 @@ export async function quickUpdateEducationAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   if (field !== 'institution' && field !== 'degree') return { error: 'Invalid field.' };
   const clean = value.trim();

@@ -5,10 +5,16 @@ import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 
 import { loginAction, type LoginState } from './actions';
 
 const initialState: LoginState = { error: null };
+
+const FIELD_LABELS: Record<string, string> = {
+  email: 'Email',
+  password: 'Password',
+};
 
 export function LoginForm({
   redirectTo,
@@ -51,14 +57,7 @@ export function LoginForm({
         />
       </div>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-[13px] text-[#e0a458]"
-        >
-          {error}
-        </p>
-      )}
+      <FormErrorDialog error={error} issues={state.issues} fieldLabels={FIELD_LABELS} />
 
       <Button type="submit" disabled={isPending} className="mt-1 w-full">
         {isPending ? 'Signing in…' : 'Sign in'}

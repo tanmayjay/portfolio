@@ -6,16 +6,14 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { certificationSchema } from '@/lib/validation/certification';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 
 function toNull(s?: string): string | null {
   const v = s?.trim();
   return !v ? null : v;
 }
 
-export async function createCertificationAction(
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function createCertificationAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = {
     name: formData.get('name'),
@@ -28,7 +26,7 @@ export async function createCertificationAction(
     display_order: formData.get('display_order'),
   };
   const parsed = certificationSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.from('certifications').insert({
@@ -48,7 +46,7 @@ export async function createCertificationAction(
 
 export async function updateCertificationAction(
   id: string,
-  prevState: { error: string | null },
+  prevState: FormErrorState,
   formData: FormData,
 ) {
   await requireAdmin();
@@ -63,7 +61,7 @@ export async function updateCertificationAction(
     display_order: formData.get('display_order'),
   };
   const parsed = certificationSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase
@@ -116,7 +114,7 @@ export async function quickUpdateCertificationAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   if (field !== 'name' && field !== 'issuer') return { error: 'Invalid field.' };
   const clean = value.trim();

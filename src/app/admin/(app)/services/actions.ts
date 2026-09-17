@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
 import { serviceSchema } from '@/lib/validation/service';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 
 function toNull(s?: string): string | null {
   const v = s?.trim();
@@ -40,7 +41,7 @@ async function syncServiceSkills(serviceId: string, skillIds: string[]): Promise
   return null;
 }
 
-export async function createServiceAction(prevState: { error: string | null }, formData: FormData) {
+export async function createServiceAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const title = String(formData.get('title') ?? '');
   const raw = {
@@ -57,7 +58,7 @@ export async function createServiceAction(prevState: { error: string | null }, f
     display_order: formData.get('display_order'),
   };
   const parsed = serviceSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -88,7 +89,7 @@ export async function createServiceAction(prevState: { error: string | null }, f
 
 export async function updateServiceAction(
   id: string,
-  prevState: { error: string | null },
+  prevState: FormErrorState,
   formData: FormData,
 ) {
   await requireAdmin();
@@ -107,7 +108,7 @@ export async function updateServiceAction(
     display_order: formData.get('display_order'),
   };
   const parsed = serviceSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase
@@ -190,7 +191,7 @@ export async function quickUpdateServiceAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   const supabase = await createClient();
   if (field === 'title') {

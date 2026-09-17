@@ -6,10 +6,9 @@ import { redirect } from 'next/navigation';
 import { checkRateLimit, clearAttempts, recordFailedAttempt } from '@/lib/auth/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 import { loginSchema } from '@/lib/validation/auth';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
-export type LoginState = {
-  error: string | null;
-};
+export type LoginState = FormErrorState;
 
 async function clientIp(): Promise<string> {
   const value = (await headers()).get('x-forwarded-for');

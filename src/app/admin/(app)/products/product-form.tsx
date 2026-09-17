@@ -3,14 +3,30 @@
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { ImageField } from '@/components/admin/image-field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { slugify } from '@/lib/utils/slug';
 import type { Product } from '@/lib/data/products';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  title: 'Title',
+  slug: 'Slug',
+  card_filename: 'Card filename',
+  description: 'Description',
+  image_url: 'Cover image',
+  show_image: 'Show cover image on card',
+  cta_label: 'CTA label',
+  cta_url: 'CTA URL',
+  status: 'Status',
+  display_order: 'Display order',
+  is_featured: 'Featured',
+};
 
 export function ProductForm({
   product,
@@ -156,14 +172,7 @@ export function ProductForm({
           </label>
         </div>
       </div>
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Saving…' : product ? 'Save changes' : 'Create product'}
       </Button>

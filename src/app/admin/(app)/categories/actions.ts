@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
 import { categorySchema } from '@/lib/validation/category';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 import { tagSchema } from '@/lib/validation/tag';
 
 function toNull(s?: string): string | null {
@@ -15,10 +16,7 @@ function toNull(s?: string): string | null {
 }
 
 // Categories
-export async function createCategoryAction(
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function createCategoryAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const name = String(formData.get('name') ?? '');
   const raw = {
@@ -27,7 +25,7 @@ export async function createCategoryAction(
     description: formData.get('description'),
   };
   const parsed = categorySchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
   const { error } = await supabase.from('categories').insert({
     name: parsed.data.name,
@@ -42,7 +40,7 @@ export async function createCategoryAction(
 
 export async function updateCategoryAction(
   id: string,
-  prevState: { error: string | null },
+  prevState: FormErrorState,
   formData: FormData,
 ) {
   await requireAdmin();
@@ -53,7 +51,7 @@ export async function updateCategoryAction(
     description: formData.get('description'),
   };
   const parsed = categorySchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
   const { error } = await supabase
     .from('categories')
@@ -120,7 +118,7 @@ export async function quickUpdateCategoryAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   if (field !== 'name' && field !== 'slug') return { error: 'Invalid field.' };
   const supabase = await createClient();
@@ -147,12 +145,12 @@ export async function quickUpdateCategoryAction(
 }
 
 // Tags
-export async function createTagAction(prevState: { error: string | null }, formData: FormData) {
+export async function createTagAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const name = String(formData.get('name') ?? '');
   const raw = { name, slug: String(formData.get('slug') ?? '').trim() || slugify(name) };
   const parsed = tagSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
   const { error } = await supabase
     .from('tags')
@@ -162,16 +160,12 @@ export async function createTagAction(prevState: { error: string | null }, formD
   redirect('/admin/categories');
 }
 
-export async function updateTagAction(
-  id: string,
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function updateTagAction(id: string, prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const name = String(formData.get('name') ?? '');
   const raw = { name, slug: String(formData.get('slug') ?? '').trim() || slugify(name) };
   const parsed = tagSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
   const { error } = await supabase
     .from('tags')
@@ -206,7 +200,7 @@ export async function quickUpdateTagAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   if (field !== 'name' && field !== 'slug') return { error: 'Invalid field.' };
   const supabase = await createClient();

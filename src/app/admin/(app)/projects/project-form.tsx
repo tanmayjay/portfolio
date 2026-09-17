@@ -3,14 +3,34 @@
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { ImageField } from '@/components/admin/image-field';
 import { SkillPicker } from '@/components/admin/skill-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { slugify } from '@/lib/utils/slug';
 import type { Project } from '@/lib/data/projects';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  title: 'Title',
+  slug: 'Slug',
+  card_filename: 'Card filename',
+  short_description: 'Short description',
+  description: 'Description',
+  image_url: 'Cover image',
+  show_image: 'Show cover image on card',
+  github_url: 'GitHub URL',
+  live_url: 'Live URL',
+  project_url: 'Attach URL',
+  associated_with: 'Associated with',
+  status: 'Status',
+  display_order: 'Display order',
+  is_featured: 'Featured',
+  skill_ids: 'Skills',
+};
 
 export function ProjectForm({
   project,
@@ -219,14 +239,7 @@ export function ProjectForm({
 
       <SkillPicker skills={skills} initialIds={initialSkillIds} />
 
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
 
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Saving…' : project ? 'Save changes' : 'Create project'}

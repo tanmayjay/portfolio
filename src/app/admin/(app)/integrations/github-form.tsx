@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 
 import {
   disconnectGitHubAction,
@@ -13,6 +14,11 @@ import {
   type GitHubTestResult,
 } from './actions';
 import type { GitHubSummary } from './integrations-client';
+
+const FIELD_LABELS: Record<string, string> = {
+  username: 'GitHub username',
+  token: 'Personal access token',
+};
 
 export function GitHubForm({
   summary,
@@ -90,14 +96,7 @@ export function GitHubForm({
           The homepage is showing your pinned repos, contributions and activity. Nothing else to do
           here.
         </p>
-        {disconnectMsg && (
-          <p
-            role="alert"
-            className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-          >
-            {disconnectMsg}
-          </p>
-        )}
+        <FormErrorDialog error={disconnectMsg} />
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <Button
             type="button"
@@ -201,14 +200,7 @@ export function GitHubForm({
           {testResult.message}
         </p>
       )}
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <Button type="submit" size="sm" disabled={isPending}>
           {isPending ? 'Saving…' : 'Connect'}

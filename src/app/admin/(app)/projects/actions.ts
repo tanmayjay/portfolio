@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
 import { projectSchema } from '@/lib/validation/project';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 
 function toNull(s?: string): string | null {
   const v = s?.trim();
@@ -40,7 +41,7 @@ async function syncProjectSkills(projectId: string, skillIds: string[]): Promise
   return null;
 }
 
-export async function createProjectAction(prevState: { error: string | null }, formData: FormData) {
+export async function createProjectAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const title = String(formData.get('title') ?? '');
   const raw = {
@@ -60,7 +61,7 @@ export async function createProjectAction(prevState: { error: string | null }, f
     display_order: formData.get('display_order'),
   };
   const parsed = projectSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
 
   const supabase = await createClient();
@@ -95,7 +96,7 @@ export async function createProjectAction(prevState: { error: string | null }, f
 
 export async function updateProjectAction(
   id: string,
-  prevState: { error: string | null },
+  prevState: FormErrorState,
   formData: FormData,
 ) {
   await requireAdmin();
@@ -117,7 +118,7 @@ export async function updateProjectAction(
     display_order: formData.get('display_order'),
   };
   const parsed = projectSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
 
   const supabase = await createClient();
@@ -211,7 +212,7 @@ export async function quickUpdateProjectAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   const supabase = await createClient();
   if (field === 'title') {

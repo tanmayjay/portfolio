@@ -4,9 +4,12 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 import { emailSettingsSchema } from '@/lib/validation/email-settings';
 
-export type EmailSettingsState = { error: string | null; success: string | null };
+export type EmailSettingsState = FormErrorState & {
+  success: string | null;
+};
 
 export async function updateEmailAction(
   prevState: EmailSettingsState,
@@ -25,8 +28,7 @@ export async function updateEmailAction(
     from_name: formData.get('from_name'),
     notify_email: formData.get('notify_email'),
   });
-  if (!parsed.success)
-    return { error: parsed.error.issues[0]?.message ?? 'Invalid input.', success: null };
+  if (!parsed.success) return { ...zodFormError(parsed.error, 'Invalid input.'), success: null };
   if (parsed.data.enabled && !parsed.data.notify_email) {
     return { error: 'Notify email is required when email sending is enabled.', success: null };
   }

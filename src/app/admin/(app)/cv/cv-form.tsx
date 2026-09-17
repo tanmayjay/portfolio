@@ -4,12 +4,24 @@ import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { FileField } from '@/components/admin/file-field';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import type { FormErrorState } from '@/lib/validation/form-error';
 import type { Tables } from '@/types/database';
 
 type Cv = Tables<'cv_settings'>;
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  title: 'Title',
+  subtitle: 'Subtitle',
+  pdf_url: 'PDF URL',
+  pdf_storage_path: 'PDF file',
+  seo_title: 'SEO title',
+  seo_description: 'SEO description',
+  is_indexable: 'Indexable (allow search engines)',
+};
 
 export function CvForm({
   cv,
@@ -89,14 +101,7 @@ export function CvForm({
           Indexable (allow search engines)
         </label>
       </div>
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Saving…' : 'Save CV settings'}
       </Button>

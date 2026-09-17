@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { zodFormError, type FieldIssue, type FormErrorState } from '@/lib/validation/form-error';
 import { siteSchema } from '@/lib/validation/site';
 
 function toNull(s?: string): string | null {
@@ -12,7 +13,7 @@ function toNull(s?: string): string | null {
   return !v ? null : v;
 }
 
-export async function updateSiteAction(prevState: { error: string | null }, formData: FormData) {
+export async function updateSiteAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const heroQuotesRaw = formData.get('hero_quotes');
   const heroQuotes =
@@ -65,7 +66,7 @@ export async function updateSiteAction(prevState: { error: string | null }, form
     show_terminal: formData.get('show_terminal') === 'on',
   };
   const parsed = siteSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   // Guard against schema/action drift: zod strips unknown keys on success,
   // and Supabase omits `undefined` values — so a stale schema (e.g. a dev
   // server that missed a hot reload) would silently discard fields while
@@ -151,7 +152,11 @@ export async function updateSiteAction(prevState: { error: string | null }, form
   redirect('/admin/settings');
 }
 
-export type AdminPasswordState = { error: string | null; success: string | null };
+export type AdminPasswordState = {
+  error: string | null;
+  success: string | null;
+  issues?: FieldIssue[];
+};
 
 export async function updateAdminPasswordAction(
   prevState: AdminPasswordState,
@@ -176,8 +181,7 @@ export async function updateAdminPasswordAction(
     password: formData.get('password'),
     confirmPassword: formData.get('confirmPassword'),
   });
-  if (!parsed.success)
-    return { error: parsed.error.issues[0]?.message ?? 'Invalid password.', success: null };
+  if (!parsed.success) return { ...zodFormError(parsed.error, 'Invalid password.'), success: null };
   if (!user.email) return { error: 'Admin email missing.', success: null };
   const supabase = await createClient();
   // Verify current password by re-authenticating.

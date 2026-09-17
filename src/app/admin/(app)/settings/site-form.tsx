@@ -3,17 +3,38 @@
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { ImageField } from '@/components/admin/image-field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { TITLE_FONTS, TITLE_FONT_KEYS, isTitleFontKey } from '@/lib/brand/title-fonts';
+import type { FormErrorState } from '@/lib/validation/form-error';
 import type { Tables } from '@/types/database';
 
 import { TerminalCommandsEditor, type TerminalCommandRow } from './terminal-commands-editor';
 
 type Site = Tables<'site_settings'>;
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  site_name: 'Site name',
+  site_description: 'Site description',
+  logo_url: 'Logo URL',
+  header_brand_mode: 'Header brand style',
+  header_title_font: 'Title font',
+  cover_image_url: 'Cover image',
+  cover_image_storage_path: 'Cover image',
+  show_cover: 'Show cover on homepage',
+  default_seo_title: 'Default SEO title',
+  default_seo_description: 'Default SEO description',
+  default_og_image_url: 'Default OG image',
+  favicon_url: 'Favicon URL',
+  hero_quotes: 'Quotes',
+  terminal_user: 'Terminal user',
+  terminal_commands: 'Commands',
+  show_terminal: 'Show terminal on homepage',
+};
 
 function Field({
   id,
@@ -319,14 +340,7 @@ export function SiteForm({
           </div>
         </Section>
 
-        {state.error && (
-          <p
-            role="alert"
-            className="rounded-lg border border-[#e0a458]/40 bg-[#e0a458]/10 px-4 py-3 text-sm text-[#e0a458]"
-          >
-            {state.error}
-          </p>
-        )}
+        <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       </form>
 
       {securitySection}

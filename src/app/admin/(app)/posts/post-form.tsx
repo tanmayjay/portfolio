@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { TiptapEditor } from '@/components/admin/tiptap-editor';
 import { ImageField } from '@/components/admin/image-field';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { slugify } from '@/lib/utils/slug';
 import type { Category } from '@/lib/data/categories';
 import type { Tag } from '@/lib/data/tags';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
 type PostLike = {
   id?: string;
@@ -28,7 +30,24 @@ type PostLike = {
   show_image: boolean | null;
 };
 
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  title: 'Title',
+  slug: 'Slug',
+  card_filename: 'Card filename',
+  excerpt: 'Excerpt',
+  content: 'Content',
+  featured_image_url: 'Featured image',
+  status: 'Status',
+  show_image: 'Show cover image on card',
+  category_ids: 'Categories',
+  tag_ids: 'Tags',
+  seo_title: 'SEO title',
+  seo_description: 'SEO description',
+  og_image_url: 'OG image',
+  canonical_url: 'Canonical URL',
+};
 
 export function PostForm({
   post,
@@ -234,14 +253,7 @@ export function PostForm({
         </div>
       </details>
 
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
 
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Saving…' : post ? 'Save changes' : 'Create post'}

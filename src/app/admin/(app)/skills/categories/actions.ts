@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
 const REVALIDATE = ['/', '/admin/skills', '/admin/skills/categories'] as const;
 
@@ -40,10 +41,7 @@ async function skillsInUse(slugs: string[]): Promise<string[]> {
   return [...new Set((data ?? []).map((r) => r.category))];
 }
 
-export async function createSkillCategoryAction(
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function createSkillCategoryAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const label = String(formData.get('label') ?? '').trim();
   const slug = String(formData.get('slug') ?? '').trim() || slugify(label);
@@ -93,7 +91,7 @@ export async function quickUpdateSkillCategoryAction(
   slug: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   const supabase = await createClient();
   if (field === 'label') {

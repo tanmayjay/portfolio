@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 import { cvSchema } from '@/lib/validation/cv';
 
 function toNull(s?: string): string | null {
@@ -12,7 +13,7 @@ function toNull(s?: string): string | null {
   return !v ? null : v;
 }
 
-export async function updateCvAction(prevState: { error: string | null }, formData: FormData) {
+export async function updateCvAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = {
     title: formData.get('title'),
@@ -24,7 +25,7 @@ export async function updateCvAction(prevState: { error: string | null }, formDa
     is_indexable: formData.get('is_indexable') === 'on',
   };
   const parsed = cvSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
   const { data: existing } = await supabase.from('cv_settings').select('id').limit(1).maybeSingle();
   const payload = {

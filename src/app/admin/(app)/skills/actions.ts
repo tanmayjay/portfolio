@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 import { skillSchema } from '@/lib/validation/skill';
 
 function toNull(s?: string): string | null {
@@ -22,7 +23,7 @@ async function assertValidCategory(category: string): Promise<string | null> {
   return data ? null : 'Unknown skill category. Manage categories first.';
 }
 
-export async function createSkillAction(prevState: { error: string | null }, formData: FormData) {
+export async function createSkillAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = {
     name: formData.get('name'),
@@ -34,7 +35,7 @@ export async function createSkillAction(prevState: { error: string | null }, for
     display_order: formData.get('display_order'),
   };
   const parsed = skillSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const categoryError = await assertValidCategory(d.category);
   if (categoryError) return { error: categoryError };
@@ -57,11 +58,7 @@ export async function createSkillAction(prevState: { error: string | null }, for
   redirect('/admin/skills');
 }
 
-export async function updateSkillAction(
-  id: string,
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function updateSkillAction(id: string, prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = {
     name: formData.get('name'),
@@ -73,7 +70,7 @@ export async function updateSkillAction(
     display_order: formData.get('display_order'),
   };
   const parsed = skillSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const categoryError = await assertValidCategory(d.category);
   if (categoryError) return { error: categoryError };
@@ -146,7 +143,7 @@ export async function quickUpdateSkillAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   const supabase = await createClient();
   if (field === 'name') {

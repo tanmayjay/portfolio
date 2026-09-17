@@ -4,9 +4,17 @@ import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { slugify } from '@/lib/utils/slug';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  label: 'Label',
+  slug: 'Slug',
+  display_order: 'Order',
+};
 
 export function SkillCategoryForm({
   action,
@@ -70,14 +78,7 @@ export function SkillCategoryForm({
           />
         </div>
       </div>
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       <Button type="submit" size="sm" disabled={isPending}>
         {isPending ? 'Adding…' : 'Add category'}
       </Button>

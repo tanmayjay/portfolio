@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
 import { postSchema } from '@/lib/validation/post';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 
 function toNull(s?: string): string | null {
   if (!s || s.trim() === '') return null;
@@ -40,7 +41,7 @@ async function syncTaxonomies(postId: string, categoryIds: string[], tagIds: str
   }
 }
 
-export async function createPostAction(prevState: { error: string | null }, formData: FormData) {
+export async function createPostAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const slugInput = String(formData.get('slug') ?? '').trim();
   const title = String(formData.get('title') ?? '');
@@ -61,7 +62,7 @@ export async function createPostAction(prevState: { error: string | null }, form
     tag_ids: parseIds(formData, 'tag_ids'),
   };
   const parsed = postSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
   const publishedAt = d.status === 'published' ? new Date().toISOString() : null;
 
@@ -101,7 +102,7 @@ export async function quickUpdatePostAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   const supabase = await createClient();
   if (field === 'title') {
@@ -152,11 +153,7 @@ export async function quickUpdatePostAction(
   return { error: null };
 }
 
-export async function updatePostAction(
-  id: string,
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function updatePostAction(id: string, prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = {
     title: String(formData.get('title') ?? ''),
@@ -175,7 +172,7 @@ export async function updatePostAction(
     tag_ids: parseIds(formData, 'tag_ids'),
   };
   const parsed = postSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const d = parsed.data;
 
   const supabase = await createClient();

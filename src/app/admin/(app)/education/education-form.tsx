@@ -3,13 +3,31 @@
 import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { ImageField } from '@/components/admin/image-field';
 import { SkillPicker } from '@/components/admin/skill-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Education } from '@/lib/data/education';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  institution: 'Institution',
+  degree: 'Degree',
+  field: 'Field',
+  location: 'Location',
+  institution_url: 'Institution URL',
+  start_date: 'Start date',
+  end_date: 'End date',
+  display_order: 'Display order',
+  gpa: 'CGPA / GPA',
+  gpa_scale: 'Scale (out of)',
+  logo_url: 'Logo',
+  description: 'Description',
+  skill_ids: 'Skills',
+};
 
 export function EducationForm({
   education,
@@ -164,14 +182,7 @@ export function EducationForm({
         />
       </div>
       <SkillPicker skills={skills} initialIds={initialSkillIds} />
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Saving…' : education ? 'Save changes' : 'Create education'}
       </Button>

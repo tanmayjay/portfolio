@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { experienceSchema } from '@/lib/validation/experience';
+import { zodFormError, type FormErrorState } from '@/lib/validation/form-error';
 
 function toNull(s?: string): string | null {
   if (!s || s.trim() === '') return null;
@@ -42,10 +43,7 @@ async function syncExperienceSkills(
   return null;
 }
 
-export async function createExperienceAction(
-  prevState: { error: string | null },
-  formData: FormData,
-) {
+export async function createExperienceAction(prevState: FormErrorState, formData: FormData) {
   await requireAdmin();
   const raw = {
     company: formData.get('company'),
@@ -67,7 +65,7 @@ export async function createExperienceAction(
   };
   const parsed = experienceSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+    return zodFormError(parsed.error, 'Invalid input.');
   }
   const d = parsed.data;
   if (d.is_current) d.end_date = '';
@@ -105,7 +103,7 @@ export async function createExperienceAction(
 
 export async function updateExperienceAction(
   id: string,
-  prevState: { error: string | null },
+  prevState: FormErrorState,
   formData: FormData,
 ) {
   await requireAdmin();
@@ -129,7 +127,7 @@ export async function updateExperienceAction(
   };
   const parsed = experienceSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+    return zodFormError(parsed.error, 'Invalid input.');
   }
   const d = parsed.data;
   if (d.is_current) d.end_date = '';
@@ -198,7 +196,7 @@ export async function quickUpdateExperienceAction(
   id: string,
   field: string,
   value: string,
-): Promise<{ error: string | null }> {
+): Promise<FormErrorState> {
   await requireAdmin();
   if (field !== 'position' && field !== 'company') return { error: 'Invalid field.' };
   const clean = value.trim();

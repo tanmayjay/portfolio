@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
 import { Input } from '@/components/ui/input';
 import {
   requestAdminPasswordResetAction,
@@ -10,6 +11,12 @@ import {
   updateAdminPasswordAction,
   type AdminPasswordState,
 } from './actions';
+
+const PASSWORD_FIELD_LABELS: Record<string, string> = {
+  currentPassword: 'Current password',
+  password: 'New password',
+  confirmPassword: 'Confirm password',
+};
 
 export function SettingsPasswordSection({ email }: { email: string }) {
   const [pwdState, pwdAction, isPwdPending] = useActionState<AdminPasswordState, FormData>(
@@ -87,14 +94,11 @@ export function SettingsPasswordSection({ email }: { email: string }) {
               autoComplete="new-password"
             />
           </div>
-          {pwdState.error && (
-            <p
-              role="alert"
-              className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-            >
-              {pwdState.error}
-            </p>
-          )}
+          <FormErrorDialog
+            error={pwdState.error}
+            issues={pwdState.issues}
+            fieldLabels={PASSWORD_FIELD_LABELS}
+          />
           {pwdState.success && (
             <p
               role="status"

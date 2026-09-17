@@ -4,8 +4,30 @@ import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { FormErrorDialog } from '@/components/admin/form-error-dialog';
+import type { FormErrorState } from '@/lib/validation/form-error';
 
-type State = { error: string | null };
+type State = FormErrorState;
+
+const FIELD_LABELS: Record<string, string> = {
+  area: 'Area',
+  bg: 'Background',
+  bg_raised: 'Raised',
+  bg_card: 'Card',
+  border: 'Border',
+  text: 'Text',
+  text_dim: 'Dim',
+  text_muted: 'Muted',
+  text_faint: 'Faint',
+  bg_base: 'BG base',
+  cta_green: 'CTA green',
+  accent_about: 'Accent About',
+  accent_experience: 'Accent Experience',
+  accent_education: 'Accent Education',
+  accent_services: 'Accent Services',
+  accent_products: 'Accent Products',
+  accent_blog: 'Accent Blog',
+};
 
 function ColorField({
   id,
@@ -109,14 +131,7 @@ export function ThemeForm({
           />
         </div>
       </div>
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#e0a458]/40 bg-[#e0a458]/10 px-3 py-2 text-sm text-[#e0a458]"
-        >
-          {state.error}
-        </p>
-      )}
+      <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Saving…' : 'Save theme'}
       </Button>

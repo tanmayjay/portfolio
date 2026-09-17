@@ -4,9 +4,14 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
+import { zodFormError, type FieldIssue } from '@/lib/validation/form-error';
 import { githubIntegrationSchema, githubUsernameSchema } from '@/lib/validation/integration';
 
-export type GitHubIntegrationState = { error: string | null; success: string | null };
+export type GitHubIntegrationState = {
+  error: string | null;
+  success: string | null;
+  issues?: FieldIssue[];
+};
 
 export type GitHubTestResult = { ok: boolean; message: string };
 
@@ -60,7 +65,7 @@ export async function saveGitHubAction(
   if (!token && existing?.is_connected) {
     const userParsed = githubUsernameSchema.safeParse(username);
     if (!userParsed.success) {
-      return { error: userParsed.error.issues[0]?.message ?? 'Invalid input.', success: null };
+      return { ...zodFormError(userParsed.error, 'Invalid input.'), success: null };
     }
     const { error } = await supabase
       .from('integrations')
@@ -82,7 +87,7 @@ export async function saveGitHubAction(
     if (!token && tokenIssue) {
       return { error: 'A personal access token is required to connect.', success: null };
     }
-    return { error: parsed.error.issues[0]?.message ?? 'Invalid input.', success: null };
+    return { ...zodFormError(parsed.error, 'Invalid input.'), success: null };
   }
 
   const key = encryptionKey();
