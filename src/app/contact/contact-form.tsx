@@ -77,7 +77,7 @@ export function ContactForm({
           id="message"
           name="message"
           required
-          rows={5}
+          rows={20}
           placeholder="Your message"
           defaultValue={initialMessage ?? ''}
         />
@@ -95,10 +95,6 @@ export function ContactForm({
       <Button type="submit" disabled={isPending}>
         {isPending ? 'Sending…' : 'Send message'}
       </Button>
-      <p className="text-xs text-text-faint">
-        3 messages/hour limit. RLS: anon never writes directly — service-role insert via Server
-        Action.
-      </p>
     </form>
   );
 }
