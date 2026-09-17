@@ -1,3 +1,4 @@
+import { SocialIcon } from '@/components/layout/social-icons';
 import { getProfile } from '@/lib/data/profile';
 
 function CoffeeIcon({ className }: { className?: string }) {
@@ -18,15 +19,6 @@ function CoffeeIcon({ className }: { className?: string }) {
       />
       <rect x="8" y="4" width="8" height="3" rx="1" fill="white" />
       <rect x="4.5" y="7.5" width="15" height="2.6" rx="1.3" fill="white" />
-    </svg>
-  );
-}
-
-function PatreonIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <circle cx="8" cy="12" r="5.2" />
-      <rect x="14.6" y="4" width="3.8" height="16" rx="0.5" />
     </svg>
   );
 }
@@ -144,8 +136,12 @@ export async function SupportBanner() {
               blurb="Keep new work coming steadily with a monthly membership."
               label="Become a patron"
               buttonClass="border border-border bg-black text-white"
-              icon={<PatreonIcon className="h-4 w-4" />}
-              buttonIcon={<PatreonIcon className="h-4 w-4 text-[#FF424D]" />}
+              icon={<SocialIcon name="patreon" size={16} />}
+              buttonIcon={
+                <span className="inline-flex text-[#FF424D]">
+                  <SocialIcon name="patreon" size={16} />
+                </span>
+              }
             />
           )}
           {sponsors && (
