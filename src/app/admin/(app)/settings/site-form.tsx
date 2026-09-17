@@ -79,11 +79,9 @@ function Section({
 export function SiteForm({
   site,
   action,
-  securitySection,
 }: {
   site?: Site | null;
   action: (prevState: State, formData: FormData) => Promise<State>;
-  securitySection?: React.ReactNode;
 }) {
   const [state, formAction, isPending] = useActionState(action, {
     error: null,
@@ -342,8 +340,6 @@ export function SiteForm({
 
         <FormErrorDialog error={state.error} issues={state.issues} fieldLabels={FIELD_LABELS} />
       </form>
-
-      {securitySection}
 
       <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-[#0e0e11]/95 p-4 backdrop-blur">
         <Button type="submit" form="site-settings-form" disabled={isPending}>

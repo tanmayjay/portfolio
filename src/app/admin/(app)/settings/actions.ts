@@ -207,9 +207,47 @@ export async function requestAdminPasswordResetAction(
   const email = user.email;
   if (!email) return { message: 'No email on this admin account.' };
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const redirectTo = `${siteUrl}/auth/callback?next=/admin/update-password`;
+
+  // Preferred path: send the recovery link with the live site name + logo
+  // via the admin-configured SMTP. The branded config is read first because
+  // generateLink consumes Supabase's recovery rate-limit slot — calling it
+  // when there is no SMTP to send with would burn the fallback below.
+  const { readBrandedResetConfig, sendBrandedPasswordResetEmail } =
+    await import('@/lib/email/password-reset');
+  const brandedConfig = await readBrandedResetConfig();
+  if (brandedConfig) {
+    try {
+      const { createServiceRoleClient } = await import('@/lib/supabase/server');
+      const admin = await createServiceRoleClient();
+      const { data, error } = await admin.auth.admin.generateLink({
+        type: 'recovery',
+        email,
+        options: { redirectTo },
+      });
+      const actionLink = data?.properties?.action_link;
+      if (!error && actionLink) {
+        const result = await sendBrandedPasswordResetEmail({
+          to: email,
+          resetUrl: actionLink,
+          config: brandedConfig,
+        });
+        if (result.sent) return { message: `Password-reset link sent to ${email}.` };
+        // The rate-limit slot is spent — report honestly instead of
+        // falling through to a fallback that will be rate-limited too.
+        return {
+          message: `Could not send the reset email (${result.reason ?? 'send failed'}). Try again in a minute.`,
+        };
+      }
+    } catch {
+      // Fall through to Supabase's default reset email below.
+    }
+  }
+
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl}/auth/callback?next=/admin/update-password`,
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo,
   });
+  if (error) return { message: error.message };
   return { message: `If an account exists for ${email}, a reset link was sent.` };
 }

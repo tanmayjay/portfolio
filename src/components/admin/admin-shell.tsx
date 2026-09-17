@@ -20,6 +20,8 @@ export function AdminShell({
   siteName,
   nickname,
   displayName,
+  fullName,
+  avatarUrl,
   email,
   env,
   unreadMessages,
@@ -28,6 +30,8 @@ export function AdminShell({
   siteName: string;
   nickname?: string | null;
   displayName?: string | null;
+  fullName?: string | null;
+  avatarUrl?: string | null;
   email: string;
   env: string;
   unreadMessages?: number;
@@ -101,6 +105,8 @@ export function AdminShell({
           env={env}
           nickname={nickname}
           displayName={displayName}
+          fullName={fullName}
+          avatarUrl={avatarUrl}
           onMenuClick={() => setMobileOpen(true)}
         />
         <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">

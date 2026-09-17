@@ -1,10 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { Button } from '@/components/ui/button';
-import { signOutAction } from '@/app/admin/actions';
+import { UserMenu } from '@/components/admin/user-menu';
 
 const TITLES: { match: string; title: string; hint: string }[] = [
   {
@@ -78,12 +76,16 @@ export function Topbar({
   env,
   nickname,
   displayName,
+  fullName,
+  avatarUrl,
   onMenuClick,
 }: {
   email: string;
   env: string;
   nickname?: string | null;
   displayName?: string | null;
+  fullName?: string | null;
+  avatarUrl?: string | null;
   onMenuClick?: () => void;
 }) {
   const pathname = usePathname();
@@ -130,25 +132,15 @@ export function Topbar({
           <div className="mt-0.5 hidden text-[12px] text-text-faint sm:block">{current.hint}</div>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Link
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden rounded-full border border-border px-3 py-1.5 text-[12px] text-text-muted transition-colors hover:border-text-faint hover:text-text md:inline-flex"
-          >
-            View site ↗
-          </Link>
-          <span className="hidden max-w-[220px] truncate rounded-md border border-border bg-bg-raised px-2 py-1.5 font-mono text-[11px] text-text-faint lg:block">
-            {displayName?.trim() || email}
-          </span>
           <span className="hidden rounded-md border border-border px-2 py-1.5 font-mono text-[11px] uppercase tracking-wide text-text-faint min-[420px]:block">
             {env}
           </span>
-          <form action={signOutAction}>
-            <Button type="submit" variant="subtle" size="sm">
-              Sign out
-            </Button>
-          </form>
+          <UserMenu
+            email={email}
+            displayName={displayName}
+            fullName={fullName}
+            avatarUrl={avatarUrl}
+          />
         </div>
       </div>
     </div>

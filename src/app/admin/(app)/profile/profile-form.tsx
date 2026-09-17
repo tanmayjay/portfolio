@@ -230,7 +230,7 @@ export function ProfileForm({
               <Field
                 id="display_name"
                 label="Display name"
-                hint="Shown in the admin topbar instead of your login email. Leave blank to keep the email."
+                hint="Shown in the admin header menu. Falls back to your full name, then login email."
               >
                 <Input
                   id="display_name"
