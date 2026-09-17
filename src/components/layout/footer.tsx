@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import { getProfile } from '@/lib/data/profile';
 
+import { SocialIcon } from './social-icons';
+
 export async function Footer() {
   const profile = await getProfile();
   const year = new Date().getFullYear();
@@ -9,37 +11,30 @@ export async function Footer() {
   const nickname = profile?.nickname?.trim() || null;
 
   const links = [
-    profile?.github_url && { label: 'GitHub', href: profile.github_url },
-    profile?.linkedin_url && { label: 'LinkedIn', href: profile.linkedin_url },
-    profile?.twitter_url && { label: 'X', href: profile.twitter_url },
-    profile?.facebook_url && { label: 'Facebook', href: profile.facebook_url },
+    profile?.github_url && { key: 'github', label: 'GitHub', href: profile.github_url },
+    profile?.linkedin_url && { key: 'linkedin', label: 'LinkedIn', href: profile.linkedin_url },
+    profile?.twitter_url && { key: 'x', label: 'X', href: profile.twitter_url },
+    profile?.facebook_url && { key: 'facebook', label: 'Facebook', href: profile.facebook_url },
     profile?.instagram_url && {
+      key: 'instagram',
       label: 'Instagram',
       href: profile.instagram_url,
     },
-    profile?.youtube_url && { label: 'YouTube', href: profile.youtube_url },
+    profile?.youtube_url && { key: 'youtube', label: 'YouTube', href: profile.youtube_url },
     profile?.wordpress_url && {
+      key: 'wordpress',
       label: 'WordPress',
       href: profile.wordpress_url,
     },
-    profile?.medium_url && { label: 'Medium', href: profile.medium_url },
-    profile?.devto_url && { label: 'Dev.to', href: profile.devto_url },
+    profile?.medium_url && { key: 'medium', label: 'Medium', href: profile.medium_url },
+    profile?.devto_url && { key: 'devdotto', label: 'Dev.to', href: profile.devto_url },
     profile?.stackoverflow_url && {
+      key: 'stackoverflow',
       label: 'Stack Overflow',
       href: profile.stackoverflow_url,
     },
-    profile?.dribbble_url && { label: 'Dribbble', href: profile.dribbble_url },
-    profile?.buymeacoffee_url && {
-      label: 'Buy Me a Coffee',
-      href: profile.buymeacoffee_url,
-    },
-    profile?.patreon_url && { label: 'Patreon', href: profile.patreon_url },
-    profile?.github_sponsors_url && {
-      label: 'GitHub Sponsors',
-      href: profile.github_sponsors_url,
-    },
-    profile?.website_url && { label: 'Website', href: profile.website_url },
-  ].filter(Boolean) as { label: string; href: string }[];
+    profile?.dribbble_url && { key: 'dribbble', label: 'Dribbble', href: profile.dribbble_url },
+  ].filter(Boolean) as { key: string; label: string; href: string }[];
 
   return (
     <footer className="border-t border-border">
@@ -50,24 +45,32 @@ export async function Footer() {
             <span className="text-text-faint"> · aka {nickname}</span>
           )}
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {links.length > 0 ? (
             links.map((l) => (
               <Link
-                key={l.label}
+                key={l.key}
                 href={l.href}
                 target="_blank"
                 rel="me noopener noreferrer"
-                className="hover:text-text-muted transition-colors"
+                aria-label={l.label}
+                title={l.label}
+                className="transition-all hover:-translate-y-0.5 hover:scale-110 hover:text-text"
               >
-                {l.label}
+                <SocialIcon name={l.key} />
               </Link>
             ))
           ) : (
             <>
-              <span>GitHub</span>
-              <span>LinkedIn</span>
-              <span>X</span>
+              <span aria-hidden="true">
+                <SocialIcon name="github" />
+              </span>
+              <span aria-hidden="true">
+                <SocialIcon name="linkedin" />
+              </span>
+              <span aria-hidden="true">
+                <SocialIcon name="x" />
+              </span>
             </>
           )}
         </div>
