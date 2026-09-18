@@ -106,17 +106,17 @@ export function ContributionHeatmap({
       <div className="mt-3 overflow-x-auto pb-1 [scrollbar-width:thin]">
         <div
           className="grid gap-[3px] font-mono text-[10px] text-text-faint"
-          style={{ gridTemplateColumns: `repeat(${active.weeks.length}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${active.weeks.length}, minmax(12px, 1fr))` }}
         >
           {monthLabels.map((m, i) => (
-            <span key={i} className="truncate">
+            <span key={i} className="overflow-visible whitespace-nowrap">
               {m}
             </span>
           ))}
         </div>
         <div
           className="mt-1.5 grid gap-[3px]"
-          style={{ gridTemplateColumns: `repeat(${active.weeks.length}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${active.weeks.length}, minmax(12px, 1fr))` }}
         >
           {active.weeks.map((w, wi) => (
             <div key={wi} className="grid grid-rows-7 gap-[3px]">
