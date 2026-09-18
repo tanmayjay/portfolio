@@ -73,10 +73,10 @@ export function ContributionHeatmap({
           <div className="mt-1 hidden font-mono text-[11px] text-text-faint sm:flex sm:items-center sm:gap-1.5">
             Less
             <span className="inline-flex gap-1 align-middle">
-              <span className="h-2.5 w-2.5 rounded-sm bg-border/50" aria-hidden />
-              <span className="h-2.5 w-2.5 rounded-sm bg-green/30" aria-hidden />
-              <span className="h-2.5 w-2.5 rounded-sm bg-green/60" aria-hidden />
-              <span className="h-2.5 w-2.5 rounded-sm bg-green" aria-hidden />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-border/50" aria-hidden />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-green/30" aria-hidden />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-green/60" aria-hidden />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-green" aria-hidden />
             </span>
             More
           </div>
@@ -92,8 +92,8 @@ export function ContributionHeatmap({
                 onClick={() => setSelected(y.year)}
                 className={
                   y.year === selected
-                    ? 'cursor-pointer rounded-full bg-green px-2.5 py-1 font-mono text-[11px] on-green'
-                    : 'cursor-pointer rounded-full border border-border bg-bg-card px-2.5 py-1 font-mono text-[11px] text-text-muted hover:border-green/30 hover:text-text'
+                    ? 'cursor-pointer rounded-[2px] bg-green px-2 py-0.5 font-mono text-[10px] on-green'
+                    : 'cursor-pointer rounded-[2px] border border-border bg-bg-card px-2 py-0.5 font-mono text-[10px] text-text-muted hover:border-green/30 hover:text-text'
                 }
               >
                 {y.year}
@@ -124,7 +124,7 @@ export function ContributionHeatmap({
                 <span
                   key={d.date}
                   title={`${d.date}: ${d.contributionCount} contribution${d.contributionCount === 1 ? '' : 's'}`}
-                  className={`aspect-square w-full rounded-sm ${level(d.contributionCount)}`}
+                  className={`aspect-square w-full rounded-[2px] ${level(d.contributionCount)}`}
                 />
               ))}
             </div>
