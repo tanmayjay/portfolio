@@ -86,8 +86,8 @@ export async function sendBrandedPasswordResetEmail(input: {
     ? `<img src="${escapeHtml(config.absoluteLogo)}" alt="" width="32" height="32" style="display:block;width:32px;height:32px;border:0;border-radius:8px;object-fit:cover;" />`
     : `<span style="display:inline-block;width:32px;height:32px;line-height:32px;text-align:center;font-size:16px;font-weight:bold;color:#ffffff;background-color:#238636;border-radius:8px;">${initial}</span>`;
 
-  const html = `<!doctype html><html><body style="margin:0;padding:0;background-color:#f6f8fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f6f8fa;padding:32px 16px;">
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background-color:#f0f3f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f0f3f6;padding:32px 16px;">
 <tr><td align="center">
 <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border:1px solid #d0d7de;border-radius:12px;max-width:480px;width:100%;">
 <tr><td style="padding:24px 28px;border-bottom:1px solid #d0d7de;">
