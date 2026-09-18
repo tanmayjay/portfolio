@@ -65,7 +65,9 @@ export async function getGitHubDashboardData(
   const emptyYearly = Promise.resolve([] as YearlyContribution[]);
 
   if (conn.connected && conn.token) {
-    const needGraph = fields.show_pinned || fields.show_heatmap;
+    // Languages prefer pinned data even when the pinned *display* block is
+    // hidden — hiding a block must never change another block's numbers.
+    const needGraph = fields.show_pinned || fields.show_heatmap || fields.show_languages;
     const [graph, events, recentRaw, yearly, totalStars, pullRequests] = await Promise.all([
       needGraph ? getPinnedAndContributions(conn.username, conn.token) : Promise.resolve(null),
       needActivity ? getGitHubEvents(conn.username, 6, conn.token) : emptyEvents,
@@ -111,7 +113,9 @@ export async function getGitHubDashboardData(
           conn.token,
         )
       : [];
-    const pinnedLanguages = fields.show_pinned ? getLanguagesFromPinned(pinned) : [];
+    const pinnedLanguages = fields.show_languages
+      ? getLanguagesFromPinned((graph?.pinned ?? []).slice(0, 4))
+      : [];
     return {
       mode: 'connected',
       user,
