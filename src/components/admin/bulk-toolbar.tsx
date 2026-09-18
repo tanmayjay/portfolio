@@ -11,6 +11,12 @@ interface BulkToolbarProps {
   tableId: string;
   action: (formData: FormData) => void | Promise<void>;
   options: BulkOption[];
+  /**
+   * Extra input (e.g. a target-category select) rendered only while the
+   * matching op is chosen. Its fields submit with the form; the server
+   * action reads them when that op runs.
+   */
+  extra?: { op: string; content: React.ReactNode };
 }
 
 function rowCheckboxes(tableId: string): HTMLInputElement[] {
@@ -23,7 +29,7 @@ function selectAllBox(tableId: string): HTMLInputElement | null {
   return document.querySelector<HTMLInputElement>(`input[data-bulk-select-all="${tableId}"]`);
 }
 
-export function BulkToolbar({ tableId, action, options }: BulkToolbarProps) {
+export function BulkToolbar({ tableId, action, options, extra }: BulkToolbarProps) {
   const [selected, setSelected] = useState<string[]>([]);
   const [op, setOp] = useState(options[0]?.value ?? '');
   const selectId = useId();
@@ -91,6 +97,7 @@ export function BulkToolbar({ tableId, action, options }: BulkToolbarProps) {
           </option>
         ))}
       </select>
+      {extra && op === extra.op && extra.content}
       <button
         type="submit"
         disabled={selected.length === 0}

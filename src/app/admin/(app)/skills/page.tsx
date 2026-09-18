@@ -7,7 +7,7 @@ import { AdminPageHeader } from '@/components/admin/page-header';
 import { BulkToolbar } from '@/components/admin/bulk-toolbar';
 import { TablePagination } from '@/components/admin/table-pagination';
 import { SortTh } from '@/components/admin/table-sort-th';
-import { QuickEditText, QuickToggle } from '@/components/admin/quick-edit';
+import { QuickEditSelect, QuickEditText, QuickToggle } from '@/components/admin/quick-edit';
 import { DeleteButton } from '@/components/admin/delete-button';
 
 import { bulkSkillsAction, deleteSkillAction, quickUpdateSkillAction } from './actions';
@@ -34,13 +34,17 @@ export default async function SkillsAdminPage({
   const { from, to } = tableRange(params.page, params.perPage);
 
   const supabase = await createClient();
-  const { data, count } = await supabase
-    .from('skills')
-    .select('id, name, category, is_featured, display_order', { count: 'exact' })
-    .order(params.sort, { ascending: params.dir === 'asc' })
-    .range(from, to);
+  const [{ data, count }, { data: categories }] = await Promise.all([
+    supabase
+      .from('skills')
+      .select('id, name, category, is_featured, display_order', { count: 'exact' })
+      .order(params.sort, { ascending: params.dir === 'asc' })
+      .range(from, to),
+    supabase.from('skill_categories').select('slug, label').order('display_order'),
+  ]);
   const total = count ?? 0;
   const ids = (data ?? []).map((s) => s.id);
+  const categoryOptions = (categories ?? []).map((c) => ({ value: c.slug, label: c.label }));
 
   // Usage across junction tables — deleting a skill cascades to these
   // links, so surface counts as a confirm warning instead of blocking.
@@ -93,7 +97,25 @@ export default async function SkillsAdminPage({
           { value: 'delete', label: 'Delete' },
           { value: 'featured', label: 'Set featured' },
           { value: 'unfeatured', label: 'Unset featured' },
+          { value: 'set-category', label: 'Set category' },
         ]}
+        extra={{
+          op: 'set-category',
+          content: (
+            <select
+              name="category"
+              aria-label="Target category"
+              defaultValue={categoryOptions[0]?.value ?? ''}
+              className="rounded-md border border-border bg-bg-raised px-2 py-1.5 text-xs text-text"
+            >
+              {categoryOptions.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          ),
+        }}
       />
       <div className="mt-4 overflow-hidden rounded-[10px] border border-border bg-bg-card">
         <table className="w-full">
@@ -161,7 +183,15 @@ export default async function SkillsAdminPage({
                       save={quickUpdateSkillAction}
                     />
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-text-faint">{s.category}</td>
+                  <td className="px-4 py-3 text-xs text-text">
+                    <QuickEditSelect
+                      id={s.id}
+                      field="category"
+                      value={s.category}
+                      options={categoryOptions}
+                      save={quickUpdateSkillAction}
+                    />
+                  </td>
                   <td className="px-4 py-3 text-xs">
                     <QuickToggle
                       id={s.id}

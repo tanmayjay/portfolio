@@ -125,6 +125,17 @@ export async function bulkSkillsAction(formData: FormData) {
   if (op === 'delete') {
     const { error } = await supabase.from('skills').delete().in('id', ids);
     if (error) throw new Error(error.message);
+  } else if (op === 'set-category') {
+    const category = String(formData.get('category') ?? '').trim();
+    if (!category) throw new Error('Choose a category first.');
+    const { data } = await supabase
+      .from('skill_categories')
+      .select('slug')
+      .eq('slug', category)
+      .maybeSingle();
+    if (!data) throw new Error('Unknown skill category.');
+    const { error } = await supabase.from('skills').update({ category }).in('id', ids);
+    if (error) throw new Error(error.message);
   } else if (op === 'featured' || op === 'unfeatured') {
     const { error } = await supabase
       .from('skills')
@@ -151,6 +162,17 @@ export async function quickUpdateSkillAction(
     if (!name) return { error: 'Name is required.' };
     if (name.length > 200) return { error: 'Name is too long.' };
     const { error } = await supabase.from('skills').update({ name }).eq('id', id);
+    if (error) return { error: error.message };
+  } else if (field === 'category') {
+    const category = value.trim();
+    if (!category) return { error: 'Category is required.' };
+    const { data } = await supabase
+      .from('skill_categories')
+      .select('slug')
+      .eq('slug', category)
+      .maybeSingle();
+    if (!data) return { error: 'Unknown skill category. Manage categories first.' };
+    const { error } = await supabase.from('skills').update({ category }).eq('id', id);
     if (error) return { error: error.message };
   } else if (field === 'is_featured') {
     if (value !== 'true' && value !== 'false') return { error: 'Invalid value.' };
