@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { UNCATEGORIZED_SLUG } from '@/lib/data/skill-categories';
 import { createClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
 import type { FormErrorState } from '@/lib/validation/form-error';
@@ -34,11 +35,17 @@ function validateSlug(slug: string): string | null {
   return null;
 }
 
-async function skillsInUse(slugs: string[]): Promise<string[]> {
-  if (slugs.length === 0) return [];
+/** Ensure the default fallback category exists (insert-only, never overwrites a renamed label). */
+async function ensureUncategorizedCategory() {
   const supabase = await createClient();
-  const { data } = await supabase.from('skills').select('category').in('category', slugs);
-  return [...new Set((data ?? []).map((r) => r.category))];
+  const { error } = await supabase.from('skill_categories').upsert(
+    { slug: UNCATEGORIZED_SLUG, label: 'Other', display_order: 999 },
+    {
+      onConflict: 'slug',
+      ignoreDuplicates: true,
+    },
+  );
+  if (error) throw new Error(error.message);
 }
 
 export async function createSkillCategoryAction(prevState: FormErrorState, formData: FormData) {
@@ -63,9 +70,17 @@ export async function createSkillCategoryAction(prevState: FormErrorState, formD
 
 export async function deleteSkillCategoryAction(slug: string) {
   await requireAdmin();
-  const inUse = await skillsInUse([slug]);
-  if (inUse.length > 0) throw new Error('Category still has skills — move or delete them first.');
+  if (slug === UNCATEGORIZED_SLUG) {
+    throw new Error('The default Uncategorized category cannot be deleted.');
+  }
+  await ensureUncategorizedCategory();
   const supabase = await createClient();
+  // Skills in a deleted category move to Uncategorized (FK blocks orphans).
+  const { error: moveError } = await supabase
+    .from('skills')
+    .update({ category: UNCATEGORIZED_SLUG })
+    .eq('category', slug);
+  if (moveError) throw new Error(moveError.message);
   const { error } = await supabase.from('skill_categories').delete().eq('slug', slug);
   if (error) throw new Error(error.message);
   revalidateAll();
@@ -76,12 +91,18 @@ export async function bulkSkillCategoriesAction(formData: FormData) {
   const ids = parseIds(formData, 'ids');
   if (ids.length === 0) return;
   if (String(formData.get('op') ?? '') !== 'delete') throw new Error('Invalid bulk action.');
-  const inUse = await skillsInUse(ids);
-  if (inUse.length > 0) {
-    throw new Error(`In use, not deleted: ${inUse.join(', ')}. Move those skills first.`);
+  const deletable = ids.filter((id) => id !== UNCATEGORIZED_SLUG);
+  if (deletable.length === 0) {
+    throw new Error('The default Uncategorized category cannot be deleted.');
   }
+  await ensureUncategorizedCategory();
   const supabase = await createClient();
-  const { error } = await supabase.from('skill_categories').delete().in('slug', ids);
+  const { error: moveError } = await supabase
+    .from('skills')
+    .update({ category: UNCATEGORIZED_SLUG })
+    .in('category', deletable);
+  if (moveError) throw new Error(moveError.message);
+  const { error } = await supabase.from('skill_categories').delete().in('slug', deletable);
   if (error) throw new Error(error.message);
   revalidateAll();
 }
@@ -101,7 +122,12 @@ export async function quickUpdateSkillCategoryAction(
     const { error } = await supabase.from('skill_categories').update({ label }).eq('slug', slug);
     if (error) return { error: error.message };
   } else if (field === 'slug') {
+    if (slug === UNCATEGORIZED_SLUG) {
+      return { error: 'The default category slug cannot be changed.' };
+    }
     const next = value.trim();
+    if (next === UNCATEGORIZED_SLUG)
+      return { error: 'That slug is reserved for the default category.' };
     const slugError = validateSlug(next);
     if (slugError) return { error: slugError };
     // Attached skills follow automatically (FK on update cascade).

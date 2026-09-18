@@ -10,6 +10,8 @@ import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditText } from '@/components/admin/quick-edit';
 import { DeleteButton } from '@/components/admin/delete-button';
 
+import { UNCATEGORIZED_SLUG } from '@/lib/data/skill-categories';
+
 import {
   bulkSkillCategoriesAction,
   createSkillCategoryAction,
@@ -60,7 +62,7 @@ export default async function SkillCategoriesAdminPage({
       <div className="mt-2">
         <AdminPageHeader
           title="Skill Categories"
-          description={`${total} categories — deleting is blocked while skills use a category`}
+          description={`${total} categories — deleting moves skills to Other (Uncategorized)`}
         />
       </div>
       <SkillCategoryForm action={createSkillCategoryAction} />
@@ -147,8 +149,13 @@ export default async function SkillCategoriesAdminPage({
                       onDelete={deleteSkillCategoryAction.bind(null, c.slug)}
                       itemName={c.label}
                       blockedReason={
-                        (counts.get(c.slug) ?? 0) > 0
-                          ? `${counts.get(c.slug)} skill(s) still use this category. Move or delete them first.`
+                        c.slug === UNCATEGORIZED_SLUG
+                          ? 'The default Uncategorized category cannot be deleted.'
+                          : null
+                      }
+                      confirmMessage={
+                        c.slug !== UNCATEGORIZED_SLUG && (counts.get(c.slug) ?? 0) > 0
+                          ? `${counts.get(c.slug)} skill(s) in this category. Deleting will move them to Other (Uncategorized).`
                           : null
                       }
                     />

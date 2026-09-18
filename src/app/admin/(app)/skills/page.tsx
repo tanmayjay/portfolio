@@ -40,6 +40,43 @@ export default async function SkillsAdminPage({
     .order(params.sort, { ascending: params.dir === 'asc' })
     .range(from, to);
   const total = count ?? 0;
+  const ids = (data ?? []).map((s) => s.id);
+
+  // Usage across junction tables — deleting a skill cascades to these
+  // links, so surface counts as a confirm warning instead of blocking.
+  const usage = new Map<
+    string,
+    { projects: number; experience: number; education: number; services: number }
+  >();
+  if (ids.length > 0) {
+    const [projects, experience, education, services] = await Promise.all([
+      supabase.from('project_skills').select('skill_id').in('skill_id', ids),
+      supabase.from('experience_skills').select('skill_id').in('skill_id', ids),
+      supabase.from('education_skills').select('skill_id').in('skill_id', ids),
+      supabase.from('service_skills').select('skill_id').in('skill_id', ids),
+    ]);
+    const bump = (skillId: string, key: 'projects' | 'experience' | 'education' | 'services') => {
+      const entry = usage.get(skillId) ?? { projects: 0, experience: 0, education: 0, services: 0 };
+      entry[key] += 1;
+      usage.set(skillId, entry);
+    };
+    for (const row of projects.data ?? []) bump(row.skill_id, 'projects');
+    for (const row of experience.data ?? []) bump(row.skill_id, 'experience');
+    for (const row of education.data ?? []) bump(row.skill_id, 'education');
+    for (const row of services.data ?? []) bump(row.skill_id, 'services');
+  }
+
+  function usageWarning(skillId: string): string | null {
+    const u = usage.get(skillId);
+    if (!u) return null;
+    const parts: string[] = [];
+    if (u.projects > 0) parts.push(`${u.projects} project${u.projects === 1 ? '' : 's'}`);
+    if (u.experience > 0) parts.push(`${u.experience} experience`);
+    if (u.education > 0) parts.push(`${u.education} education`);
+    if (u.services > 0) parts.push(`${u.services} service${u.services === 1 ? '' : 's'}`);
+    if (parts.length === 0) return null;
+    return `Attached to ${parts.join(', ')}. Deleting will also remove these connections.`;
+  }
 
   return (
     <div>
@@ -145,6 +182,7 @@ export default async function SkillsAdminPage({
                       <DeleteButton
                         onDelete={deleteSkillAction.bind(null, s.id)}
                         itemName={s.name}
+                        confirmMessage={usageWarning(s.id)}
                       />
                     </div>
                   </td>

@@ -98,7 +98,7 @@ insert into education (institution, degree, field, start_date, end_date, descrip
   ('East West University', 'Bachelor of Science - BS', 'Computer Science & Engineering', '2016-01-01', '2019-12-31', 'Medha Lalon Scholarship recipient. Dhaka, Bangladesh.', 0),
   ('Dhaka City College', 'Intermediate', 'Science', '2013-01-01', '2015-12-31', null, 1);
 
--- ── skill categories (mirrors migration 026) ──
+-- ── skill categories (mirrors migrations 026 + 039) ──
 insert into skill_categories (slug, label, display_order) values
   ('ai', 'AI', 0),
   ('architecture', 'Architecture', 1),
@@ -110,7 +110,8 @@ insert into skill_categories (slug, label, display_order) values
   ('languages', 'Languages', 7),
   ('performance', 'Performance', 8),
   ('testing', 'Testing', 9),
-  ('wordpress', 'WordPress', 10);
+  ('wordpress', 'WordPress', 10),
+  ('uncategorized', 'Other', 999);
 
 -- ── skills (curated dataset, mirrors migration 025) ──
 -- categories: languages, frontend, backend, wordpress, databases, architecture,

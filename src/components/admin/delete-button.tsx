@@ -6,19 +6,23 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 /**
- * Delete button with a confirmation modal. Server failures (including
- * guard rejections like in-use categories) render inside the modal
- * instead of crashing to an error page. Pass `blockedReason` to turn
- * it into an informational dialog with no destructive action.
+ * Delete button with a confirmation modal. Server failures render inside
+ * the modal instead of crashing to an error page. Pass `blockedReason`
+ * to turn it into an informational dialog with no destructive action.
+ * Pass `confirmMessage` to replace the default "This cannot be undone."
+ * copy with a contextual warning (e.g. attached skills, moved links) —
+ * the Delete action stays available.
  */
 export function DeleteButton({
   onDelete,
   itemName,
   blockedReason,
+  confirmMessage,
 }: {
   onDelete: () => Promise<void>;
   itemName: string;
   blockedReason?: string | null;
+  confirmMessage?: string | null;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -79,7 +83,7 @@ export function DeleteButton({
               {blocked ? `Cannot delete ${itemName}` : `Delete ${itemName}?`}
             </h2>
             <p className="mt-2 text-[13px] text-text-muted">
-              {blocked ? blockedReason : 'This cannot be undone.'}
+              {blocked ? blockedReason : (confirmMessage ?? 'This cannot be undone.')}
             </p>
             {error && (
               <p
