@@ -1,4 +1,4 @@
-import { createServiceRoleClient } from '@/lib/supabase/server';
+import { createStaticServiceClient } from '@/lib/supabase/server';
 
 export type GitHubConnection = {
   connected: boolean;
@@ -17,15 +17,15 @@ function fallbackUsername(): string {
 
 /**
  * Server-only reader for the GitHub integration.
- * Uses the service-role client so the public homepage can resolve the
- * configured username (and PAT for GraphQL) without exposing anything to
- * the browser. The PAT is decrypted via the pgcrypto rpc helper and stays
- * on the server.
+ * Uses the cookie-free service-role client so the public homepage can resolve
+ * the configured username (and PAT for GraphQL) without exposing anything to
+ * the browser and without opting the page out of static prerendering.
+ * The PAT is decrypted via the pgcrypto rpc helper and stays on the server.
  */
 export async function getGitHubConnection(): Promise<GitHubConnection> {
   const fallback = fallbackUsername();
   try {
-    const supabase = await createServiceRoleClient();
+    const supabase = createStaticServiceClient();
     const { data, error } = await supabase
       .from('integrations')
       .select('username, is_connected')

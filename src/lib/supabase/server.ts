@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 
 import type { Database } from '@/types/database';
@@ -65,5 +66,28 @@ export async function createServiceRoleClient() {
         } catch {}
       },
     },
+  });
+}
+
+/**
+ * Cookie-free service-role client for prerender-safe server reads.
+ *
+ * Unlike {@link createServiceRoleClient} this never touches `next/headers`,
+ * so Server Components that use it stay statically prerenderable. Same
+ * privilege level (service key bypasses RLS) and same server-only handling:
+ * must never be imported into client components, and its results must never
+ * leak secrets to the browser. Reads that depend on the *visitor's* session
+ * still need {@link createServiceRoleClient} or {@link createClient}.
+ */
+export function createStaticServiceClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
+
+  if (!url || !serviceKey) {
+    throw new Error('Missing Supabase service-role credentials');
+  }
+
+  return createSupabaseClient<Database>(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
 }

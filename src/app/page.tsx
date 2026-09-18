@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -8,6 +9,7 @@ import { HomeSections, resolveSectionOrder } from '@/components/public/home-sect
 import { Terminal, type TerminalSequence } from '@/components/public/terminal';
 import { AdminHint } from '@/components/admin/admin-hint';
 import { buttonClassName } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { getEducation } from '@/lib/data/education';
 import { getExperiences } from '@/lib/data/experiences';
 import { getNavigationItems } from '@/lib/data/navigation';
@@ -345,12 +347,27 @@ export default async function Home() {
             accentVar="var(--text-faint)"
           />
 
-          {/* Currently building — full-width GitHub */}
+          {/* Currently building — full-width GitHub.
+              Kept behind Suspense so slow or request-specific data here can
+              never drag the rest of the page out of static prerender. */}
           <section className="py-12">
             <Container>
               <div className="text-[13px] text-text-faint">Currently building</div>
               <div className="mt-4">
-                <GitHubDashboard fields={githubFields} />
+                <Suspense
+                  fallback={
+                    <div
+                      aria-busy="true"
+                      aria-label="Loading GitHub activity"
+                      className="rounded-[16px] border border-border bg-bg-card p-4"
+                    >
+                      <Skeleton className="h-12 w-12 rounded-full" />
+                      <Skeleton className="mt-4 h-24 w-full" />
+                    </div>
+                  }
+                >
+                  <GitHubDashboard fields={githubFields} />
+                </Suspense>
               </div>
             </Container>
           </section>
