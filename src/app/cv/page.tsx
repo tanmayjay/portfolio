@@ -11,7 +11,8 @@ import { personJsonLd } from '@/lib/seo/social';
 import { getProfile } from '@/lib/data/profile';
 import { getExperiences } from '@/lib/data/experiences';
 import { getEducation } from '@/lib/data/education';
-import { getSkills } from '@/lib/data/skills';
+import { getSkillCategories } from '@/lib/data/skill-categories';
+import { getSkills, groupSkillsByCategory } from '@/lib/data/skills';
 
 export const revalidate = 60;
 
@@ -52,13 +53,24 @@ function LinkedName({ name, url }: { name: string; url?: string | null }) {
 
 export default async function CvPage() {
   const supabase = createStaticClient();
-  const [{ data: cv }, profile, experiences, education, skills] = await Promise.all([
-    supabase.from('cv_settings').select('*').maybeSingle(),
-    getProfile(),
-    getExperiences(),
-    getEducation(),
-    getSkills(),
-  ]);
+  const [{ data: cv }, profile, experiences, education, skills, skillCategories] =
+    await Promise.all([
+      supabase.from('cv_settings').select('*').maybeSingle(),
+      getProfile(),
+      getExperiences(),
+      getEducation(),
+      getSkills(),
+      getSkillCategories(),
+    ]);
+
+  // Skills grouped by category in admin display_order (uncategorized last).
+  const categoryLabels = new Map(skillCategories.map((c) => [c.slug, c.label] as const));
+  const categoryOrder = new Map(skillCategories.map((c) => [c.slug, c.display_order] as const));
+  const skillsByCategory = Object.entries(groupSkillsByCategory(skills)).sort(
+    ([a], [b]) =>
+      (categoryOrder.get(a) ?? Number.MAX_SAFE_INTEGER) -
+        (categoryOrder.get(b) ?? Number.MAX_SAFE_INTEGER) || a.localeCompare(b),
+  );
 
   // Signed URL for private documents bucket (service-role if needed, else publicUrl)
   let pdfHref: string | null = cv?.pdf_url ?? null;
@@ -197,19 +209,28 @@ export default async function CvPage() {
           </section>
         )}
 
-        {skills.length > 0 && (
+        {skillsByCategory.length > 0 && (
           <section className="mb-10">
             <h2 className="border-b border-border pb-2 text-xs uppercase tracking-wide text-text-faint">
               Skills
             </h2>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {skills.map((s) => (
-                <span
-                  key={s.id}
-                  className="rounded border border-border bg-bg-raised px-2 py-1 font-mono text-xs text-text-muted"
-                >
-                  {s.name}
-                </span>
+            <div className="mt-3 space-y-2.5">
+              {skillsByCategory.map(([category, list]) => (
+                <div key={category} className="flex flex-col gap-1.5 sm:flex-row sm:gap-3">
+                  <div className="shrink-0 font-mono text-[11px] uppercase tracking-wide text-text-faint sm:w-28 sm:pt-1">
+                    {categoryLabels.get(category) ?? category}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {list.map((s) => (
+                      <span
+                        key={s.id}
+                        className="rounded border border-border bg-bg-raised px-2 py-1 font-mono text-xs text-text-muted"
+                      >
+                        {s.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </section>
