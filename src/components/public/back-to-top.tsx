@@ -36,7 +36,7 @@ export function BackToTop() {
       aria-label="Back to top"
       aria-hidden={!shown}
       tabIndex={shown ? 0 : -1}
-      className={`group fixed bottom-6 right-6 z-40 flex cursor-pointer items-center gap-2 rounded-full border border-border/60 bg-[var(--bg-base, #121214)]/70 px-3.5 py-2 font-mono text-xs tracking-wide text-text-muted shadow-lg backdrop-blur-md transition-all duration-300 hover:border-green/40 hover:text-text hover:shadow-green/10 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green ${shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
+      className={`group fixed bottom-6 right-6 z-40 flex cursor-pointer items-center gap-2 rounded-full border border-border/60 bg-[var(--bg-base, #121214)]/70 px-3.5 py-2 font-mono text-xs tracking-wide text-text-muted shadow-lg backdrop-blur-md transition-all duration-300 hover:border-green/40 hover:text-text hover:shadow-green/10 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green print:hidden ${shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
       style={{
         boxShadow: shown ? '0 8px 24px rgba(0,0,0,0.35)' : undefined,
         marginBottom: overlap,

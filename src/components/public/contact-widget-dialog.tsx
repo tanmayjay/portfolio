@@ -195,7 +195,7 @@ export function ContactWidgetDialog({
         aria-label={open ? 'Close contact links' : 'Open contact links'}
         aria-expanded={open}
         title={open ? 'Close links' : 'Links'}
-        className="fixed bottom-[88px] right-6 z-50 inline-flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#0e0e11] shadow-lg transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+        className="fixed bottom-[88px] right-6 z-50 inline-flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#0e0e11] shadow-lg transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] print:hidden"
         style={{ marginBottom: overlap }}
       >
         {open ? (
@@ -230,7 +230,7 @@ export function ContactWidgetDialog({
           aria-label="Contact links"
           tabIndex={-1}
           style={{ marginBottom: overlap }}
-          className="fixed bottom-[160px] right-6 z-50 flex max-h-[70dvh] w-[min(375px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border border-border/60 bg-[var(--bg-base, #121214)]/70 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.7)] ring-1 ring-white/10 backdrop-blur-md transition-all focus:outline-none"
+          className="fixed bottom-[160px] right-6 z-50 flex max-h-[70dvh] w-[min(375px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border border-border/60 bg-[var(--bg-base, #121214)]/70 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.7)] ring-1 ring-white/10 backdrop-blur-md transition-all focus:outline-none print:hidden"
         >
           <div className="relative shrink-0 px-6 pb-5 pt-6 text-center">
             <button

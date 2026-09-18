@@ -481,3 +481,30 @@ body {
 [data-scheme='light'] {
   color-scheme: light;
 }
+
+/* CV prints in the Light preset no matter the active theme. The vars must
+   land on <body> itself: it paints the page background, and a child
+   selector can never recolor its parent. Scoped with :has() so only the
+   CV page is affected, and only in print — the screen theme is untouched. */
+@media print {
+  body:has(.cv-print) {
+    --bg: #f0f3f6 !important;
+    --bg-raised: #ffffff !important;
+    --bg-card: #ffffff !important;
+    --border: #e2e8f0 !important;
+    --text: #1a1917 !important;
+    --text-dim: #2e2c28 !important;
+    --text-muted: #4c4944 !important;
+    --text-faint: #716c63 !important;
+    --green: #22a355 !important;
+    --green-ink: #0d1a12 !important;
+    --on-green: #fff !important;
+    --accent-about: #2e7d52 !important;
+    --accent-experience: #a3540a !important;
+    --accent-education: #6b4db2 !important;
+    --accent-services: #2f4fc0 !important;
+    --accent-products: #c97fd1 !important;
+    --accent-blog: #0e7490 !important;
+    color-scheme: light !important;
+  }
+}

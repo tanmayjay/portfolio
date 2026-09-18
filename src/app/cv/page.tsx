@@ -82,7 +82,7 @@ export default async function CvPage() {
   }
 
   return (
-    <Container className="py-10 print:py-6">
+    <Container className="cv-print py-10 print:py-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-8">
         <div className="flex items-center gap-4">
           {profile?.profile_image_url && (
