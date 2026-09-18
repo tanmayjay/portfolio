@@ -120,6 +120,26 @@ export async function deleteProductAction(id: string) {
   revalidatePath('/admin/products');
 }
 
+/** Persist drag-and-drop ordering. Frontend cards follow display_order. */
+export async function reorderProductsAction(ids: string[]) {
+  await requireAdmin();
+  const ordered = [...new Set(ids.filter((id) => typeof id === 'string' && id.length > 0))].slice(
+    0,
+    100,
+  );
+  const supabase = await createClient();
+  const results = await Promise.all(
+    ordered.map((id, index) =>
+      supabase.from('products').update({ display_order: index }).eq('id', id),
+    ),
+  );
+  const failed = results.find((r) => r.error);
+  if (failed?.error) throw new Error(failed.error.message);
+  revalidatePath('/');
+  revalidatePath('/products');
+  revalidatePath('/admin/products');
+}
+
 function parseBulkIds(formData: FormData): string[] {
   try {
     const arr = JSON.parse(String(formData.get('ids') ?? '[]'));

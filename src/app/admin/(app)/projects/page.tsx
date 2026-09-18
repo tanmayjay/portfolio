@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Fragment } from 'react';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
@@ -10,7 +11,14 @@ import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditText, QuickToggle } from '@/components/admin/quick-edit';
 import { DeleteButton } from '@/components/admin/delete-button';
 
-import { bulkProjectsAction, deleteProjectAction, quickUpdateProjectAction } from './actions';
+import { OrderableRows } from '@/components/admin/orderable-rows';
+
+import {
+  bulkProjectsAction,
+  deleteProjectAction,
+  quickUpdateProjectAction,
+  reorderProjectsAction,
+} from './actions';
 
 const BASE_PATH = '/admin/projects';
 const TABLE_ID = 'projects';
@@ -34,11 +42,16 @@ export default async function ProjectsAdminPage({
   const { from, to } = tableRange(params.page, params.perPage);
 
   const supabase = await createClient();
-  const { data, count } = await supabase
-    .from('projects')
-    .select('id, title, slug, status, is_featured, display_order', { count: 'exact' })
-    .order(params.sort, { ascending: params.dir === 'asc' })
-    .range(from, to);
+  const [{ data, count }, { data: allProjects }] = await Promise.all([
+    supabase
+      .from('projects')
+      .select('id, title, slug, status, is_featured, display_order', { count: 'exact' })
+      .order(params.sort, { ascending: params.dir === 'asc' })
+      .range(from, to),
+    // Full id order — drag-and-drop persists global positions,
+    // not just the current page.
+    supabase.from('projects').select('id').order('display_order'),
+  ]);
   const total = count ?? 0;
 
   return (
@@ -61,6 +74,7 @@ export default async function ProjectsAdminPage({
         <table className="w-full">
           <thead>
             <tr className="border-b border-border">
+              <th className="w-10 px-2 py-2" aria-label="Reorder" />
               <th className="w-8 px-4 py-2">
                 <input
                   type="checkbox"
@@ -91,16 +105,23 @@ export default async function ProjectsAdminPage({
               <th className="px-4 py-2 text-right font-mono text-[10.5px] font-normal text-text-faint" />
             </tr>
           </thead>
-          <tbody>
-            {(data ?? []).length === 0 ? (
+          {(data ?? []).length === 0 ? (
+            <tbody>
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-sm text-text-faint">
+                <td colSpan={6} className="px-4 py-8 text-center text-sm text-text-faint">
                   No projects yet.
                 </td>
               </tr>
-            ) : (
-              (data ?? []).map((p) => (
-                <tr key={p.id} className="border-b border-border last:border-0">
+            </tbody>
+          ) : (
+            <OrderableRows
+              visibleIds={(data ?? []).map((p) => p.id)}
+              allIds={(allProjects ?? []).map((p) => p.id)}
+              labels={Object.fromEntries((data ?? []).map((p) => [p.id, p.title]))}
+              onReorder={reorderProjectsAction}
+            >
+              {(data ?? []).map((p) => (
+                <Fragment key={p.id}>
                   <td className="px-4 py-3">
                     <input
                       type="checkbox"
@@ -150,10 +171,10 @@ export default async function ProjectsAdminPage({
                       />
                     </div>
                   </td>
-                </tr>
-              ))
-            )}
-          </tbody>
+                </Fragment>
+              ))}
+            </OrderableRows>
+          )}
         </table>
       </div>
       <TablePagination
