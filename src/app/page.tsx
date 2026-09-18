@@ -88,6 +88,8 @@ export default async function Home() {
     ]);
 
   const profileName = profile?.name ?? 'Tanmay Kirtania';
+  // Cover alt follows the DB SEO title (same string as the <title> tag).
+  const coverAlt = siteSettings?.default_seo_title?.trim() || `${profileName} — Software Engineer`;
   const nickname = profile?.nickname?.trim() || null;
   const coverImageUrl =
     siteSettings?.show_cover === false ? null : siteSettings?.cover_image_url?.trim() || null;
@@ -287,11 +289,11 @@ export default async function Home() {
               </div>
             </div>
             {coverImageUrl && (
-              <div className="relative hidden min-h-0 self-stretch lg:block" aria-hidden>
+              <div className="relative hidden min-h-0 self-stretch lg:block">
                 <div className="absolute inset-0 overflow-hidden rounded-2xl lg:inset-y-4 lg:left-6 lg:right-0">
                   <Image
                     src={coverImageUrl}
-                    alt=""
+                    alt={coverAlt}
                     fill
                     priority
                     sizes="(min-width: 1024px) 566px, 0px"

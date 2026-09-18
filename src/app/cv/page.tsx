@@ -9,6 +9,7 @@ import { PrintButton } from '@/components/cv/print-button';
 import { createStaticClient } from '@/lib/supabase/static';
 import { personJsonLd } from '@/lib/seo/social';
 import { getProfile } from '@/lib/data/profile';
+import { getSiteSettings } from '@/lib/data/site-settings';
 import { getExperiences } from '@/lib/data/experiences';
 import { getEducation } from '@/lib/data/education';
 import { getSkillCategories } from '@/lib/data/skill-categories';
@@ -53,15 +54,20 @@ function LinkedName({ name, url }: { name: string; url?: string | null }) {
 
 export default async function CvPage() {
   const supabase = createStaticClient();
-  const [{ data: cv }, profile, experiences, education, skills, skillCategories] =
+  const [{ data: cv }, profile, siteSettings, experiences, education, skills, skillCategories] =
     await Promise.all([
       supabase.from('cv_settings').select('*').maybeSingle(),
       getProfile(),
+      getSiteSettings(),
       getExperiences(),
       getEducation(),
       getSkills(),
       getSkillCategories(),
     ]);
+  // Portrait alt follows the DB SEO title (same string as the <title> tag).
+  const portraitAlt =
+    siteSettings?.default_seo_title?.trim() ??
+    `${profile?.name ?? 'Tanmay Kirtania'} — Software Engineer`;
 
   // Skills grouped by category in admin display_order (uncategorized last).
   const categoryLabels = new Map(skillCategories.map((c) => [c.slug, c.label] as const));
@@ -89,7 +95,7 @@ export default async function CvPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={profile.profile_image_url}
-              alt={profile.name ?? 'Profile photo'}
+              alt={portraitAlt}
               className="h-28 w-28 shrink-0 rounded-[10px] border border-border object-cover print:h-20 print:w-20"
             />
           )}
