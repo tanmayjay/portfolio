@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,14 +26,30 @@ export function SkillForm({
   skill,
   categories,
   action,
+  onSuccess,
 }: {
   skill?: Skill | null;
   categories: { slug: string; label: string }[];
   action: (prevState: State, formData: FormData) => Promise<State>;
+  /** Fired after a clean save (no error) — modals use it to close + refresh. */
+  onSuccess?: () => void;
 }) {
   const [state, formAction, isPending] = useActionState(action, { error: null });
+  const submittedRef = useRef(false);
+  useEffect(() => {
+    if (!isPending && submittedRef.current) {
+      submittedRef.current = false;
+      if (!state.error) onSuccess?.();
+    }
+  }, [isPending, state, onSuccess]);
   return (
-    <form action={formAction} className="mt-6 max-w-[640px] space-y-4">
+    <form
+      action={formAction}
+      onSubmit={() => {
+        submittedRef.current = true;
+      }}
+      className="mt-6 max-w-[640px] space-y-4"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="mb-1 block text-xs text-text-faint">

@@ -23,7 +23,8 @@ async function assertValidCategory(category: string): Promise<string | null> {
   return data ? null : 'Unknown skill category. Manage categories first.';
 }
 
-export async function createSkillAction(prevState: FormErrorState, formData: FormData) {
+/** Shared create/update core. Returns state instead of redirecting so modal callers can close + refresh in place. */
+async function persistSkill(id: string | null, formData: FormData): Promise<FormErrorState> {
   await requireAdmin();
   const raw = {
     name: formData.get('name'),
@@ -40,7 +41,7 @@ export async function createSkillAction(prevState: FormErrorState, formData: For
   const categoryError = await assertValidCategory(d.category);
   if (categoryError) return { error: categoryError };
   const supabase = await createClient();
-  const { error } = await supabase.from('skills').insert({
+  const row = {
     name: d.name,
     category: d.category,
     icon: toNull(d.icon),
@@ -51,49 +52,39 @@ export async function createSkillAction(prevState: FormErrorState, formData: For
         : Number(d.years_experience),
     is_featured: !!d.is_featured,
     display_order: d.display_order,
-  });
+  };
+  const { error } = id
+    ? await supabase.from('skills').update(row).eq('id', id)
+    : await supabase.from('skills').insert(row);
   if (error) return { error: error.message };
   revalidatePath('/');
   revalidatePath('/admin/skills');
+  return { error: null };
+}
+
+export async function createSkillAction(prevState: FormErrorState, formData: FormData) {
+  const result = await persistSkill(null, formData);
+  if (result.error) return result;
   redirect('/admin/skills');
 }
 
 export async function updateSkillAction(id: string, prevState: FormErrorState, formData: FormData) {
-  await requireAdmin();
-  const raw = {
-    name: formData.get('name'),
-    category: formData.get('category'),
-    icon: formData.get('icon'),
-    description: formData.get('description'),
-    years_experience: formData.get('years_experience'),
-    is_featured: formData.get('is_featured') === 'on',
-    display_order: formData.get('display_order'),
-  };
-  const parsed = skillSchema.safeParse(raw);
-  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
-  const d = parsed.data;
-  const categoryError = await assertValidCategory(d.category);
-  if (categoryError) return { error: categoryError };
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from('skills')
-    .update({
-      name: d.name,
-      category: d.category,
-      icon: toNull(d.icon),
-      description: toNull(d.description),
-      years_experience:
-        d.years_experience === '' || d.years_experience === undefined
-          ? null
-          : Number(d.years_experience),
-      is_featured: !!d.is_featured,
-      display_order: d.display_order,
-    })
-    .eq('id', id);
-  if (error) return { error: error.message };
-  revalidatePath('/');
-  revalidatePath('/admin/skills');
+  const result = await persistSkill(id, formData);
+  if (result.error) return result;
   redirect('/admin/skills');
+}
+
+/** Modal variants — same save, no redirect. The dialog closes and refreshes on `{ error: null }`. */
+export async function createSkillModalAction(prevState: FormErrorState, formData: FormData) {
+  return persistSkill(null, formData);
+}
+
+export async function updateSkillModalAction(
+  id: string,
+  prevState: FormErrorState,
+  formData: FormData,
+) {
+  return persistSkill(id, formData);
 }
 
 export async function deleteSkillAction(id: string) {

@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createClient } from '@/lib/supabase/server';
 import { flatParams, parseTableParams, tableRange } from '@/lib/admin/table';
@@ -10,7 +8,14 @@ import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditSelect, QuickEditText, QuickToggle } from '@/components/admin/quick-edit';
 import { DeleteButton } from '@/components/admin/delete-button';
 
-import { bulkSkillsAction, deleteSkillAction, quickUpdateSkillAction } from './actions';
+import {
+  bulkSkillsAction,
+  deleteSkillAction,
+  quickUpdateSkillAction,
+  updateSkillModalAction,
+} from './actions';
+import { EditSkillButton } from './edit-skill-button';
+import { NewSkillButton } from './new-skill-button';
 
 const BASE_PATH = '/admin/skills';
 const TABLE_ID = 'skills';
@@ -35,9 +40,11 @@ export default async function SkillsAdminPage({
 
   const supabase = await createClient();
   const [{ data, count }, { data: categories }] = await Promise.all([
+    // Full rows — the edit modal needs every field (icon, description,
+    // years) so saving never blanks what the table doesn't show.
     supabase
       .from('skills')
-      .select('id, name, category, is_featured, display_order', { count: 'exact' })
+      .select('*', { count: 'exact' })
       .order(params.sort, { ascending: params.dir === 'asc' })
       .range(from, to),
     supabase.from('skill_categories').select('slug, label').order('display_order'),
@@ -87,8 +94,8 @@ export default async function SkillsAdminPage({
       <AdminPageHeader
         title="Skills"
         description={`${total} skills`}
-        action={{ label: '+ New skill', href: '/admin/skills/new' }}
         secondaryAction={{ label: 'Manage categories', href: '/admin/skills/categories' }}
+        actionNode={<NewSkillButton categories={categories ?? []} />}
       />
       <BulkToolbar
         tableId={TABLE_ID}
@@ -203,12 +210,11 @@ export default async function SkillsAdminPage({
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <Link
-                        href={`/admin/skills/${s.id}/edit`}
-                        className="rounded-md px-2 py-1 text-xs text-text-faint transition-colors hover:bg-bg-raised hover:text-text"
-                      >
-                        Edit
-                      </Link>
+                      <EditSkillButton
+                        skill={s}
+                        categories={categories ?? []}
+                        save={updateSkillModalAction.bind(null, s.id)}
+                      />
                       <DeleteButton
                         onDelete={deleteSkillAction.bind(null, s.id)}
                         itemName={s.name}
