@@ -279,7 +279,7 @@ function AboutSection({
     <section id="about" className="py-[88px]">
       <Container>
         <div className="text-[13px] text-[var(--accent-about)]">About</div>
-        <h2 className="mt-2 text-[28px] leading-tight">
+        <h2 className="mt-2 text-[26px] leading-tight">
           {profile?.about_heading?.trim() || 'Backend-leaning, but I ship the whole stack.'}
         </h2>
         <div className="mt-6 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
