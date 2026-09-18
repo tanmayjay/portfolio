@@ -16,6 +16,7 @@ type State = FormErrorState;
 const FIELD_LABELS: Record<string, string> = {
   title: 'Title',
   subtitle: 'Subtitle',
+  professional_summary: 'Professional summary',
   pdf_url: 'PDF URL',
   pdf_storage_path: 'PDF file',
   seo_title: 'SEO title',
@@ -44,6 +45,18 @@ export function CvForm({
           Subtitle
         </label>
         <Input id="subtitle" name="subtitle" defaultValue={cv?.subtitle ?? ''} />
+      </div>
+      <div>
+        <label htmlFor="professional_summary" className="mb-1 block text-xs text-text-faint">
+          Professional summary
+        </label>
+        <Textarea
+          id="professional_summary"
+          name="professional_summary"
+          rows={4}
+          placeholder="Two or three sentences shown at the top of the CV page, before Experience."
+          defaultValue={cv?.professional_summary ?? ''}
+        />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

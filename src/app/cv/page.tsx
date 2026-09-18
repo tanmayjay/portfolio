@@ -128,6 +128,21 @@ export default async function CvPage() {
       <style>{`@media print { header, footer { display: none; } }`}</style>
 
       <div className="mx-auto mt-8 max-w-[760px]">
+        {cv?.professional_summary?.trim() && (
+          <section className="mb-10">
+            <h2 className="border-b border-border pb-2 text-xs uppercase tracking-wide text-text-faint">
+              Summary
+            </h2>
+            <div className="mt-3 space-y-3">
+              {cv.professional_summary.split(/\n\s*\n/).map((para, i) => (
+                <p key={i} className="whitespace-pre-wrap text-[14px] leading-6 text-text-muted">
+                  {para.trim()}
+                </p>
+              ))}
+            </div>
+          </section>
+        )}
+
         {experiences.length > 0 && (
           <section className="mb-10">
             <h2 className="border-b border-border pb-2 text-xs uppercase tracking-wide text-text-faint">

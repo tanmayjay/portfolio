@@ -133,6 +133,7 @@ export type Database = {
           is_indexable: boolean;
           pdf_storage_path: string | null;
           pdf_url: string | null;
+          professional_summary: string | null;
           seo_description: string | null;
           seo_title: string | null;
           subtitle: string | null;
@@ -144,6 +145,7 @@ export type Database = {
           is_indexable?: boolean;
           pdf_storage_path?: string | null;
           pdf_url?: string | null;
+          professional_summary?: string | null;
           seo_description?: string | null;
           seo_title?: string | null;
           subtitle?: string | null;
@@ -155,6 +157,7 @@ export type Database = {
           is_indexable?: boolean;
           pdf_storage_path?: string | null;
           pdf_url?: string | null;
+          professional_summary?: string | null;
           seo_description?: string | null;
           seo_title?: string | null;
           subtitle?: string | null;

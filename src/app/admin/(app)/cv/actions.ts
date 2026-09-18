@@ -18,6 +18,7 @@ export async function updateCvAction(prevState: FormErrorState, formData: FormDa
   const raw = {
     title: formData.get('title'),
     subtitle: formData.get('subtitle'),
+    professional_summary: formData.get('professional_summary'),
     pdf_storage_path: formData.get('pdf_storage_path'),
     pdf_url: formData.get('pdf_url'),
     seo_title: formData.get('seo_title'),
@@ -31,6 +32,7 @@ export async function updateCvAction(prevState: FormErrorState, formData: FormDa
   const payload = {
     title: parsed.data.title,
     subtitle: toNull(parsed.data.subtitle),
+    professional_summary: toNull(parsed.data.professional_summary),
     pdf_storage_path: toNull(parsed.data.pdf_storage_path),
     pdf_url: toNull(parsed.data.pdf_url),
     seo_title: toNull(parsed.data.seo_title),
