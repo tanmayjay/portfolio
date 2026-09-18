@@ -121,6 +121,16 @@ export async function quickUpdateSkillCategoryAction(
     if (label.length > 50) return { error: 'Label is too long.' };
     const { error } = await supabase.from('skill_categories').update({ label }).eq('slug', slug);
     if (error) return { error: error.message };
+  } else if (field === 'display_order') {
+    const order = Number(value);
+    if (!Number.isInteger(order) || order < 0 || order > 9999) {
+      return { error: 'Order must be a whole number between 0 and 9999.' };
+    }
+    const { error } = await supabase
+      .from('skill_categories')
+      .update({ display_order: order })
+      .eq('slug', slug);
+    if (error) return { error: error.message };
   } else if (field === 'slug') {
     if (slug === UNCATEGORIZED_SLUG) {
       return { error: 'The default category slug cannot be changed.' };
@@ -141,4 +151,22 @@ export async function quickUpdateSkillCategoryAction(
   }
   revalidateAll();
   return { error: null };
+}
+
+/** Persist drag-and-drop / up-down ordering. Frontend cards follow display_order. */
+export async function reorderSkillCategoriesAction(slugs: string[]) {
+  await requireAdmin();
+  const ordered = [...new Set(slugs.filter((s) => typeof s === 'string' && s.length > 0))].slice(
+    0,
+    100,
+  );
+  const supabase = await createClient();
+  const results = await Promise.all(
+    ordered.map((slug, index) =>
+      supabase.from('skill_categories').update({ display_order: index }).eq('slug', slug),
+    ),
+  );
+  const failed = results.find((r) => r.error);
+  if (failed?.error) throw new Error(failed.error.message);
+  revalidateAll();
 }
