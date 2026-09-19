@@ -209,7 +209,7 @@ export function Sidebar({
         <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green/15 font-display text-[15px] text-green">
           {logoUrl?.trim() ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl.trim()} alt="" className="h-full w-full object-cover" />
+            <img src={logoUrl.trim()} alt={siteName} className="h-full w-full object-cover" />
           ) : (
             (siteName.trim().charAt(0) || 'T').toUpperCase()
           )}
