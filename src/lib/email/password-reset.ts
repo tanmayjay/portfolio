@@ -61,7 +61,9 @@ export async function readBrandedResetConfig(): Promise<BrandedResetConfig | nul
       fromEmail: emailSettings.from_email,
       fromName: emailSettings.from_name ?? null,
       siteName: siteSettings?.site_name?.trim() || 'Portfolio',
-      absoluteLogo: siteSettings?.logo_url ? toAbsoluteUrl(siteSettings.logo_url, siteUrl) : null,
+      absoluteLogo:
+        (siteSettings?.logo_url ? toAbsoluteUrl(siteSettings.logo_url, siteUrl) : null) ??
+        `${siteUrl}/logo-circle.png`,
     };
   } catch {
     return null;

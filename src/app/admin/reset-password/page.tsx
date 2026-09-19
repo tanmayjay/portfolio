@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { getCurrentUser } from '@/lib/auth/get-current-user';
-import { getSiteName } from '@/lib/data/site-name';
+import { getSiteBrand } from '@/lib/data/site-name';
 import { AuthBrand } from '@/components/admin/auth-brand';
 
 import { ResetRequestForm } from './reset-form';
@@ -12,13 +12,13 @@ export default async function ResetPasswordPage() {
   if (user) {
     redirect('/admin');
   }
-  const siteName = await getSiteName();
+  const { siteName, logoUrl } = await getSiteBrand();
 
   return (
     <div className="flex flex-1 items-center justify-center px-6 py-16">
       <div className="w-full max-w-[400px]">
         <div className="mb-8 text-center">
-          <AuthBrand siteName={siteName} />
+          <AuthBrand siteName={siteName} logoUrl={logoUrl} />
         </div>
         <div className="rounded-xl border border-border bg-bg-card p-8 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)]">
           <div className="font-display text-[22px] text-text">Reset password</div>

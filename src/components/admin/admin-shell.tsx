@@ -18,6 +18,7 @@ function readCollapsed(): boolean {
 
 export function AdminShell({
   siteName,
+  logoUrl,
   nickname,
   displayName,
   fullName,
@@ -28,6 +29,7 @@ export function AdminShell({
   children,
 }: {
   siteName: string;
+  logoUrl?: string | null;
   nickname?: string | null;
   displayName?: string | null;
   fullName?: string | null;
@@ -66,6 +68,7 @@ export function AdminShell({
       <div className="hidden shrink-0 lg:block">
         <Sidebar
           siteName={siteName}
+          logoUrl={logoUrl}
           nickname={nickname}
           unreadMessages={unreadMessages}
           collapsed={collapsed}
@@ -93,6 +96,7 @@ export function AdminShell({
       >
         <Sidebar
           siteName={siteName}
+          logoUrl={logoUrl}
           nickname={nickname}
           unreadMessages={unreadMessages}
           onNavigate={() => setMobileOpen(false)}

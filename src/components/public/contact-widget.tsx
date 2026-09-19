@@ -13,13 +13,15 @@ export async function ContactWidget() {
 
   const supabase = createStaticClient();
   let favicon: string | null = null;
+  let logo: string | null = null;
   try {
     const { data } = await supabase
       .from('site_settings')
-      .select('favicon_url')
+      .select('logo_url, favicon_url')
       .limit(1)
       .maybeSingle();
     if (data?.favicon_url?.trim()) favicon = data.favicon_url.trim();
+    if (data?.logo_url?.trim()) logo = data.logo_url.trim();
   } catch {}
 
   // CV download — same source as /cv: direct PDF URL or signed Storage URL.
@@ -88,6 +90,9 @@ export async function ContactWidget() {
   if (!email && visibleGroups.length === 0) return null;
 
   const iconUrl = favicon ?? '/favicon.svg';
+  // Floating button shows the uploaded site logo first, then the tab
+  // icon, then the bundled links mark.
+  const triggerIconUrl = logo ?? favicon ?? '/logo-links.svg';
 
   return (
     <ContactWidgetDialog
@@ -95,6 +100,7 @@ export async function ContactWidget() {
       headline={profile?.headline}
       avatarUrl={profile?.profile_image_url}
       fallbackIconUrl={iconUrl}
+      triggerIconUrl={triggerIconUrl}
       email={email}
       groups={visibleGroups}
       cvHref={cvHref}

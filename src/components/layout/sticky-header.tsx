@@ -1,5 +1,6 @@
 import { getProfile } from '@/lib/data/profile';
 import { createStaticClient } from '@/lib/supabase/static';
+import { FALLBACK_LOGO_URL } from '@/lib/brand/site-logo';
 import { TITLE_FONTS, isScriptFont, isTitleFontKey } from '@/lib/brand/title-fonts';
 
 import { StickyHeaderInner } from './sticky-header-inner';
@@ -13,8 +14,9 @@ export async function StickyHeader() {
   } catch {}
 
   // Same brand controls as the main header (Admin → Settings).
+  // No uploaded logo falls back to /public so the mark always renders.
   let brandMode: 'logo' | 'name' | 'both' = 'name';
-  let logoUrl: string | null = null;
+  let logoUrl: string = FALLBACK_LOGO_URL;
   let titleFontClass = TITLE_FONTS.signature.className;
   let isScript = true;
   try {

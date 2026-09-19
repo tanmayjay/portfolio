@@ -170,7 +170,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       .limit(1)
       .maybeSingle();
     personLd = personJsonLd(profile, siteUrl);
-    orgLd = organizationJsonLd(siteUrl, `${siteUrl}/apple-touch-icon.png`);
+    // Prefer the uploaded logo when absolute; relative paths and empties
+    // fall back to the bundled touch icon so the URL stays absolute.
+    let orgLogo = `${siteUrl}/apple-touch-icon.png`;
+    try {
+      const { data: brand } = await supabase
+        .from('site_settings')
+        .select('logo_url')
+        .limit(1)
+        .maybeSingle();
+      const uploaded = brand?.logo_url?.trim();
+      if (uploaded && /^https?:\/\//i.test(uploaded)) orgLogo = uploaded;
+    } catch {}
+    orgLd = organizationJsonLd(siteUrl, orgLogo);
     websiteLd = websiteJsonLd(siteUrl);
   } catch {}
 

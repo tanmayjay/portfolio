@@ -166,6 +166,7 @@ const GROUPS: NavGroup[] = [
 
 export function Sidebar({
   siteName,
+  logoUrl,
   nickname,
   unreadMessages = 0,
   collapsed = false,
@@ -173,6 +174,7 @@ export function Sidebar({
   onToggleCollapse,
 }: {
   siteName: string;
+  logoUrl?: string | null;
   nickname?: string | null;
   unreadMessages?: number;
   collapsed?: boolean;
@@ -204,8 +206,13 @@ export function Sidebar({
         )}
         title={collapsed ? `${siteName} — View homepage` : 'View homepage'}
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green/15 font-display text-[15px] text-green">
-          {(siteName.trim().charAt(0) || 'T').toUpperCase()}
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-green/15 font-display text-[15px] text-green">
+          {logoUrl?.trim() ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUrl.trim()} alt="" className="h-full w-full object-cover" />
+          ) : (
+            (siteName.trim().charAt(0) || 'T').toUpperCase()
+          )}
         </span>
         {!collapsed && (
           <span className="min-w-0">

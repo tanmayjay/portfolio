@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getNavigationItems } from '@/lib/data/navigation';
 import { getProfile } from '@/lib/data/profile';
 import { createStaticClient } from '@/lib/supabase/static';
+import { FALLBACK_LOGO_URL } from '@/lib/brand/site-logo';
 import { TITLE_FONTS, isScriptFont, isTitleFontKey } from '@/lib/brand/title-fonts';
 import { HeaderChrome } from './header-chrome';
 import { HeaderNav } from './header-nav';
@@ -21,8 +22,9 @@ export async function Header() {
 
   // Header brand controls (site_settings). Defaults keep the current
   // name-only look; isolated read so DBs without migration 011 still work.
+  // No uploaded logo falls back to /public so the mark always renders.
   let brandMode: 'logo' | 'name' | 'both' = 'name';
-  let logoUrl: string | null = null;
+  let logoUrl: string = FALLBACK_LOGO_URL;
   let titleFontClass = TITLE_FONTS.signature.className;
   let isScript = true;
   try {

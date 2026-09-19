@@ -8,6 +8,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   const user = await requireAdmin();
 
   let siteName = 'Tanmay Kirtania';
+  let logoUrl: string | null = null;
   let nickname: string | null = null;
   let displayName: string | null = null;
   let fullName: string | null = null;
@@ -16,10 +17,11 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
     const supabase = await createClient();
     const { data } = await supabase
       .from('site_settings')
-      .select('site_name')
+      .select('site_name, logo_url')
       .limit(1)
       .maybeSingle();
     if (data?.site_name) siteName = data.site_name;
+    if (data?.logo_url?.trim()) logoUrl = data.logo_url.trim();
   } catch {}
 
   // Fall back to profile name when site settings are empty.
@@ -60,6 +62,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   return (
     <AdminShell
       siteName={siteName}
+      logoUrl={logoUrl}
       nickname={nickname}
       displayName={displayName}
       fullName={fullName}

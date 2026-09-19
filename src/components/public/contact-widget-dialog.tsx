@@ -145,6 +145,7 @@ export function ContactWidgetDialog({
   headline,
   avatarUrl,
   fallbackIconUrl,
+  triggerIconUrl,
   email,
   groups,
   cvHref,
@@ -153,6 +154,7 @@ export function ContactWidgetDialog({
   headline?: string | null;
   avatarUrl?: string | null;
   fallbackIconUrl: string;
+  triggerIconUrl: string;
   email?: string | null;
   groups: ContactGroup[];
   cvHref?: string | null;
@@ -213,7 +215,7 @@ export function ContactWidgetDialog({
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src="/logo-links.svg"
+            src={triggerIconUrl}
             alt=""
             width={56}
             height={56}
