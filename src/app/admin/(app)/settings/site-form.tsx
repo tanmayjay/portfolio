@@ -147,18 +147,15 @@ export function SiteForm({
             </Field>
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <Field
-              id="logo_url"
+            <ImageField
+              bucket="avatars"
+              pathPrefix="brand"
+              name="logo_url"
               label="Logo URL"
-              hint="Full URL or site path (e.g. /logo.svg). Used when the header brand shows the logo."
-            >
-              <Input
-                id="logo_url"
-                name="logo_url"
-                defaultValue={site?.logo_url ?? ''}
-                placeholder="/logo.svg"
-              />
-            </Field>
+              defaultUrl={site?.logo_url ?? null}
+              allowRelative
+              hint="Upload or paste a full URL or site path (e.g. /logo.svg). Used when the header brand shows the logo."
+            />
             <Field id="header_brand_mode" label="Header brand style">
               <Select
                 id="header_brand_mode"
@@ -261,19 +258,15 @@ export function SiteForm({
               defaultUrl={site?.default_og_image_url ?? null}
               hint="1200×630 recommended for link previews."
             />
-            <Field
-              id="favicon_url"
+            <ImageField
+              bucket="avatars"
+              pathPrefix="brand"
+              name="favicon_url"
               label="Favicon URL"
-              hint="SVG or 32×32 PNG in Supabase Storage or /public."
-            >
-              <Input
-                id="favicon_url"
-                name="favicon_url"
-                type="url"
-                defaultValue={site?.favicon_url ?? ''}
-                placeholder="https://…/favicon.svg"
-              />
-            </Field>
+              defaultUrl={site?.favicon_url ?? null}
+              allowRelative
+              hint="Upload or paste an SVG/PNG/ICO in Supabase Storage or /public. Overrides the default /favicon.svg tab icon."
+            />
           </div>
         </Section>
 

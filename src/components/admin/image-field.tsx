@@ -28,6 +28,7 @@ export function ImageField({
   storagePathName,
   defaultStoragePath,
   hint,
+  allowRelative,
 }: {
   bucket: Bucket;
   pathPrefix: string;
@@ -37,6 +38,8 @@ export function ImageField({
   storagePathName?: string;
   defaultStoragePath?: string | null;
   hint?: string;
+  /** Allow site paths like `/logo.svg` in the manual URL field (input skips browser URL validation). */
+  allowRelative?: boolean;
 }) {
   const initialUrl = (defaultUrl ?? '').trim();
   const [urlText, setUrlText] = useState(initialUrl);
@@ -95,10 +98,10 @@ export function ImageField({
         <div className="min-w-0 flex-1 basis-52">
           <Input
             id={inputId}
-            type="url"
+            type={allowRelative ? 'text' : 'url'}
             value={urlText}
             onChange={(e) => onUrlChange(e.target.value)}
-            placeholder="https://… or upload below"
+            placeholder={allowRelative ? '/logo.svg or upload below' : 'https://… or upload below'}
           />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Button type="button" size="sm" variant="subtle" onClick={() => setPickerOpen(true)}>

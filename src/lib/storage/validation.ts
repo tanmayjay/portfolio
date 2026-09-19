@@ -1,7 +1,15 @@
 import type { Bucket } from './types';
 
 export const ALLOWED_MIME: Record<Bucket, string[]> = {
-  avatars: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/svg+xml'],
+  avatars: [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/avif',
+    'image/svg+xml',
+    'image/x-icon',
+    'image/vnd.microsoft.icon',
+  ],
   'project-images': ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
   'blog-images': ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/svg+xml'],
   'company-logos': ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/svg+xml'],
