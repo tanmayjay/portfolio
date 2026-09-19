@@ -25,9 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
     .maybeSingle();
   const title = cv?.seo_title ?? 'CV — Tanmay Kirtania';
   const description =
-    cv?.seo_description ?? 'Staff Software Engineer — WordPress & WooCommerce CV.';
+    cv?.seo_description ?? 'Full Stack Software Engineer — Node.js, WordPress & WooCommerce CV.';
   return {
-    title,
+    // Absolute: the DB seo_title already contains the name, so the layout
+    // `%s — siteName` template must not append it a second time.
+    title: { absolute: title },
     description,
     robots: cv?.is_indexable === false ? { index: false, follow: false } : undefined,
   };
