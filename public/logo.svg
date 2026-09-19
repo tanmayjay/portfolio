@@ -1,8 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 512 512" fill="none" role="img" aria-label="Tanmay Kirtania">
-  <rect width="512" height="512" rx="128" fill="#0E0E11"/>
-  <rect width="512" height="512" rx="128" stroke="#232326" stroke-width="2"/>
-  <rect x="1" y="1" width="510" height="510" rx="127" stroke="white" stroke-opacity="0.04"/>
-  <!-- T -->
-  <path d="M165 175H347M256 175V348" stroke="#3ECF76" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="372" r="16" fill="#3ECF76"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-label="Tanmay Kirtania">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#16171A"/>
+      <stop offset="100%" stop-color="#08090A"/>
+    </linearGradient>
+    <radialGradient id="spotlight" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#3ECF76" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3ECF76" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tGrad" x1="102.4" y1="137.8" x2="409.6" y2="374.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9CFFC7"/>
+      <stop offset="45%" stop-color="#4FE393"/>
+      <stop offset="100%" stop-color="#1F9E58"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feColorMatrix in="blur" type="matrix"
+        values="0 0 0 0 0.24  0 0 0 0 0.85  0 0 0 0 0.52  0 0 0 0.9 0" result="glowColor"/>
+      <feMerge>
+        <feMergeNode in="glowColor"/>
+      </feMerge>
+    </filter>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <path id="tkGlyph" d="M169 -101Q90 -101 59.0 -59.0Q28 -17 28 65Q28 175 92 281Q18 328 18 420Q18 531 116 617Q226 714 400 714Q455 714 497.0 707.5Q539 701 577.5 688.0Q616 675 660.0 655.0Q704 635 764 607Q910 541 978 541Q1011 541 1035.0 556.5Q1059 572 1059 595Q1059 610 1046 622Q1039 632 1039 636Q1039 638 1041 638Q1049 638 1063.0 621.0Q1077 604 1077 584Q1077 562 1060.5 546.0Q1044 530 1018.5 521.5Q993 513 966 513Q891 513 745 580Q691 605 652.0 622.5Q613 640 580.0 651.5Q547 663 514.5 668.5Q482 674 442 674Q235 674 116 540Q103 526 91.0 499.5Q79 473 71.5 444.0Q64 415 64 392Q64 334 105 302Q137 349 179.5 386.5Q222 424 271.0 446.0Q320 468 372 468Q462 468 462 398Q462 314 363 215Q265 117 181 117Q127 117 127 163Q127 179 135.5 191.0Q144 203 156 200Q156 195 155.0 187.5Q154 180 154 177Q154 162 200 162Q268 162 346 234Q384 270 411.5 314.0Q439 358 439 396Q439 441 381 441Q339 441 296.5 418.0Q254 395 216.0 358.5Q178 322 147 281Q152 279 160.0 277.0Q168 275 178 273L238 271Q282 269 282 261Q282 247 242 247Q224 247 207.5 248.0Q191 249 176 251Q165 253 154.5 255.5Q144 258 134 262Q57 144 57 45Q57 -83 156 -83Q268 -83 389 73L585 365Q692 524 776 529L814 520Q832 511 832 484Q832 470 822 470Q819 470 807.5 472.5Q796 475 790 475Q719 475 613 326L414 48Q286 -101 169 -101Z"/>
+    <clipPath id="clipT">
+      <path d="M169 -101Q90 -101 59.0 -59.0Q28 -17 28 65Q28 175 92 281Q18 328 18 420Q18 531 116 617Q226 714 400 714Q455 714 497.0 707.5Q539 701 577.5 688.0Q616 675 660.0 655.0Q704 635 764 607Q910 541 978 541Q1011 541 1035.0 556.5Q1059 572 1059 595Q1059 610 1046 622Q1039 632 1039 636Q1039 638 1041 638Q1049 638 1063.0 621.0Q1077 604 1077 584Q1077 562 1060.5 546.0Q1044 530 1018.5 521.5Q993 513 966 513Q891 513 745 580Q691 605 652.0 622.5Q613 640 580.0 651.5Q547 663 514.5 668.5Q482 674 442 674Q235 674 116 540Q103 526 91.0 499.5Q79 473 71.5 444.0Q64 415 64 392Q64 334 105 302Q137 349 179.5 386.5Q222 424 271.0 446.0Q320 468 372 468Q462 468 462 398Q462 314 363 215Q265 117 181 117Q127 117 127 163Q127 179 135.5 191.0Q144 203 156 200Q156 195 155.0 187.5Q154 180 154 177Q154 162 200 162Q268 162 346 234Q384 270 411.5 314.0Q439 358 439 396Q439 441 381 441Q339 441 296.5 418.0Q254 395 216.0 358.5Q178 322 147 281Q152 279 160.0 277.0Q168 275 178 273L238 271Q282 269 282 261Q282 247 242 247Q224 247 207.5 248.0Q191 249 176 251Q165 253 154.5 255.5Q144 258 134 262Q57 144 57 45Q57 -83 156 -83Q268 -83 389 73L585 365Q692 524 776 529L814 520Q832 511 832 484Q832 470 822 470Q819 470 807.5 472.5Q796 475 790 475Q719 475 613 326L414 48Q286 -101 169 -101Z" transform="translate(97.18 374.21) scale(0.29008 -0.29008) translate(-18 101)"/>
+    </clipPath>
+  </defs>
+
+  <circle cx="256" cy="256" r="256" fill="url(#bgGrad)"/>
+  <circle cx="256" cy="256" r="256" fill="url(#spotlight)"/>
+  <circle cx="256" cy="256" r="255" stroke="#2A2A2E" stroke-width="2" fill="none"/>
+  <circle cx="256" cy="256" r="254" stroke="white" stroke-opacity="0.05" fill="none"/>
+
+  <!-- soft ambient glow echo of the glyph -->
+  <g transform="translate(97.18 374.21) scale(0.29008 -0.29008) translate(-18 101)" filter="url(#glow)" opacity="0.8">
+    <use href="#tkGlyph" fill="#3ECF76"/>
+  </g>
+
+  <!-- main glyph with gradient + drop shadow -->
+  <g filter="url(#shadow)">
+    <g transform="translate(97.18 374.21) scale(0.29008 -0.29008) translate(-18 101)">
+      <use href="#tkGlyph" fill="url(#tGrad)"/>
+    </g>
+  </g>
+
+  <!-- diagonal glossy sheen clipped to glyph shape -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#sheen)" clip-path="url(#clipT)" opacity="0.5"/>
 </svg>
