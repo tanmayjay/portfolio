@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,11 +19,21 @@ const FIELD_LABELS: Record<string, string> = {
 export function TagForm({
   tag,
   action,
+  onSuccess,
 }: {
   tag?: Tag | null;
   action: (prevState: State, formData: FormData) => Promise<State>;
+  /** Fired after a clean save (no error) — modals use it to close + refresh. */
+  onSuccess?: () => void;
 }) {
   const [state, formAction, isPending] = useActionState(action, { error: null });
+  const submittedRef = useRef(false);
+  useEffect(() => {
+    if (!isPending && submittedRef.current) {
+      submittedRef.current = false;
+      if (!state.error) onSuccess?.();
+    }
+  }, [isPending, state, onSuccess]);
   const [name, setName] = useState(tag?.name ?? '');
   const [slug, setSlug] = useState(tag?.slug ?? '');
 
@@ -33,7 +43,13 @@ export function TagForm({
   }
 
   return (
-    <form action={formAction} className="mt-6 max-w-[480px] space-y-4">
+    <form
+      action={formAction}
+      onSubmit={() => {
+        submittedRef.current = true;
+      }}
+      className="mt-6 max-w-[480px] space-y-4"
+    >
       <div>
         <label htmlFor="name" className="mb-1 block text-xs text-text-faint">
           Name *

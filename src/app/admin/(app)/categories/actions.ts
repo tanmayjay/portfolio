@@ -16,7 +16,7 @@ function toNull(s?: string): string | null {
 }
 
 // Categories
-export async function createCategoryAction(prevState: FormErrorState, formData: FormData) {
+async function persistCategory(id: string | null, formData: FormData): Promise<FormErrorState> {
   await requireAdmin();
   const name = String(formData.get('name') ?? '');
   const raw = {
@@ -27,14 +27,23 @@ export async function createCategoryAction(prevState: FormErrorState, formData: 
   const parsed = categorySchema.safeParse(raw);
   if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
-  const { error } = await supabase.from('categories').insert({
+  const row = {
     name: parsed.data.name,
     slug: parsed.data.slug,
     description: toNull(parsed.data.description),
-  });
+  };
+  const { error } = id
+    ? await supabase.from('categories').update(row).eq('id', id)
+    : await supabase.from('categories').insert(row);
   if (error) return { error: error.message };
   revalidatePath('/admin/categories');
   revalidatePath('/blog');
+  return { error: null };
+}
+
+export async function createCategoryAction(prevState: FormErrorState, formData: FormData) {
+  const result = await persistCategory(null, formData);
+  if (result.error) return result;
   redirect('/admin/categories');
 }
 
@@ -43,28 +52,22 @@ export async function updateCategoryAction(
   prevState: FormErrorState,
   formData: FormData,
 ) {
-  await requireAdmin();
-  const name = String(formData.get('name') ?? '');
-  const raw = {
-    name,
-    slug: String(formData.get('slug') ?? '').trim() || slugify(name),
-    description: formData.get('description'),
-  };
-  const parsed = categorySchema.safeParse(raw);
-  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from('categories')
-    .update({
-      name: parsed.data.name,
-      slug: parsed.data.slug,
-      description: toNull(parsed.data.description),
-    })
-    .eq('id', id);
-  if (error) return { error: error.message };
-  revalidatePath('/admin/categories');
-  revalidatePath('/blog');
+  const result = await persistCategory(id, formData);
+  if (result.error) return result;
   redirect('/admin/categories');
+}
+
+/** Modal variants — same save, no redirect. The dialog closes and refreshes on `{ error: null }`. */
+export async function createCategoryModalAction(prevState: FormErrorState, formData: FormData) {
+  return persistCategory(null, formData);
+}
+
+export async function updateCategoryModalAction(
+  id: string,
+  prevState: FormErrorState,
+  formData: FormData,
+) {
+  return persistCategory(id, formData);
 }
 
 export async function deleteCategoryAction(id: string) {
@@ -145,35 +148,45 @@ export async function quickUpdateCategoryAction(
 }
 
 // Tags
-export async function createTagAction(prevState: FormErrorState, formData: FormData) {
+async function persistTag(id: string | null, formData: FormData): Promise<FormErrorState> {
   await requireAdmin();
   const name = String(formData.get('name') ?? '');
   const raw = { name, slug: String(formData.get('slug') ?? '').trim() || slugify(name) };
   const parsed = tagSchema.safeParse(raw);
   if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
   const supabase = await createClient();
-  const { error } = await supabase
-    .from('tags')
-    .insert({ name: parsed.data.name, slug: parsed.data.slug });
+  const row = { name: parsed.data.name, slug: parsed.data.slug };
+  const { error } = id
+    ? await supabase.from('tags').update(row).eq('id', id)
+    : await supabase.from('tags').insert(row);
   if (error) return { error: error.message };
   revalidatePath('/admin/categories');
+  return { error: null };
+}
+
+export async function createTagAction(prevState: FormErrorState, formData: FormData) {
+  const result = await persistTag(null, formData);
+  if (result.error) return result;
   redirect('/admin/categories');
 }
 
 export async function updateTagAction(id: string, prevState: FormErrorState, formData: FormData) {
-  await requireAdmin();
-  const name = String(formData.get('name') ?? '');
-  const raw = { name, slug: String(formData.get('slug') ?? '').trim() || slugify(name) };
-  const parsed = tagSchema.safeParse(raw);
-  if (!parsed.success) return zodFormError(parsed.error, 'Invalid input.');
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from('tags')
-    .update({ name: parsed.data.name, slug: parsed.data.slug })
-    .eq('id', id);
-  if (error) return { error: error.message };
-  revalidatePath('/admin/categories');
+  const result = await persistTag(id, formData);
+  if (result.error) return result;
   redirect('/admin/categories');
+}
+
+/** Modal variants — same save, no redirect. The dialog closes and refreshes on `{ error: null }`. */
+export async function createTagModalAction(prevState: FormErrorState, formData: FormData) {
+  return persistTag(null, formData);
+}
+
+export async function updateTagModalAction(
+  id: string,
+  prevState: FormErrorState,
+  formData: FormData,
+) {
+  return persistTag(id, formData);
 }
 
 export async function deleteTagAction(id: string) {
