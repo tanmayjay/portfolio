@@ -6,7 +6,13 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import { uploadToBucket } from '@/lib/storage';
 import type { Bucket } from '@/lib/storage/types';
 
-import { deleteMediaFile, listMediaFiles, type MediaFile, type MediaReference } from './media';
+import {
+  deleteMediaFile,
+  getMediaPreviewUrl,
+  listMediaFiles,
+  type MediaFile,
+  type MediaReference,
+} from './media';
 
 export type UploadState = { path: string | null; publicUrl: string | null; error: string | null };
 
@@ -42,6 +48,22 @@ export async function deleteMediaFileAction(
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'Delete failed.';
     return { deleted: false, references: [], error: msg };
+  }
+}
+
+export type PreviewMediaState = { url: string | null; error: string | null };
+
+export async function previewMediaFileAction(
+  bucket: Bucket,
+  key: string,
+): Promise<PreviewMediaState> {
+  await requireAdmin();
+  try {
+    const url = await getMediaPreviewUrl(bucket, key);
+    return { url, error: null };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Preview failed.';
+    return { url: null, error: msg };
   }
 }
 

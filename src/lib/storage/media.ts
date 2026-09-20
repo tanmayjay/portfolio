@@ -90,6 +90,26 @@ function escapeLike(s: string): string {
   return s.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
+/**
+ * Server-only: build a previewable URL for a storage object. Public buckets
+ * return the permanent public URL; private buckets get a short-lived signed
+ * URL (120s) so admins can preview documents without exposing them.
+ */
+export async function getMediaPreviewUrl(bucket: Bucket, key: string): Promise<string> {
+  await requireAdmin();
+  assertBucket(bucket);
+  if (!key || key.includes('..')) throw new Error('Invalid storage key');
+  const supabase = await createClient();
+  if (!PRIVATE_BUCKETS.includes(bucket)) {
+    const { data } = supabase.storage.from(bucket).getPublicUrl(key);
+    if (!data.publicUrl) throw new Error('Could not build preview URL.');
+    return data.publicUrl;
+  }
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(key, 120);
+  if (error || !data?.signedUrl) throw new Error(error?.message ?? 'Could not sign preview URL.');
+  return data.signedUrl;
+}
+
 // DB columns that can hold a media URL or storage path, per bucket.
 const REFERENCE_TARGETS: {
   table: keyof Database['public']['Tables'];
