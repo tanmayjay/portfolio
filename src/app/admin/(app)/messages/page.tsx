@@ -51,7 +51,7 @@ export default async function MessagesAdminPage({
         title="Messages"
         description="Click a row to preview — opening marks new as read"
       />
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {FILTERS.map((s) => (
           <a
             key={s}

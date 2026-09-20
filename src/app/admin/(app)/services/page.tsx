@@ -7,6 +7,7 @@ import { flatParams, parseTableParams, tableRange } from '@/lib/admin/table';
 import { AdminPageHeader } from '@/components/admin/page-header';
 import { BulkToolbar } from '@/components/admin/bulk-toolbar';
 import { TablePagination } from '@/components/admin/table-pagination';
+import { AdminTableCard } from '@/components/admin/table-card';
 import { SortTh } from '@/components/admin/table-sort-th';
 import { QuickEditText, QuickToggle } from '@/components/admin/quick-edit';
 import { DeleteButton } from '@/components/admin/delete-button';
@@ -72,7 +73,7 @@ export default async function ServicesAdminPage({
           { value: 'unfeatured', label: 'Unset featured' },
         ]}
       />
-      <div className="mt-4 overflow-hidden rounded-[10px] border border-border bg-bg-card">
+      <AdminTableCard>
         <table className="w-full">
           <thead>
             <tr className="border-b border-border">
@@ -178,7 +179,7 @@ export default async function ServicesAdminPage({
             </OrderableRows>
           )}
         </table>
-      </div>
+      </AdminTableCard>
       <TablePagination
         basePath={BASE_PATH}
         page={params.page}

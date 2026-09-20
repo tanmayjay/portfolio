@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { buildTableHref } from '@/lib/admin/table';
 import { StatusBadge } from '@/components/ui/badge';
+import { AdminTableCard } from '@/components/admin/table-card';
 import { Button } from '@/components/ui/button';
 
 import { markMessageOpenedAction, updateMessageStatusAction } from './actions';
@@ -128,7 +129,7 @@ export function MessagesInbox({
 
   return (
     <>
-      <div className="mt-4 overflow-hidden rounded-[10px] border border-border bg-bg-card">
+      <AdminTableCard>
         <table className="w-full">
           <thead>
             <tr className="border-b border-border">
@@ -218,7 +219,7 @@ export function MessagesInbox({
             ))}
           </tbody>
         </table>
-      </div>
+      </AdminTableCard>
 
       {selected && (
         <div

@@ -138,7 +138,7 @@ export default async function AdminDashboardPage() {
         )}
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-border bg-bg-card">
+      <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-bg-card">
         <div className="flex items-center border-b border-border px-5 py-4">
           <h2 className="font-display text-[14.5px] text-text">Recently updated</h2>
           <Link
