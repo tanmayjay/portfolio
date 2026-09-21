@@ -423,29 +423,34 @@ function ExperienceSection({
                           {formatPeriod(exp.start_date, exp.end_date, exp.is_current)}
                         </span>
                       </div>
-                      <div className="mt-1.5 flex items-center gap-2.5 text-[13.5px] text-[var(--accent-experience)]">
+                      <div className="mt-2 flex items-start gap-2.5">
                         <OrgLogo src={exp.company_logo_url} name={exp.company} variant="company" />
-                        <span className="leading-none">
-                          <LinkedName name={exp.company} url={exp.company_url} />
-                          {exp.team_name && (
-                            <>
-                              {' · '}
-                              <LinkedName name={exp.team_name} url={exp.team_url} />
-                            </>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13.5px] font-medium leading-snug text-[var(--accent-experience)]">
+                            <LinkedName name={exp.company} url={exp.company_url} />
+                            {exp.team_name && (
+                              <>
+                                {' · '}
+                                <LinkedName name={exp.team_name} url={exp.team_url} />
+                              </>
+                            )}
+                            {exp.product_name && (
+                              <>
+                                {' · '}
+                                <LinkedName name={exp.product_name} url={exp.product_url} />
+                              </>
+                            )}
+                          </p>
+                          {(exp.employment_type || exp.location) && (
+                            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] leading-relaxed text-text-faint">
+                              {exp.employment_type && <span>{exp.employment_type}</span>}
+                              {exp.employment_type && exp.location && (
+                                <span aria-hidden="true">·</span>
+                              )}
+                              {exp.location && <span>{exp.location}</span>}
+                            </p>
                           )}
-                          {exp.product_name && (
-                            <>
-                              {' · '}
-                              <LinkedName name={exp.product_name} url={exp.product_url} />
-                            </>
-                          )}
-                          {exp.employment_type && (
-                            <span className="text-text-faint"> · {exp.employment_type}</span>
-                          )}
-                          {exp.location && (
-                            <span className="text-text-faint"> · {exp.location}</span>
-                          )}
-                        </span>
+                        </div>
                       </div>
 
                       {exp.summary && (
