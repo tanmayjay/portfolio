@@ -35,31 +35,27 @@ const jetbrains = JetBrains_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   const fbAppId = process.env.NEXT_PUBLIC_FB_APP_ID?.trim() || undefined;
-  // Headshot (default OG) stays primary so previews look as today;
-  // the cover attaches as a fallback og:image. Duplicates collapsed.
-  const ogImages = (primary: string | null | undefined, fallback: string | null | undefined) => {
-    const seen = new Set<string>();
-    const list: { url: string; width: number; height: number; alt: string }[] = [];
-    for (const url of [primary, fallback]) {
-      const trimmed = url?.trim();
-      if (trimmed && !seen.has(trimmed)) {
-        seen.add(trimmed);
-        list.push({
-          url: trimmed,
-          width: 1200,
-          height: 630,
-          alt: 'Tanmay Kirtania — Software Engineer',
-        });
-      }
-    }
-    return list.length > 0 ? list : undefined;
+  // Single landscape OG image only. The portrait cover must never be an
+  // og:image — Facebook crops on declared dimensions and a portrait
+  // mislabeled as landscape renders blank/broken.
+  const ogImages = (primary: string | null | undefined) => {
+    const trimmed = primary?.trim();
+    if (!trimmed) return undefined;
+    return [
+      {
+        url: trimmed,
+        width: 1200,
+        height: 630,
+        alt: 'Tanmay Kirtania — Software Engineer',
+      },
+    ];
   };
   try {
     const supabase = createStaticClient();
     const { data } = await supabase
       .from('site_settings')
       .select(
-        'site_name, site_description, default_seo_title, default_seo_description, default_og_image_url, cover_image_url, favicon_url',
+        'site_name, site_description, default_seo_title, default_seo_description, default_og_image_url, favicon_url',
       )
       .limit(1)
       .maybeSingle();
@@ -85,7 +81,7 @@ export async function generateMetadata(): Promise<Metadata> {
           description,
           url: siteUrl,
           siteName,
-          images: ogImages(data.default_og_image_url, data.cover_image_url),
+          images: ogImages(data.default_og_image_url),
           type: 'website',
           locale: 'en_US',
         },
