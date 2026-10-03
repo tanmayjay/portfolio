@@ -1006,9 +1006,6 @@ export function HomeSections(props: HomeSectionsProps) {
     Object.entries(groupedSkills).filter(([, list]) => list.length > 0),
   );
 
-  // Products slider is implemented but hidden on the homepage until enabled.
-  const SHOW_PRODUCTS_ON_HOME = false;
-
   const bodies: Record<SectionKey, React.ReactNode> = {
     about: (
       <AboutSection
@@ -1053,12 +1050,11 @@ export function HomeSections(props: HomeSectionsProps) {
     ),
   };
 
-  // Blog renders nothing without posts — drop it (and its number) entirely.
-  // Products stays hidden until SHOW_PRODUCTS_ON_HOME is flipped.
+  // Blog and products render nothing without content — drop them (and
+  // their numbers) entirely. Position follows the header nav order.
   const visible = order.filter((key) => {
     if (key === 'blog') return latestPosts.length > 0;
-    if (key === 'products')
-      return SHOW_PRODUCTS_ON_HOME && !!props.products && props.products.length > 0;
+    if (key === 'products') return !!props.products && props.products.length > 0;
     return true;
   });
 
